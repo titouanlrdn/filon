@@ -1,6 +1,6 @@
 {
-  "name": "Filon",
-  "short_name": "Filon",
+  "name": "ORAPA",
+  "short_name": "ORAPA",
   "description": "Envoie des ondes et retrouve les gemmes cachées dans la mine.",
   "start_url": "./",
   "scope": "./",

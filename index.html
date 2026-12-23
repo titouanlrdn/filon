@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Filon</title>
+<title>ORAPA</title>
 <meta name="robots" content="noindex">
 <meta name="description" content="Jeu de déduction : envoie des ondes et retrouve les gemmes cachées dans la mine.">
 <meta name="theme-color" content="#2b1830">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Filon">
+<meta name="apple-mobile-web-app-title" content="ORAPA">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -109,7 +109,7 @@ dialog::backdrop{background:#150a19d9}
    <path d="M345 272V236L385 216L425 236V272Z" fill="#3a1a2c"/><rect x="374" y="243" width="22" height="29" fill="#ffd34d"/>
    <path d="M0 268Q140 256 300 270T600 264V300H0Z" fill="#8d3f4a"/>
   </svg>
-  <div class="t"><h1>Filon</h1><p>La mine est cachée. À toi de la retrouver.</p><div class="r" id="tot"></div></div>
+  <div class="t"><h1>ORAPA</h1><p>La mine est cachée. À toi de la retrouver.</p><div class="r" id="tot"></div></div>
  </header>
  <nav class="bar"><div><button class="b" id="cont">Jouer</button><button class="g" id="libre">Libre</button><button class="g" id="crea">Création</button><button class="g" id="regles">Règles</button></div></nav>
  <div id="route"></div>
@@ -192,7 +192,7 @@ const LV=CH.flatMap((c,i)=>c.l.map((k,j)=>({k:[...k],p:(i?.1:.02)+.85*j/7})));
 </script>
 <script>
 {
-const VERSION = 13, DATE='23 décembre 2026';
+const VERSION = 14, DATE='23 décembre 2026';
 const $=i=>document.getElementById(i),esc=s=>String(s);
 const COL=['','#e5444a','#f6c63c','#f08a2c','#3a78f2','#8a4fd0','#35a557','#17101b','#f8f4ee','#ff9fb9','#fbf09c','#ffc794','#90d2ff','#cbaaf2','#abe5a2','#9b959d'];
 const NOM=['transparent','rouge','jaune','orange','bleu','violet','vert','noir','blanc','rose','jaune clair','orange clair','bleu clair','violet clair','vert clair','gris'];

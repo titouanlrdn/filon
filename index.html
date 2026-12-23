@@ -89,6 +89,7 @@ h1,h2,h3,p{margin:0}
 .sg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sg div{background:var(--deep);border-radius:16px;padding:16px 12px;text-align:center;font-size:14px;color:var(--soft)}.sg b{display:block;font-size:30px;line-height:1.1;font-weight:900;color:var(--hot);margin-bottom:4px}
 .sl div{display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px solid #ffffff1f}
 @media(max-width:480px){.bar div{flex-wrap:wrap}.bar #cont{flex-basis:100%}}
+.pz{display:flex;gap:4px;justify-content:center}.pz::before,.pz::after{content:'';width:5px;height:16px;border-radius:2px;background:currentColor}
 /* feuilles */
 dialog{border:0;padding:0;background:#3a2140;color:var(--ink);border-radius:22px;width:min(560px,calc(100% - 24px));max-height:calc(100% - 32px);overflow:auto}
 dialog::backdrop{background:#150a19d9}
@@ -125,7 +126,7 @@ dialog::backdrop{background:#150a19d9}
  <div id="route"></div>
 </main>
 <main id="game" class="play" hidden>
- <div class="top"><button class="g" id="pause" aria-label="Pause et options">Pause</button><b id="ttl"></b><span class="n" id="qn"></span><span class="n" id="tm"></span></div>
+ <div class="top"><button class="g" id="quit">Quitter</button><button class="g" id="pause" aria-label="Pause et options"></button><b id="ttl"></b><span class="n" id="qn"></span><span class="n" id="tm"></span></div>
  <div class="goal" id="goal"></div>
  <div class="seg" id="mod" role="group" aria-label="Façon de poser les gemmes"></div>
  <div class="inv" id="inv"></div>
@@ -238,7 +239,7 @@ H2EGYRNF63HX5MYNXKNW020 B2VH6RKAPT1WGJVNW9NNX8G 62Y982K4PSHXPTMYPP1G H0ZS1YJS781
 </script>
 <script>
 {
-const VERSION = 23, DATE='23 décembre 2026';
+const VERSION = 24, DATE='23 décembre 2026';
 const $=i=>document.getElementById(i),esc=s=>String(s);
 const COL=['','#e5444a','#f6c63c','#f08a2c','#3a78f2','#8a4fd0','#35a557','#17101b','#f8f4ee','#ff9fb9','#fbf09c','#ffc794','#90d2ff','#cbaaf2','#abe5a2','#9b959d'];
 const NOM=['transparent','rouge','jaune','orange','bleu','violet','vert','noir','blanc','rose','jaune clair','orange clair','bleu clair','violet clair','vert clair','gris'];
@@ -251,14 +252,15 @@ const icon=(k,u=9,o=0)=>{if(k==='Q'&&u<16)u*=1.7;const s=OR[k][o];return`<svg wi
 
 // sauvegarde : dans l'appareil, et sur le compte quand c'est possible
 let S={t:0,route:0,libre:0,crea:0,defi:0,q:0}; // statistiques : temps passé (ms), mines résolues par mode, questions posées
-let P={},A={},R=null, // A : parties commencées sur la route, une par niveau
+let Z=null,P={},A={},R=null, // A : parties commencées sur la route, une par niveau
  FREE={n:{R:1,J:1,B:1,W:1,w:1,T:0,N:0},p:.5},cloud=null;
 const clean=o=>{const x={};for(const[k,v]of Object.entries(o||{}))if(LV[k]&&v)x[k]={s:Math.min(3,v.s|0),t:+v.t||0,q:+v.q||0};return x};
 const upg=o=>o?.v===5?clean(o.lv):{}; // les scores d'avant la version 23 (mines au hasard) sont effacés
 const merge=(a,b)=>{for(const k in b)a[k]=a[k]?{s:Math.max(a[k].s,b[k].s),t:Math.min(a[k].t,b[k].t),q:Math.min(a[k].q,b[k].q)}:b[k];return a};
-try{P=upg(JSON.parse(localStorage.filonP||'{}'));R=JSON.parse(localStorage.filonR||'null');if(JSON.parse(localStorage.filonP||'{}').v===5)A=JSON.parse(localStorage.filonA||'{}')||{};else if(R?.lv>=0)R=null;S={...S,...JSON.parse(localStorage.filonS||'{}')};FREE=JSON.parse(localStorage.filonF||'null')||FREE}catch(e){}
+try{P=upg(JSON.parse(localStorage.filonP||'{}'));R=JSON.parse(localStorage.filonR||'null');if(JSON.parse(localStorage.filonP||'{}').v===5)A=JSON.parse(localStorage.filonA||'{}')||{};else if(R?.lv>=0)R=null;S={...S,...JSON.parse(localStorage.filonS||'{}')};Z=JSON.parse(localStorage.filonZ||'null');FREE=JSON.parse(localStorage.filonF||'null')||FREE}catch(e){}
 FREE.n={Q:0,...FREE.n};FREE.g=FREE.g||'10x8';if(R)setSize(R.g);
-const keep=()=>{if(R&&R.lv>=0&&!R.end&&R.re!==2)A[R.lv]={...R,el:el(),at:0};try{localStorage.filonA=JSON.stringify(A);localStorage.filonP=JSON.stringify({v:5,lv:P});localStorage.filonF=JSON.stringify(FREE);if(R)localStorage.filonR=JSON.stringify({...R,el:el(),at:0});else localStorage.removeItem('filonR')}catch(e){}};
+const off=()=>R&&(R.lv<0||R.re===2);
+const keep=()=>{if(off())Z=R.end?null:{...R,el:el(),at:0};if(R&&R.lv>=0&&!R.end&&R.re!==2)A[R.lv]={...R,el:el(),at:0};try{localStorage.filonA=JSON.stringify(A);localStorage.filonZ=JSON.stringify(Z);localStorage.filonP=JSON.stringify({v:5,lv:P});localStorage.filonF=JSON.stringify(FREE);if(R)localStorage.filonR=JSON.stringify({...R,el:el(),at:0});else localStorage.removeItem('filonR')}catch(e){}};
 const push=()=>{cloud?.set({v:5,lv:P}).catch(()=>{})};
 (async()=>{try{const db=await window.claude?.use?.('db'),u=await window.claude?.use?.('user');if(!db||!u)return;const id=await u.id();if(!id)return;
  const doc=db.doc('data/users/'+id+'/progress'),s=await doc.get();if(s.metadata?.fromCache)return;
@@ -281,7 +283,7 @@ function home(){
  $('home').hidden=false;$('game').hidden=true;
  const nx=nextLv();
  $('tot').textContent=Object.values(P).reduce((a,v)=>a+v.s,0)+' ★ sur '+LV.length*3;
- $('cont').textContent=R&&!R.end?'Reprendre':'Niveau '+(nx+1);
+ $('cont').textContent=R&&!R.end?'Reprendre : '+(R.lv>=0&&R.re!==2?'niveau '+(R.lv+1):nameOf(R)[0].toLowerCase()+nameOf(R).slice(1)):'Niveau '+(nx+1);
  let off=0;$('route').innerHTML=CH.map((c,ci)=>{const n=c.l.length,a=off,ht=104+82*n,y=j=>150+j*82;off+=n;let d=`M${ci?px(a-1):50} ${ci?-36:-10}`;
   for(let j=0;j<n;j++)d+=`L${px(a+j)} ${y(j)}`;if(ci<CH.length-1)d+=`L${px(a+n)} ${ht+150}`;
   let rocks='';for(let j=0;j<=n;j++){const x=(j*37+ci*23)%79,yy=30+j*82,z=9+(j*7+ci*5)%12;rocks+=`<polygon points="${x},${yy} ${x+z*.5},${yy-z*1.1} ${x+z},${yy+z*.6} ${x+z*.4},${yy+z*1.7}" fill="#fff" opacity=".055"/>`}
@@ -296,8 +298,8 @@ $('stats').onclick=()=>{clock();const n=S.route+S.libre+S.crea+S.defi,v=Object.v
  <div class="sl">${[['Route',`${S.route} mine${S.route>1?'s':''} sur ${LV.length}`],['Étoiles',`${et} sur ${LV.length*3}`],['Libre',S.libre],['Création',S.crea],['Défis relevés',S.defi],['Questions par mine',n?String(Math.round(S.q/n*10)/10).replace('.',','):'aucune']].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
  <p>Une mine rejouée ne compte qu'une fois.</p><button class="b" data-do="x">Fermer</button>`)};
 const creer=()=>open(`<h2 id="crh">Création</h2><p>Compose une mine pour quelqu'un d'autre.</p><ul><li>Fais glisser les gemmes de ton choix sur la grille, 9 au plus et 3 de chaque sorte au plus.</li><li>Quand c'est prêt, la mine se cache.</li><li>Passe l'appareil : l'autre joueur doit la retrouver.</li></ul>${sizes()}
- ${R&&!R.end?'<p>Une partie est en cours. Elle sera remplacée.</p>':''}<button class="b" data-do="crea">Créer une mine</button><button class="g" data-do="x">Retour</button>`);
-$('crea').onclick=()=>R?.make?play():creer();
+ ${wait()}<button class="b" data-do="crea">Créer une mine</button><button class="g" data-do="x">Retour</button>`);
+$('crea').onclick=()=>Z?.make?DO.back():creer();
 
 
 const dlg=$('dlg'),open=h=>{$('sh').innerHTML=h;if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
@@ -310,7 +312,6 @@ function ask(i){const L=LV[i],t=target(L.k,L.p,L.g),v=P[i];
  open(`<h2>Niveau ${i+1}</h2><p>${L.g[0]*L.g[1]<80?'Petite grille':L.g[0]*L.g[1]>80?'Grande grille':'Grille'} : ${L.g.join(' × ')}</p><div class="inv">${L.k.map(k=>`<span>${icon(k)}</span>`).join('')}</div>
  <ul><li>Trouver la mine : <span class="st">★</span></li><li>En ${t.q} questions au plus : <span class="st">★</span></li><li>En ${t.t/60} minutes au plus : <span class="st">★</span></li></ul>
  <p>${v?v.s?`Ton score : ${stars(v.s)} ${v.q} question${v.q>1?'s':''} en ${fmt(v.t)}. Tu peux rejouer la mine, il ne changera pas.`:'Tu as regardé la solution : ce niveau reste sans étoile. Tu peux rejouer la mine pour le plaisir.':A[i]?`Partie commencée : ${A[i].q} question${A[i].q>1?'s':''}, ${fmt(A[i].el/1000)}.`:'La mine est la même pour tout le monde. Ton premier score est définitif.'}</p>
- ${R&&!R.end&&(R.lv<0||R.re===2)?'<p>Une partie hors route est en cours. Elle sera remplacée.</p>':''}
  <button class="b" data-do="go" data-i="${i}">${A[i]?'Reprendre':v?'Rejouer la mine':'Descendre'}</button><button class="g" data-do="x">Retour</button>`)}
 
 const fresh=o=>({asked:[],log:[],x:[],sup:[],pen:0,ss:0,q:0,el:0,at:Date.now(),prop:[],last:null,pick:null,sel:-1,msg:'',end:0,...o});
@@ -325,12 +326,14 @@ const pretty=c=>c.match(/.{1,4}/g).join('-'),myCode=()=>pretty(enc(R.mine,R.g||[
 const codeBox=()=>`<div class="cd"><small>Code de la mine</small><b id="cdv">${myCode()}</b><button class="g" data-do="cop">Copier pour un pote</button><p id="cdm" role="status"></p></div>`;
 
 const sizes=()=>`<h3>Grille</h3><div class="seg">${[['Petite','8x6'],['Normale','10x8'],['Grande','12x10']].map(([t,g])=>`<button data-do="siz" data-g="${g}" aria-pressed="${FREE.g===g}">${t}<br><small>${g.replace('x',' × ')}</small></button>`).join('')}</div>`;
+const nameOf=z=>z.lv>=0?'Niveau '+(z.lv+1)+' rejoué':z.lv===-3?'Défi':z.lv===-2?'Création':'Mode libre';
+const wait=()=>Z?`<div class="cd"><small>Partie en attente</small><b style="letter-spacing:0">${nameOf(Z)}</b><small>${Z.make?`${Z.prop.length} gemme${Z.prop.length>1?'s':''} posée${Z.prop.length>1?'s':''}`:`${Z.q} question${Z.q>1?'s':''}, ${fmt(Z.el/1000)}`}</small><button class="g" data-do="back">Reprendre cette partie</button><small>Une nouvelle partie la remplacera.</small></div>`:'';
 const codeIn=()=>`<h3>Relever un défi</h3><div class="ci"><input id="cin" placeholder="Code reçu" aria-label="Code de la mine" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"><button class="b" data-do="duel">Jouer</button></div><p id="cer" role="status"></p>`;
 function free(){const n=FREE.n,tot=KINDS.reduce((a,k)=>a+n[k],0);
- open(`<h2>Mode libre</h2>${codeIn()}<h3>Composer une mine</h3><p>9 gemmes au plus.</p><div style="display:grid;gap:8px">${['R','J','B','W','w','T','N','Q'].map(k=>`<div class="rowp"><span>${icon(k,11)}</span><span>${BASE[k].n}</span><button data-do="dec" data-k="${k}" aria-label="Moins, ${BASE[k].n}" ${n[k]?'':'disabled'}>−</button><b>${n[k]}</b><button data-do="inc" data-k="${k}" aria-label="Plus, ${BASE[k].n}" ${n[k]<3&&tot<9?'':'disabled'}>+</button></div>`).join('')}</div>
+ open(`<h2>Mode libre</h2>${wait()}${codeIn()}<h3>Composer une mine</h3><p>9 gemmes au plus.</p><div style="display:grid;gap:8px">${['R','J','B','W','w','T','N','Q'].map(k=>`<div class="rowp"><span>${icon(k,11)}</span><span>${BASE[k].n}</span><button data-do="dec" data-k="${k}" aria-label="Moins, ${BASE[k].n}" ${n[k]?'':'disabled'}>−</button><b>${n[k]}</b><button data-do="inc" data-k="${k}" aria-label="Plus, ${BASE[k].n}" ${n[k]<3&&tot<9?'':'disabled'}>+</button></div>`).join('')}</div>
  ${sizes()}
  <h3>Disposition</h3><div class="seg">${[['Simple',.05],['Normale',.5],['Tordue',1]].map(([t,p])=>`<button data-do="dif" data-p="${p}" aria-pressed="${FREE.p===p}">${t}</button>`).join('')}</div>
- ${R&&!R.end?'<p>Une partie est en cours. Elle sera remplacée.</p>':''}<p id="ferr" hidden>Ces gemmes ne tiennent pas ensemble. Enlèves-en une ou choisis une grille plus grande.</p>
+ <p id="ferr" hidden>Ces gemmes ne tiennent pas ensemble. Enlèves-en une ou choisis une grille plus grande.</p>
  <button class="b" data-do="fgo" ${tot?'':'disabled'}>Descendre</button><button class="g" data-do="x">Retour</button>`)}
 
 const mixes=()=>`<div class="mix">${[1,2,4,8,3,5,6,9,10,12,7,11,13,14,15].map(m=>`<div><i style="background:${COL[m]}"></i><span>${NOM[m][0].toUpperCase()+NOM[m].slice(1)}${[1,2,4,8].includes(m)?'':`<small>${[[1,'rouge'],[2,'jaune'],[4,'bleu'],[8,'blanc']].filter(x=>m&x[0]).map(x=>x[1]).join(' + ')}</small>`}</span></div>`).join('')}</div>`;
@@ -356,7 +359,7 @@ const askSol=()=>open('<h2>Voir la solution ?</h2><p>La mine sera dévoilée et 
 const road=()=>R.lv>=0&&R.re!==2;
 const restart=()=>open(road()?`<h2>Recommencer ?</h2><p>La grille, les croix et l'historique sont vidés. La mine reste la même.</p><p>Tes ${R.q} question${R.q>1?'s':''} et ton chrono continuent, pour que les scores restent comparables. Reposer une question déjà posée est gratuit.</p><button class="b" data-do="same">Vider et recommencer</button><button class="g" data-do="x">Continuer la partie</button>`
  :`<h2>Recommencer ?</h2><p>Tes questions, tes gemmes posées, tes croix et le chrono repartent à zéro.</p><button class="b" data-do="same">La même mine</button>${R.lv===-1?'<button class="g" data-do="again">Une autre mine</button>':''}<button class="g" data-do="x">Continuer la partie</button>`);
-const DO={x(){dlg.close()},sol(){askSol()},ren(){restart()},
+const DO={x(){dlg.close()},back(){shut();keep();R=Z;play()},sol(){askSol()},ren(){restart()},
  // après la fin : la même mine pour quelqu'un d'autre, sans toucher aux étoiles de la route
  pass(){const b=R.win?{q:R.q,t:Math.floor(R.el/1000)}:R.bat;shut();R={...R,re:2,bat:b,win:0,asked:[],log:[],x:[],sup:[],prop:[],q:0,el:0,at:0,last:null,pick:null,sel:-1,ss:0,pen:0,msg:'',end:0};keep();draw();scrollTo(0,0);onClose=()=>run(true);
   open(`<h2>À toi de jouer</h2><p>Passe l'appareil : la mine est cachée à nouveau, au même endroit.</p>${b?`<p><b>À battre :</b> ${b.q} question${b.q>1?'s':''} en ${fmt(b.t)}.</p>`:''}${R.lv>=0?'<p>Cette partie ne change pas le score du niveau.</p>':''}<p>Le chrono démarre quand tu appuies.</p><button class="b" data-do="x">Je suis prêt</button>`)},
@@ -379,7 +382,7 @@ const DO={x(){dlg.close()},sol(){askSol()},ren(){restart()},
  give(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Sûr ? La partie sera perdue';return}shut();finish(false)},
  rl(){onClose=()=>run(true)&&0;rules()},
  next(){shut();const i=R.lv+1;R=null;keep();home();ask(i)},again(){const{kinds,p,lv,g}=R;shut();begin(kinds,p,lv,g||[10,8])},
- home(){shut();R=null;keep();home();scrollTo(0,0)},crn(){shut();R=null;keep();home();creer()},comp(){shut();R=null;keep();home();free()},see(){shut()}};
+ home(){shut();if(off())Z=null;R=null;keep();home();scrollTo(0,0)},crn(){shut();R=null;keep();home();creer()},comp(){shut();R=null;keep();home();free()},see(){shut()}};
 
 // création : R.make tant que le créateur pose ses gemmes, puis une partie ordinaire (lv -2) avec sa mine
 const full=()=>R.prop.length>=9,cnt=k=>R.prop.filter(g=>g.k===k).length;
@@ -388,9 +391,11 @@ function hide(){const mine=R.prop.map(({k,o,r,c})=>({k,o,r,c})),kinds=KINDS.flat
  R={lv:-2,kinds,p:.5,g:R.g,mine,tg:target(kinds,.5,R.g),asked:[],log:[],x:[],sup:[],pen:0,ss:0,q:0,el:0,at:0,prop:[],last:null,pick:null,sel:-1,end:0};keep();draw();scrollTo(0,0);onClose=()=>run(true);
  open(`<h2>Mine cachée</h2><p>Passe l'appareil à l'autre joueur. Il doit retrouver ${kinds.length>1?'ces '+kinds.length+' gemmes':'cette gemme'} :</p><div class="inv">${kinds.map(k=>`<span>${icon(k)}</span>`).join('')}</div><p>Le chrono démarre quand il appuie.</p><button class="b" data-do="x">Je suis prêt</button><p>Ou envoie-lui le code pour qu'il joue sur son téléphone :</p>${codeBox()}<button class="g" data-do="home">Retour à la route</button>`)}
 /* partie */
-function play(){$('home').hidden=true;$('game').hidden=false;scrollTo(0,0);run(true);draw()}
-$('pause').onclick=()=>{if(R.make){keep();home();return}if(R.end){result();return}run(false);onClose=()=>run(true);
- open(`<h2>Pause</h2><p>Le chrono est arrêté : ${fmt(el()/1000)}, ${R.q} question${R.q>1?'s':''}.</p><button class="b" data-do="x">Reprendre</button><button class="g" data-do="ren">Recommencer</button><button class="g" data-do="rl">Règles et mélanges</button><button class="g" data-do="quit">Garder pour plus tard</button><button class="g" data-do="sol">Voir la solution</button>`)};
+function play(){setSize(R.g);$('home').hidden=true;$('game').hidden=false;scrollTo(0,0);run(true);draw()}
+// quitter : la partie est gardée, on revient à l'accueil et on peut aller n'importe où
+$('quit').onclick=()=>{if(R.end)R=null;else run(false);keep();home();scrollTo(0,0)};
+$('pause').onclick=()=>{if(R.end){result();return}run(false);onClose=()=>run(true);
+ open(`<h2>Pause</h2><p>Le chrono est arrêté : ${fmt(el()/1000)}, ${R.q} question${R.q>1?'s':''}.</p><button class="b" data-do="x">Reprendre</button><button class="g" data-do="ren">Recommencer</button><button class="g" data-do="rl">Règles et mélanges</button><button class="g" data-do="quit">Quitter la partie</button><button class="g" data-do="sol">Voir la solution</button>`)};
 const tick=()=>{if(!R||R.make||$('game').hidden)return;const s=el()/1000;$('tm').textContent=fmt(s);const g=$('g3');if(g)g.className=s>R.tg.t?'off':''};
 setInterval(tick,500);setInterval(()=>R&&R.at&&keep(),5000);
 addEventListener('pagehide',keep);document.addEventListener('visibilitychange',keep);
@@ -430,12 +435,12 @@ function draw(){
  mixBar();
  $('mod').hidden=!!(R.make||R.end);$('inv').classList.toggle('sup',!!R.pen&&!R.end);$('mod').className='seg pl';
  $('mod').innerHTML=[['Poser pour de bon',0],['Supposition',1]].map(([t,p])=>`<button data-pen="${p}" aria-pressed="${(R.pen||0)===p}">${t}</button>`).join('');
- if(R.make){$('ttl').textContent='Création';$('qn').textContent=$('tm').textContent='';$('pause').textContent='Quitter';
+ if(R.make){$('ttl').textContent='Création';$('qn').textContent=$('tm').textContent='';$('pause').hidden=true;
   $('goal').textContent=`${R.prop.length} gemme${R.prop.length>1?'s':''} sur 9`;
   $('inv').innerHTML=['R','J','B','W','w','T','N','Q'].map(k=>{const no=full()||cnt(k)>2;return`<button data-add="${k}" class="${no?'used':''}" ${no?'disabled':''} aria-label="${BASE[k].n} : faire glisser sur la grille">${icon(k)}</button>`}).join('');
   board();const er=makeErr();$('ans').innerHTML=`<p class="w">${er||R.msg||(R.prop.length?'Touche une gemme pour la sélectionner, puis encore pour la tourner. Sors-la de la grille pour la retirer.':'Fais glisser les gemmes de ton choix sur la grille.')}</p>`;
   $('act').innerHTML=`<button class="b" data-a="hide" ${R.prop.length&&!er?'':'disabled'}>Cacher la mine</button>${tools()}<button class="g" data-a="clr" ${R.prop.length?'':'disabled'}>Tout retirer</button>`;$('log').innerHTML='';return}
- $('ttl').textContent=R.lv===-3?'Défi':R.lv===-2?'Création':R.lv<0?'Mode libre':'Niveau '+(R.lv+1);$('qn').textContent=R.q+' quest.';$('pause').textContent=R.end?'Bilan':'Pause';
+ $('ttl').textContent=R.lv===-3?'Défi':R.lv===-2?'Création':R.lv<0?'Mode libre':'Niveau '+(R.lv+1);$('qn').textContent=R.q+' q.';$('qn').setAttribute('aria-label',R.q+' questions');$('pause').hidden=false;$('pause').innerHTML=R.end?'Bilan':'<span class="pz"></span>';
  $('goal').innerHTML=`<span class="${R.q>R.tg.q?'off':''}">★ ${R.tg.q} questions au plus</span><span id="g3">★ ${R.tg.t/60} minutes au plus</span>`;
  const prop=!R.end,left={},ln=R.pick??R.last?.e;R.prop.forEach(g=>left[g.k]=(left[g.k]||0)+1);
  $('inv').innerHTML=R.kinds.map(k=>{if(!prop)return`<span>${icon(k)}</span>`;const u=!R.pen&&left[k]>0;if(u)left[k]--;return`<button data-add="${k}" class="${u?'used':''}" ${u?'disabled':''} aria-label="${BASE[k].n} : faire glisser sur la grille">${icon(k)}</button>`}).join('');

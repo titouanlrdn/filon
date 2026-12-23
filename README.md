@@ -34,3 +34,4 @@ Site : https://titouanlrdn.github.io/filon/ (GitHub Pages, branche `main`, racin
 21. En fin de partie : faire essayer la même mine à quelqu'un d'autre
 22. Mine fixe par niveau et premier score définitif, codes de mine pour les défis
 23. Remise à zéro de la route pour tout le monde (mines communes), onglet Stats
+24. Bouton Quitter dans toutes les parties, partie hors route gardée en attente

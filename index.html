@@ -209,7 +209,7 @@ const LV=CH.flatMap((c,i)=>c.l.map((x,j)=>({...x,p:i?.08+.9*j/9:.02+.6*j/9})));
 </script>
 <script>
 {
-const VERSION = 19, DATE='23 décembre 2026';
+const VERSION = 20, DATE='23 décembre 2026';
 const $=i=>document.getElementById(i),esc=s=>String(s);
 const COL=['','#e5444a','#f6c63c','#f08a2c','#3a78f2','#8a4fd0','#35a557','#17101b','#f8f4ee','#ff9fb9','#fbf09c','#ffc794','#90d2ff','#cbaaf2','#abe5a2','#9b959d'];
 const NOM=['transparent','rouge','jaune','orange','bleu','violet','vert','noir','blanc','rose','jaune clair','orange clair','bleu clair','violet clair','vert clair','gris'];
@@ -300,7 +300,12 @@ function rules(){open(`<h2>Règles</h2>
  <h3>Mise à jour</h3><p>Version ${VERSION} · ${DATE}</p><button class="g" data-do="maj">Mettre à jour</button><p id="majm" role="status"></p>
  <button class="b" data-do="x">Compris</button>`)}
 
-const DO={x(){dlg.close()},
+// recommencer : la même mine à zéro, ou une nouvelle avec les mêmes réglages
+const restart=()=>open(`<h2>Recommencer ?</h2><p>Tes questions, tes gemmes posées, tes croix et le chrono repartent à zéro.</p>
+ <button class="b" data-do="same">La même mine</button>${R.lv===-2?'':'<button class="g" data-do="again">Une autre mine</button>'}<button class="g" data-do="x">Continuer la partie</button>
+ ${R.lv>=0?'<p>Avec la même mine, seule l\'étoile « trouvée » compte, puisque tu connais déjà des réponses.</p>':''}`);
+const DO={x(){dlg.close()},ren(){restart()},
+ same(){shut();R={...R,re:R.re||(R.q?1:0),asked:[],log:[],x:[],sup:[],prop:[],q:0,el:0,at:Date.now(),last:null,pick:null,sel:-1,ss:0,pen:0,msg:'',end:0};keep();play()},
  async maj(b){const dire=m=>{const e=$('majm');if(e)e.textContent=m};if(b.disabled)return;b.disabled=true;dire('Je regarde…');
   try{const frais=f=>fetch(f+'?maj='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(r.status);return r});
    const v=await(await frais('version.json')).json();if(v.version<=VERSION){b.disabled=false;return dire('Tu as déjà la dernière version.')}
@@ -327,7 +332,7 @@ function hide(){const mine=R.prop.map(({k,o,r,c})=>({k,o,r,c})),kinds=KINDS.flat
 /* partie */
 function play(){$('home').hidden=true;$('game').hidden=false;scrollTo(0,0);run(true);draw()}
 $('pause').onclick=()=>{if(R.make){keep();home();return}if(R.end){result();return}run(false);onClose=()=>run(true);
- open(`<h2>Pause</h2><p>Le chrono est arrêté : ${fmt(el()/1000)}, ${R.q} question${R.q>1?'s':''}.</p><button class="b" data-do="x">Reprendre</button><button class="g" data-do="rl">Règles et mélanges</button><button class="g" data-do="quit">Garder pour plus tard</button><button class="g" data-do="give">Voir la solution</button>`)};
+ open(`<h2>Pause</h2><p>Le chrono est arrêté : ${fmt(el()/1000)}, ${R.q} question${R.q>1?'s':''}.</p><button class="b" data-do="x">Reprendre</button><button class="g" data-do="ren">Recommencer</button><button class="g" data-do="rl">Règles et mélanges</button><button class="g" data-do="quit">Garder pour plus tard</button><button class="g" data-do="give">Voir la solution</button>`)};
 const tick=()=>{if(!R||R.make||$('game').hidden)return;const s=el()/1000;$('tm').textContent=fmt(s);const g=$('g3');if(g)g.className=s>R.tg.t?'off':''};
 setInterval(tick,500);setInterval(()=>R&&R.at&&keep(),5000);
 addEventListener('pagehide',keep);document.addEventListener('visibilitychange',keep);
@@ -373,12 +378,12 @@ function draw(){
   board();const er=makeErr();$('ans').innerHTML=`<p class="w">${er||R.msg||(R.prop.length?'Touche une gemme pour la sélectionner, puis encore pour la tourner. Sors-la de la grille pour la retirer.':'Fais glisser les gemmes de ton choix sur la grille.')}</p>`;
   $('act').innerHTML=`<button class="b" data-a="hide" ${R.prop.length&&!er?'':'disabled'}>Cacher la mine</button>${tools()}<button class="g" data-a="clr" ${R.prop.length?'':'disabled'}>Tout retirer</button>`;$('log').innerHTML='';return}
  $('ttl').textContent=R.lv===-2?'Création':R.lv<0?'Mode libre':'Niveau '+(R.lv+1);$('qn').textContent=R.q+' quest.';$('pause').textContent=R.end?'Bilan':'Pause';
- $('goal').innerHTML=`<span class="${R.q>R.tg.q?'off':''}">★ ${R.tg.q} questions au plus</span><span id="g3">★ ${R.tg.t/60} minutes au plus</span>`;
+ $('goal').innerHTML=R.re&&R.lv>=0?'<span>Même mine recommencée : une étoile si tu la trouves</span>':`<span class="${R.q>R.tg.q?'off':''}">★ ${R.tg.q} questions au plus</span><span id="g3">★ ${R.tg.t/60} minutes au plus</span>`;
  const prop=!R.end,left={},ln=R.pick??R.last?.e;R.prop.forEach(g=>left[g.k]=(left[g.k]||0)+1);
  $('inv').innerHTML=R.kinds.map(k=>{if(!prop)return`<span>${icon(k)}</span>`;const u=!R.pen&&left[k]>0;if(u)left[k]--;return`<button data-add="${k}" class="${u?'used':''}" ${u?'disabled':''} aria-label="${BASE[k].n} : faire glisser sur la grille">${icon(k)}</button>`}).join('');
  board();answer();
  $('act').innerHTML=R.end?'<button class="b" data-a="bilan">Bilan de la partie</button>':
- `<button class="b" data-a="fire" ${R.pick==null?'disabled':''}>${R.pick==null?'Choisis une entrée':"Envoyer l'onde en "+LAB(R.pick)}</button>${tools()}${ln==null?'':`<button class="g" style="flex-basis:100%" data-a="line">${lineOf(ln).every(q=>R.x.includes(q))?'Débarrer':'Barrer'} ${lineName(ln)}</button>`}${R.prop.length===R.kinds.length&&!conflicts(R.prop).size?'<button class="b" data-a="ok">Vérifier ma solution</button>':''}<div class="cl">Effacer<button class="g" data-a="clr" ${R.prop.length?'':'disabled'}>Gemmes</button><button class="g" data-a="cls" ${R.sup.length?'':'disabled'}>Suppositions</button><button class="g" data-a="clx" ${R.x.length?'':'disabled'}>Croix</button></div><button class="g" style="flex-basis:100%" data-a="sol">Voir la solution</button>`;
+ `<button class="b" data-a="fire" ${R.pick==null?'disabled':''}>${R.pick==null?'Choisis une entrée':"Envoyer l'onde en "+LAB(R.pick)}</button>${tools()}${ln==null?'':`<button class="g" style="flex-basis:100%" data-a="line">${lineOf(ln).every(q=>R.x.includes(q))?'Débarrer':'Barrer'} ${lineName(ln)}</button>`}${R.prop.length===R.kinds.length&&!conflicts(R.prop).size?'<button class="b" data-a="ok">Vérifier ma solution</button>':''}<div class="cl">Effacer<button class="g" data-a="clr" ${R.prop.length?'':'disabled'}>Gemmes</button><button class="g" data-a="cls" ${R.sup.length?'':'disabled'}>Suppositions</button><button class="g" data-a="clx" ${R.x.length?'':'disabled'}>Croix</button></div><button class="g" data-a="ren">Recommencer</button><button class="g" data-a="sol">Voir la solution</button>`;
  logs();tick()}
 // historique : chaque onde posée, et chaque proposition fausse, que l'on peut rouvrir
 function logs(){let n=0;$('log').innerHTML=R.log.length?'<h2>Historique</h2>'+R.log.map((l,i)=>l.g?`<button data-l="${i}" ${R.end?'disabled':''}><b>Proposition ${++n} : fausse</b><span>Revoir</span></button>`:`<div><i class="${l.m||l.x<0?'':'trans'}" style="${l.x<0?'background:#000':l.m?'background:'+COL[l.m]:''}"></i><span><b>${LAB(l.e)} → ${l.x<0?'rien':LAB(l.x)}</b>${l.x<0?'signal absorbé':NOM[l.m]}</span></div>`).join(''):''}
@@ -439,6 +444,7 @@ $('act').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)retur
  if(a==='clx')R.x=[];
  if(a==='clr'){R.prop=[];R.sel=-1;R.msg=''}
  if(a==='hide')return hide();
+ if(a==='ren')return restart();
  if(a==='sol')return open('<h2>Voir la solution ?</h2><p>La mine sera dévoilée et la partie se terminera sans étoile.</p><button class="b" data-do="x">Continuer à chercher</button><button class="g" data-do="give" data-ok="1">Voir la solution</button>');
  if(a==='bilan')return result();
  if(a==='ok'){if(hiddenGems(R.prop).length)R.msg="Impossible : une gemme n'est visible d'aucun bord.";
@@ -446,8 +452,8 @@ $('act').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)retur
   else{R.q+=2;R.log.push({g:R.prop.map(g=>({...g}))});R.msg="Ce n'est pas ça. 2 questions de plus au compteur."}}
  keep();draw()};
 
-function finish(win){run(false);const s=Math.floor(R.el/1000);R.end=1;R.win=win;R.pick=null;R.s=win?1+(R.q<=R.tg.q)+(s<=R.tg.t):0;
- if(win&&R.lv>=0){P=merge(P,{[R.lv]:{s:R.s,t:s,q:R.q}});push()}
+function finish(win){run(false);const s=Math.floor(R.el/1000);R.end=1;R.win=win;R.pick=null;R.s=win?1+(R.re&&R.lv>=0?0:(R.q<=R.tg.q)+(s<=R.tg.t)):0;
+ if(win&&R.lv>=0&&!(R.re&&P[R.lv])){P=merge(P,{[R.lv]:{s:R.s,t:s,q:R.q}});push()}
  keep();draw();if(win)result()}
 function result(){const s=Math.floor(R.el/1000);
  open(`<h2>${R.win?'Filon trouvé':'Solution dévoilée'}</h2>${R.win?`<div class="big">${stars(R.s)}</div>`:''}

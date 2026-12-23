@@ -25,3 +25,4 @@ Site : https://titouanlrdn.github.io/filon/ (GitHub Pages, branche `main`, racin
 12. GitHub Pages, installation sur le téléphone, bouton de mise à jour
 13. Premier appui pour sélectionner une gemme, deuxième pour la tourner
 14. L'appli s'appelle ORAPA (avant : Filon) ; l'adresse ne change pas
+15. Nouveau logo : gemmes à facettes sur fond bleu foncé

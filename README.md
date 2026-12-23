@@ -26,3 +26,4 @@ Site : https://titouanlrdn.github.io/filon/ (GitHub Pages, branche `main`, racin
 13. Premier appui pour sélectionner une gemme, deuxième pour la tourner
 14. L'appli s'appelle ORAPA (avant : Filon) ; l'adresse ne change pas
 15. Nouveau logo : gemmes à facettes sur fond bleu foncé
+16. Logo : les sept pièces du jeu, assemblées en carré

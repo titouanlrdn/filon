@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Filon</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Jeu de déduction : envoie des ondes et retrouve les gemmes cachées dans la mine.">
+<meta name="theme-color" content="#2b1830">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Filon">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+@font-face{font-family:Rubik;src:url(rubik.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{color-scheme:dark;--bg:#2b1830;--deep:#1d1022;--ink:#fff4ea;--soft:#d9bfc9;--sky:#f6b48f;--hot:#ffd34d;--line:#6b4a6e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;padding-bottom:env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:disabled{opacity:.42;cursor:default}
+[hidden]{display:none!important}
+.b{background:var(--hot);color:#2b1830;font-weight:700;border-radius:14px;padding:10px 18px;box-shadow:0 4px 0 #b98216}
+.b:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #b98216}
+.g{background:#472a4c;border-radius:14px;padding:10px 16px;font-weight:500}
+h1,h2,h3,p{margin:0}
+.st{color:var(--hot);letter-spacing:1px}.st i{font-style:normal;color:#0005}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* accueil */
+.sky{position:relative;background:linear-gradient(#ffcf9f,#f39a7e);color:#3a1a2c;height:300px;overflow:hidden}
+.sky svg{position:absolute;inset:0;width:100%;height:100%}
+.sky .t{position:relative;max-width:620px;margin:auto;padding:18px 18px}
+.sky h1{font-size:52px;font-weight:900;line-height:1}
+.sky p{font-weight:500;max-width:15em}
+.sky .r{position:absolute;right:18px;top:18px;font-weight:700;background:#3a1a2c;color:#fff4ea;border-radius:99px;padding:6px 14px}
+.bar{position:sticky;top:0;z-index:5;background:#3a1a2c}
+.bar div{max-width:620px;margin:auto;display:flex;gap:6px;padding:10px 16px}
+.bar button{flex:1 1 auto;padding-inline:8px;white-space:nowrap;font-size:15px}
+.layer{position:relative;padding:1px 0}
+.layer .in{position:relative;max-width:460px;margin:auto;height:760px}
+.layer h2{position:absolute;left:18px;top:16px;font-size:22px;font-weight:900;line-height:1.1}
+.layer h2 small{display:block;font-size:14px;font-weight:400;margin-top:4px;max-width:13em}
+.layer .in>svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+.nd{position:absolute;width:62px;height:62px;margin:-31px;border-radius:20px;background:#fff4ea;color:#2b1830;font-weight:900;font-size:22px;box-shadow:0 5px 0 #0004;padding:0}
+.nd>span{position:absolute;left:50%;top:52px;transform:translateX(-50%);background:#2b1830;border-radius:99px;padding:3px 8px 4px;font-size:14px;line-height:1;white-space:nowrap;z-index:1}.nd>span i{color:#fff4ea40}
+.nd.no{background:#0000003d;color:#fff9;box-shadow:none;opacity:1}
+.nd.go{background:var(--hot);animation:p 1.6s infinite alternate}
+@keyframes p{to{transform:scale(1.09)}}
+/* partie */
+.play{max-width:600px;margin:auto;padding:8px 12px 20px;display:flex;flex-direction:column;gap:8px;min-height:100%}
+.top{display:flex;align-items:center;gap:8px}
+.top b{flex:1;font-size:18px}
+.top .n{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px}
+.top button{padding:0 14px}
+.goal{color:var(--soft);font-size:14px;display:flex;gap:4px 14px;flex-wrap:wrap}
+.goal .off{text-decoration:line-through;opacity:.6}
+.inv{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.inv>*{background:#ffffff12;border-radius:10px;min-height:44px;min-width:40px;padding:4px;display:grid;place-items:center}
+.inv .used{opacity:.25}
+.inv button{cursor:grab}
+#gh{position:fixed;z-index:20;pointer-events:none;left:0;top:0;opacity:.9}
+@media(min-width:900px){.play{max-width:1120px;display:grid;grid-template-columns:minmax(0,1fr) 350px;grid-template-rows:auto auto auto auto auto auto 1fr;gap:10px 24px;padding:14px 24px}
+.play .top,.play .goal{grid-column:1/-1}#bd{grid-column:1;grid-row:3/8;max-width:min(100%,calc((100vh - 110px)*1.166));align-self:start}.play .seg,.play .inv,.play .ans,.play .act,.play .log{grid-column:2}.play .log{align-content:start}}
+#bd{display:block;width:100%;max-width:560px;margin:auto;user-select:none;-webkit-user-select:none}
+.ans{background:var(--deep);border-radius:18px;padding:12px 16px;min-height:88px;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center}
+.ans .sw{width:58px;height:58px;border-radius:16px;border:2px solid #fff6}
+.ans strong{display:block;font-size:30px;font-weight:900;line-height:1.1}
+.ans p.w{grid-column:1/-1;text-align:center;color:var(--soft)}
+.act{display:flex;gap:8px;flex-wrap:wrap}.act>*{flex:1 1 40%}.act .b{flex-basis:100%}
+.trans{background:repeating-linear-gradient(45deg,#fff3 0 5px,#fff0 5px 10px)}
+.log{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.log h2{grid-column:1/-1;font-size:16px;margin-top:6px}
+.log>div,.log>button{display:grid;grid-template-columns:22px 1fr;gap:9px;align-items:center;text-align:left;background:var(--deep);border-radius:12px;padding:7px 10px;font-size:14px;line-height:1.2}
+.log i{width:22px;height:22px;border-radius:7px;border:1px solid #fff6}.log b{display:block;font-size:16px}
+.log>button{grid-column:1/-1;grid-template-columns:1fr auto;background:#472a4c}
+.sup .inv>*,.inv.sup>*{outline:1.5px dashed #d9bfc9;outline-offset:-3px;opacity:.75}
+.seg.pl button{font-size:15px}
+.act .cl{flex-basis:100%;display:flex;gap:6px;align-items:center;color:var(--soft);font-size:14px}.act .cl button{flex:1;padding:8px 4px;font-size:14px}
+.act .tl{flex-basis:100%;display:flex;gap:6px}.act .tl button{flex:1 1 auto;padding:8px 6px;font-size:14px;background:#fff4ea;color:#2b1830;border-radius:12px;font-weight:500}
+/* feuilles */
+dialog{border:0;padding:0;background:#3a2140;color:var(--ink);border-radius:22px;width:min(560px,calc(100% - 24px));max-height:calc(100% - 32px);overflow:auto}
+dialog::backdrop{background:#150a19d9}
+.sh{padding:22px 18px;display:grid;gap:14px}
+.sh h2{font-size:28px;font-weight:900;line-height:1.05}
+.sh h3{font-size:18px}
+.sh ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.big{font-size:52px;line-height:1;text-align:center}
+.mix{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px 12px;font-size:14px}
+.mix div{display:grid;grid-template-columns:28px 1fr;gap:9px;align-items:center;line-height:1.2}
+.mix i{width:28px;height:28px;border-radius:8px;border:1px solid #fff6}
+.mix small{display:block;color:var(--soft);font-size:13px}
+.rowp{display:grid;grid-template-columns:62px 1fr 44px 24px 44px;gap:6px;align-items:center;text-align:center}
+.rowp span:nth-child(2){text-align:left}
+.rowp button{background:#5a3860;border-radius:12px;font-size:22px;font-weight:700}
+.seg{display:flex;gap:6px}.seg button{flex:1;background:#5a3860;border-radius:12px;padding:6px}
+.seg button[aria-pressed=true]{background:#fff4ea;color:#2b1830;font-weight:700}
+</style></head><body>
+<main id="home">
+ <header class="sky">
+  <svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+   <circle cx="455" cy="120" r="46" fill="#fff0c4"/>
+   <path d="M0 215Q90 150 200 200T420 185T600 205V300H0Z" fill="#df7f6c"/>
+   <path d="M0 250Q150 205 300 240T600 232V300H0Z" fill="#b9585a"/>
+   <g stroke="#3a1a2c" stroke-width="7" fill="none" stroke-linecap="round"><path d="M268 272L292 150H308L332 272M279 215H321M275 238L325 215M321 238L279 215M308 158L372 272"/></g>
+   <circle cx="300" cy="146" r="17" fill="none" stroke="#3a1a2c" stroke-width="6"/><circle cx="300" cy="146" r="4" fill="#3a1a2c"/>
+   <path d="M300 146V300" stroke="#3a1a2c" stroke-width="3"/>
+   <path d="M345 272V236L385 216L425 236V272Z" fill="#3a1a2c"/><rect x="374" y="243" width="22" height="29" fill="#ffd34d"/>
+   <path d="M0 268Q140 256 300 270T600 264V300H0Z" fill="#8d3f4a"/>
+  </svg>
+  <div class="t"><h1>Filon</h1><p>La mine est cachée. À toi de la retrouver.</p><div class="r" id="tot"></div></div>
+ </header>
+ <nav class="bar"><div><button class="b" id="cont">Jouer</button><button class="g" id="libre">Libre</button><button class="g" id="crea">Création</button><button class="g" id="regles">Règles</button></div></nav>
+ <div id="route"></div>
+</main>
+<main id="game" class="play" hidden>
+ <div class="top"><button class="g" id="pause" aria-label="Pause et options">Pause</button><b id="ttl"></b><span class="n" id="qn"></span><span class="n" id="tm"></span></div>
+ <div class="goal" id="goal"></div>
+ <div class="seg" id="mod" role="group" aria-label="Façon de poser les gemmes"></div>
+ <div class="inv" id="inv"></div>
+ <svg id="bd" viewBox="0 0 140 120" role="group" aria-label="Mine de 10 colonnes et 8 lignes"></svg>
+ <div class="ans" id="ans" aria-live="polite"></div>
+ <div class="act" id="act"></div>
+ <section class="log" id="log" aria-label="Historique"></section>
+</main>
+<div id="gh" hidden></div>
+<dialog id="dlg"><div class="sh" id="sh"></div></dialog>
+<script>
+/*ENGINE*/
+const W=10,H=8,E=36;
+// demi-case : coin plein 1=NO 2=NE 3=SE 4=SO ; 0 = case pleine. Directions 0=N 1=E 2=S 3=O
+const SIDES=[[0,1,2,3],[0,3],[0,1],[2,1],[2,3]];
+const BASE={
+ J:{n:'Jaune',w:2,h:2,c:[[0,0,4],[1,0,0],[1,1,4]],p:[[0,0],[2,2],[0,2]],m:2},
+ R:{n:'Rouge',w:3,h:1,c:[[0,0,3],[0,1,0],[0,2,1]],p:[[1,0],[3,0],[2,1],[0,1]],m:1},
+ B:{n:'Bleue',w:4,h:2,c:[[0,1,3],[0,2,4],[1,0,3],[1,1,0],[1,2,0],[1,3,4]],p:[[2,0],[4,2],[0,2]],m:4},
+ W:{n:'Grande blanche',w:4,h:2,c:[[0,1,3],[0,2,4],[1,0,3],[1,1,0],[1,2,0],[1,3,4]],p:[[2,0],[4,2],[0,2]],m:8},
+ w:{n:'Petite blanche',w:2,h:2,c:[[0,0,3],[0,1,4],[1,0,2],[1,1,1]],p:[[1,0],[2,1],[1,2],[0,1]],m:8},
+ T:{n:'Transparente',w:2,h:1,c:[[0,0,3],[0,1,4]],p:[[1,0],[2,1],[0,1]],m:0},
+ N:{n:'Noire',w:2,h:1,c:[[0,0,0],[0,1,0]],p:[[0,0],[2,0],[2,1],[0,1]],m:-1}};
+const KINDS=Object.keys(BASE);
+const rot=s=>({w:s.h,h:s.w,c:s.c.map(([r,c,t])=>[c,s.h-1-r,t&&t%4+1]),p:s.p.map(([x,y])=>[s.h-y,x])});
+const mir=s=>({w:s.w,h:s.h,c:s.c.map(([r,c,t])=>[r,s.w-1-c,[0,2,1,4,3][t]]),p:s.p.map(([x,y])=>[s.w-x,y])});
+const OR={};
+for(const k of KINDS){const seen=new Set();OR[k]=[];let a=BASE[k];for(let f=0;f<2;f++){for(let i=0;i<4;i++){const key=JSON.stringify([...a.c].sort());if(!seen.has(key)){seen.add(key);OR[k].push(a)}a=rot(a)}a=mir(a)}}
+// gemme posée : {k,o,r,c}
+const cellsOf=g=>OR[g.k][g.o].c.map(([r,c,t])=>[r+g.r,c+g.c,t]);
+function gridOf(gs){const G=Array(W*H).fill(null);gs.forEach((g,i)=>{for(const[r,c,t]of cellsOf(g))if(r>=0&&c>=0&&r<H&&c<W)G[r*W+c]={i,t}});return G}
+function conflicts(gs){const bad=new Set(),G=Array(W*H).fill(null);
+ gs.forEach((g,i)=>{for(const[r,c,t]of cellsOf(g)){if(r<0||c<0||r>=H||c>=W){bad.add(i);continue}const o=G[r*W+c];if(o){bad.add(i);bad.add(o.i)}else G[r*W+c]={i,t}}});
+ // contact à plat (bord vertical ou horizontal) ou par un coin : permis. Deux biais collés partagent une case : déjà refusés ci-dessus
+ return bad}
+function hiddenGems(gs){const G=gridOf(gs),see=new Set();for(let e=0;e<E;e++){let[r,c,d]=start(e);while(r>=0&&c>=0&&r<H&&c<W){const x=G[r*W+c];if(x){see.add(x.i);break}r+=DR[d];c+=DC[d]}}return gs.map((_,i)=>i).filter(i=>!see.has(i))}
+// bords : 0-9 haut (1-10), 10-17 droite (11-18), 18-25 gauche (A-H), 26-35 bas (I-R)
+const DR=[-1,0,1,0],DC=[0,1,0,-1];
+const LAB=e=>e<18?String(e+1):String.fromCharCode(47+e);
+const start=e=>e<10?[0,e,2]:e<18?[e-10,W-1,3]:e<26?[e-18,0,1]:[H-1,e-26,0];
+const exitOf=(r,c)=>r<0?c:c>=W?10+r:c<0?18+r:26+c;
+function shoot(gs,e,G=gridOf(gs)){let[r,c,d]=start(e),m=0,hits=0;const path=[[r-DR[d]*.5,c-DC[d]*.5]];
+ for(let n=0;n<400;n++){
+  if(r<0||c<0||r>=H||c>=W){path.push([r-DR[d]*.5,c-DC[d]*.5]);return{x:exitOf(r,c),m,hits,path}}
+  const q=G[r*W+c];
+  if(q){hits++;const k=BASE[gs[q.i].k].m;const from=(d+2)%4;const flat=SIDES[q.t].includes(from);
+   if(k<0){path.push([r-DR[d]*.5,c-DC[d]*.5]);return{x:-1,m:0,hits,path}}
+   m|=k;
+   if(flat){path.push([r-DR[d]*.5,c-DC[d]*.5]);d=from}
+   else{path.push([r,c]);d=[0,1,2,3].find(s=>s!==from&&!SIDES[q.t].includes(s))}}
+  r+=DR[d];c+=DC[d]}
+ throw Error('boucle')}
+const sig=gs=>{const G=gridOf(gs);let s='';for(let e=0;e<E;e++){const a=shoot(gs,e,G);s+=a.x+':'+a.m+';'}return s};
+const rnd=n=>Math.floor(Math.random()*n);
+function randomMine(kinds){const big=[...kinds].sort((a,b)=>BASE[b].c.length-BASE[a].c.length);
+ for(let t=0;t<600;t++){const gs=[];let ok=true;
+  for(const k of big){let put=false;for(let j=0;j<60&&!put;j++){const o=rnd(OR[k].length),s=OR[k][o],g={k,o,r:rnd(H-s.h+1),c:rnd(W-s.w+1)};if(!conflicts([...gs,g]).size){gs.push(g);put=true}}if(!put){ok=false;break}}
+  if(ok&&!hiddenGems(gs).length)return gs}
+ return null}
+// parmi 40 mines, garde celle dont la complexité correspond au rang p (0 simple, 1 tordue)
+function makeMine(kinds,p){const L=[];for(let i=0;i<40;i++){const gs=randomMine(kinds);if(!gs){if(i>2&&!L.length)return null;continue}
+  const G=gridOf(gs);let s=0;for(let e=0;e<E;e++){const a=shoot(gs,e,G);s+=a.hits+(a.x!==e&&a.hits>1?1:0)}L.push([s,gs])}
+ L.sort((a,b)=>a[0]-b[0]);return L[Math.round(p*(L.length-1))][1]}
+const QT=[0,5,8,10,12,14,17,19,21,23],MT=[0,3,5,7,10,14,18,22,26,30];
+const target=(n,p)=>({q:Math.round(QT[n]*(1.08-.2*p)),t:Math.round(MT[n]*(1.1-.25*p))*60});
+const CH=[
+ {n:'La surface',d:'Quatre gemmes : il manque une des deux blanches.',c:'#a84a4d',l:['RJBW','RJBw','RJBW','RJBw','RJBW','RJBw','RJBW','RJBw']},
+ {n:'Le grand filon',d:'Les cinq gemmes du jeu de base.',c:'#8a3a55',l:Array(8).fill('RJBWw')},
+ {n:'La veine de verre',d:'La transparente dévie sans colorer.',c:'#67325f',l:['RJBT','RJWwT',...Array(6).fill('RJBWwT')]},
+ {n:'La poche noire',d:'La noire avale les ondes.',c:'#46284f',l:['RJBN','RBWwN',...Array(6).fill('RJBWwN')]},
+ {n:'Le noyau',d:'Tout ensemble, puis en double.',c:'#28162f',l:[...Array(5).fill('RJBWwTN'),'RJBWwTTN','RJBWwTNN','RJBWwTTN']}];
+const LV=CH.flatMap((c,i)=>c.l.map((k,j)=>({k:[...k],p:(i?.1:.02)+.85*j/7})));
+/*END*/
+</script>
+<script>
+{
+const VERSION = 12, DATE='23 décembre 2026';
+const $=i=>document.getElementById(i),esc=s=>String(s);
+const COL=['','#e5444a','#f6c63c','#f08a2c','#3a78f2','#8a4fd0','#35a557','#17101b','#f8f4ee','#ff9fb9','#fbf09c','#ffc794','#90d2ff','#cbaaf2','#abe5a2','#9b959d'];
+const NOM=['transparent','rouge','jaune','orange','bleu','violet','vert','noir','blanc','rose','jaune clair','orange clair','bleu clair','violet clair','vert clair','gris'];
+const FILL={R:'#e5444a',J:'#f6c63c',B:'#3a78f2',W:'#f8f4ee',w:'#f8f4ee',T:'#ffffff2e',N:'#120b16'};
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const stars=n=>`<span class="st" role="img" aria-label="${n} étoile${n>1?'s':''} sur 3">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></span>`;
+const icon=(k,u=9,o=0)=>{const s=OR[k][o];return`<svg width="${s.w*u+4}" height="${s.h*u+4}" viewBox="${-2/u} ${-2/u} ${s.w+4/u} ${s.h+4/u}" role="img" aria-label="${BASE[k].n}"><polygon points="${s.p.join(' ')}" fill="${FILL[k]}" stroke="${k==='T'||k==='N'?'#fff':'#0004'}" stroke-width=".13" stroke-linejoin="round"/></svg>`};
+
+// sauvegarde : dans l'appareil, et sur le compte quand c'est possible
+let P={},R=null,FREE={n:{R:1,J:1,B:1,W:1,w:1,T:0,N:0},p:.5},cloud=null;
+const clean=o=>{const x={};for(const[k,v]of Object.entries(o||{}))if(LV[k]&&v)x[k]={s:Math.min(3,v.s|0),t:+v.t||0,q:+v.q||0};return x};
+const upg=o=>{const x=clean(o?.lv||(o?.v?{}:o));if(o?.v!==2)for(let i=0;i<8;i++)delete x[i];return x};
+const merge=(a,b)=>{for(const k in b)a[k]=a[k]?{s:Math.max(a[k].s,b[k].s),t:Math.min(a[k].t,b[k].t),q:Math.min(a[k].q,b[k].q)}:b[k];return a};
+try{P=upg(JSON.parse(localStorage.filonP||'{}'));R=JSON.parse(localStorage.filonR||'null');FREE=JSON.parse(localStorage.filonF||'null')||FREE}catch(e){}
+const keep=()=>{try{localStorage.filonP=JSON.stringify({v:2,lv:P});localStorage.filonF=JSON.stringify(FREE);if(R)localStorage.filonR=JSON.stringify({...R,el:el(),at:0});else localStorage.removeItem('filonR')}catch(e){}};
+const push=()=>{cloud?.set({v:2,lv:P}).catch(()=>{})};
+(async()=>{try{const db=await window.claude?.use?.('db'),u=await window.claude?.use?.('user');if(!db||!u)return;const id=await u.id();if(!id)return;
+ const doc=db.doc('data/users/'+id+'/progress'),s=await doc.get();if(s.metadata?.fromCache)return;
+ const old=s.exists?upg(s.data()):{},before=JSON.stringify(old);P=merge(P,old);cloud=doc;keep();if(!$('home').hidden)home();if(JSON.stringify(P)!==before&&Object.keys(P).length)push()}catch(e){}})();
+
+const el=()=>R?R.el+(R.at?Date.now()-R.at:0):0;
+const run=on=>{if(!R||R.end||R.make)return;if(on){if(!R.at)R.at=Date.now()}else{R.el=el();R.at=0}keep()};
+const nextLv=()=>{let i=0;while(i<LV.length-1&&P[i])i++;return i};
+
+/* accueil */
+const px=i=>50+27*Math.sin(i*1.25+.6);
+function home(){
+ $('home').hidden=false;$('game').hidden=true;
+ const nx=nextLv();
+ $('tot').textContent=Object.values(P).reduce((a,v)=>a+v.s,0)+' ★ sur '+LV.length*3;
+ $('cont').textContent=R&&!R.end?'Reprendre':'Niveau '+(nx+1);
+ $('route').innerHTML=CH.map((c,ci)=>{const y=j=>150+j*82;let d=`M${ci?px(ci*8-1):50} ${ci?-36:-10}`;
+  for(let j=0;j<8;j++)d+=`L${px(ci*8+j)} ${y(j)}`;if(ci<CH.length-1)d+=`L${px(ci*8+8)} 910`;
+  let rocks='';for(let j=0;j<9;j++){const x=(j*37+ci*23)%79,yy=30+j*82,z=9+(j*7+ci*5)%12;rocks+=`<polygon points="${x},${yy} ${x+z*.5},${yy-z*1.1} ${x+z},${yy+z*.6} ${x+z*.4},${yy+z*1.7}" fill="#fff" opacity=".055"/>`}
+  return`<section class="layer" style="background:${c.c}"><div class="in"><svg viewBox="0 0 100 760" preserveAspectRatio="none" aria-hidden="true">${rocks}<path d="${d}" fill="none" stroke="#0003" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="${d}" fill="none" stroke="#fff4ea" stroke-opacity=".55" stroke-width="3" stroke-dasharray="2 11" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><h2>${c.n}<small>${c.d}</small></h2>${c.l.map((_,j)=>{const i=ci*8+j,o=i<=nx||P[i];return`<button class="nd ${o?i===nx&&!P[i]?'go':'':'no'}" data-lv="${i}" ${o?'':'disabled'} style="left:${px(i)}%;top:${y(j)}px" aria-label="Niveau ${i+1}${o?'':', verrouillé'}">${i+1}${P[i]?`<span>${stars(P[i].s)}</span>`:''}</button>`}).join('')}</div></section>`}).join('');
+}
+$('route').onclick=e=>{const b=e.target.closest('[data-lv]');if(b)ask(+b.dataset.lv)};
+$('cont').onclick=()=>R&&!R.end?play():ask(nextLv());
+$('libre').onclick=()=>free();
+$('regles').onclick=()=>rules();
+$('crea').onclick=()=>R?.make?play():open(`<h2>Création</h2><p>Compose une mine pour quelqu'un d'autre.</p><ul><li>Fais glisser les gemmes de ton choix sur la grille, 9 au plus et 3 de chaque sorte au plus.</li><li>Quand c'est prêt, la mine se cache.</li><li>Passe l'appareil : l'autre joueur doit la retrouver.</li></ul>
+ ${R&&!R.end?'<p>Une partie est en cours. Elle sera remplacée.</p>':''}<button class="b" data-do="crea">Créer une mine</button><button class="g" data-do="x">Retour</button>`);
+
+const dlg=$('dlg'),open=h=>{$('sh').innerHTML=h;if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
+let onClose=null;
+dlg.addEventListener('close',()=>{const f=onClose;onClose=null;f&&f()});
+$('sh').addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)DO[b.dataset.do](b)});
+const shut=()=>{onClose=null;dlg.close()};
+
+function ask(i){const L=LV[i],t=target(L.k.length,L.p),v=P[i];
+ open(`<h2>Niveau ${i+1}</h2><div class="inv">${L.k.map(k=>`<span>${icon(k)}</span>`).join('')}</div>
+ <ul><li>Trouver la mine : <span class="st">★</span></li><li>En ${t.q} questions au plus : <span class="st">★</span></li><li>En ${t.t/60} minutes au plus : <span class="st">★</span></li></ul>
+ ${v?`<p>Ton record : ${stars(v.s)} ${v.q} questions, ${fmt(v.t)}. La mine change à chaque partie.</p>`:''}
+ ${R&&!R.end?'<p>Une partie est en cours. Elle sera remplacée.</p>':''}
+ <button class="b" data-do="go" data-i="${i}">Descendre</button><button class="g" data-do="x">Retour</button>`)}
+
+function begin(kinds,p,lv){const mine=makeMine(kinds,p);if(!mine)return false;
+ R={lv,kinds,p,mine,tg:target(kinds.length,p),asked:[],log:[],x:[],sup:[],pen:0,ss:0,q:0,el:0,at:Date.now(),prop:[],last:null,pick:null,sel:-1,end:0};keep();play();return true}
+
+function free(){const n=FREE.n,tot=KINDS.reduce((a,k)=>a+n[k],0);
+ open(`<h2>Mode libre</h2><p>Compose ta mine : 9 gemmes au plus.</p><div style="display:grid;gap:8px">${['R','J','B','W','w','T','N'].map(k=>`<div class="rowp"><span>${icon(k,11)}</span><span>${BASE[k].n}</span><button data-do="dec" data-k="${k}" aria-label="Moins, ${BASE[k].n}" ${n[k]?'':'disabled'}>−</button><b>${n[k]}</b><button data-do="inc" data-k="${k}" aria-label="Plus, ${BASE[k].n}" ${n[k]<3&&tot<9?'':'disabled'}>+</button></div>`).join('')}</div>
+ <h3>Disposition</h3><div class="seg">${[['Simple',.05],['Normale',.5],['Tordue',1]].map(([t,p])=>`<button data-do="dif" data-p="${p}" aria-pressed="${FREE.p===p}">${t}</button>`).join('')}</div>
+ ${R&&!R.end?'<p>Une partie est en cours. Elle sera remplacée.</p>':''}<p id="ferr" hidden>Ces gemmes ne tiennent pas ensemble. Enlèves-en une.</p>
+ <button class="b" data-do="fgo" ${tot?'':'disabled'}>Descendre</button><button class="g" data-do="x">Retour</button>`)}
+
+function rules(){open(`<h2>Règles</h2>
+ <ul><li>Des gemmes sont cachées dans une grille de 10 colonnes et 8 lignes.</li>
+ <li>Choisis un point du bord et envoie une onde. Tu reçois seulement sa <b>sortie</b> et sa <b>couleur</b>. Deux flèches de cette couleur gardent la trace : à l'entrée, elle pointe vers la mine et indique la sortie ; à la sortie, elle pointe vers l'extérieur et indique le départ. Une flèche à deux pointes : l'onde est revenue au même point, ou tu as tiré dans les deux sens.</li>
+ <li>Sur un bord en biais, l'onde tourne à angle droit. Sur un bord plat, elle repart d'où elle vient.</li>
+ <li>L'onde prend la couleur de chaque gemme touchée. Toucher deux fois la même ne change rien.</li>
+ <li>Deux gemmes peuvent se toucher par un coin ou par un bord droit, vertical ou horizontal, mais jamais par un bord en biais. Chaque gemme est visible depuis au moins un bord.</li>
+ <li>La <b>transparente</b> dévie sans colorer. La <b>noire</b> absorbe l'onde.</li></ul>
+ <h3>Raisonner sur la grille</h3><ul><li>Fais glisser une gemme sur la grille quand tu veux. Touche-la pour la tourner d'un quart de tour, sors-la de la grille pour la retirer.</li><li>La rouge peut aussi être retournée, comme dans un miroir : ses angles changent. Les autres gemmes sont symétriques, les tourner suffit.</li><li>Tu hésites ? Passe sur <b>Supposition</b> : la gemme se pose en transparence, autant de fois que tu veux. « Confirmer » la pose pour de bon. Les suppositions ne comptent pas dans ta solution.</li><li>Touche une case vide pour la barrer, ou glisse sur plusieurs. Après une onde, un bouton barre toute sa ligne ou sa colonne.</li><li>Quand toutes les gemmes sont posées, le bouton pour vérifier ta solution apparaît.</li><li>Une flèche noire avec une croix veut dire que l'onde partie de là a été absorbée.</li></ul>
+ <h3>Les gemmes</h3><div class="inv">${KINDS.map(k=>`<span>${icon(k,13)}</span>`).join('')}</div>
+ <h3>Les mélanges</h3><div class="mix">${[1,2,4,8,3,5,6,9,10,12,7,11,13,14,15].map(m=>`<div><i style="background:${COL[m]}"></i><span>${NOM[m][0].toUpperCase()+NOM[m].slice(1)}${[1,2,4,8].includes(m)?'':`<small>${[[1,'rouge'],[2,'jaune'],[4,'bleu'],[8,'blanc']].filter(x=>m&x[0]).map(x=>x[1]).join(' + ')}</small>`}</span></div>`).join('')}</div>
+ <h3>Création</h3><p>Un joueur compose la mine, la cache, puis passe l'appareil à l'autre.</p>
+ <h3>Compter</h3><ul><li>Reposer une question déjà posée est gratuit.</li><li>Une proposition fausse coûte 2 questions.</li></ul>
+ <h3>Mise à jour</h3><p>Version ${VERSION} · ${DATE}</p><button class="g" data-do="maj">Mettre à jour</button><p id="majm" role="status"></p>
+ <button class="b" data-do="x">Compris</button>`)}
+
+const DO={x(){dlg.close()},
+ async maj(b){const dire=m=>{const e=$('majm');if(e)e.textContent=m};if(b.disabled)return;b.disabled=true;dire('Je regarde…');
+  try{const frais=f=>fetch(f+'?maj='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(r.status);return r});
+   const v=await(await frais('version.json')).json();if(v.version<=VERSION){b.disabled=false;return dire('Tu as déjà la dernière version.')}
+   dire('Installation de la version '+v.version+'…');keep();
+   if(window.caches)for(const k of(await caches.keys()).filter(k=>k.startsWith('filon-'))){const c=await caches.open(k);await c.put('index.html',await frais('index.html'))}
+   try{const g=await navigator.serviceWorker?.getRegistration();if(g)await g.update()}catch(e){}
+   location.replace('./?maj='+v.version)
+  }catch(e){b.disabled=false;dire('Mise à jour impossible : vérifie ta connexion internet.')}},go(b){shut();const i=+b.dataset.i;begin(LV[i].k,LV[i].p,i)},
+ crea(){shut();R={make:1,lv:-2,kinds:[],asked:[],log:[],x:[],sup:[],pen:0,ss:0,q:0,el:0,at:0,prop:[],last:null,pick:null,sel:-1,end:0,msg:''};keep();play()},
+ inc(b){FREE.n[b.dataset.k]++;keep();free()},dec(b){FREE.n[b.dataset.k]--;keep();free()},dif(b){FREE.p=+b.dataset.p;keep();free()},
+ fgo(){const k=KINDS.flatMap(k=>Array(FREE.n[k]).fill(k));if(begin(k,FREE.p,-1))shut();else $('ferr').hidden=false},
+ quit(){shut();run(false);home()},
+ give(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Sûr ? La partie sera perdue';return}shut();finish(false)},
+ rl(){onClose=()=>run(true)&&0;rules()},
+ next(){shut();const i=R.lv+1;R=null;keep();home();ask(i)},again(){const{kinds,p,lv}=R;shut();begin(kinds,p,lv)},
+ home(){shut();R=null;keep();home();scrollTo(0,0)},comp(){shut();R=null;keep();home();free()},see(){shut()}};
+
+// création : R.make tant que le créateur pose ses gemmes, puis une partie ordinaire (lv -2) avec sa mine
+const full=()=>R.prop.length>=9,cnt=k=>R.prop.filter(g=>g.k===k).length;
+const makeErr=()=>conflicts(R.prop).size?'Deux gemmes se gênent : elles ne peuvent ni se superposer ni se toucher par un bord en biais.':hiddenGems(R.prop).length?"Une gemme n'est visible d'aucun bord. Déplace-la.":'';
+function hide(){const mine=R.prop.map(({k,o,r,c})=>({k,o,r,c})),kinds=KINDS.flatMap(k=>Array(cnt(k)).fill(k));
+ R={lv:-2,kinds,p:.5,mine,tg:target(kinds.length,.5),asked:[],log:[],x:[],sup:[],pen:0,ss:0,q:0,el:0,at:0,prop:[],last:null,pick:null,sel:-1,end:0};keep();draw();scrollTo(0,0);onClose=()=>run(true);
+ open(`<h2>Mine cachée</h2><p>Passe l'appareil à l'autre joueur. Il doit retrouver ${kinds.length>1?'ces '+kinds.length+' gemmes':'cette gemme'} :</p><div class="inv">${kinds.map(k=>`<span>${icon(k)}</span>`).join('')}</div><p>Le chrono démarre quand il appuie.</p><button class="b" data-do="x">Je suis prêt</button>`)}
+/* partie */
+function play(){$('home').hidden=true;$('game').hidden=false;scrollTo(0,0);run(true);draw()}
+$('pause').onclick=()=>{if(R.make){keep();home();return}if(R.end){result();return}run(false);onClose=()=>run(true);
+ open(`<h2>Pause</h2><p>Le chrono est arrêté : ${fmt(el()/1000)}, ${R.q} question${R.q>1?'s':''}.</p><button class="b" data-do="x">Reprendre</button><button class="g" data-do="rl">Règles et mélanges</button><button class="g" data-do="quit">Garder pour plus tard</button><button class="g" data-do="give">Voir la solution</button>`)};
+const tick=()=>{if(!R||R.make||$('game').hidden)return;const s=el()/1000;$('tm').textContent=fmt(s);const g=$('g3');if(g)g.className=s>R.tg.t?'off':''};
+setInterval(tick,500);setInterval(()=>R&&R.at&&keep(),5000);
+addEventListener('pagehide',keep);document.addEventListener('visibilitychange',keep);
+
+const O=20,C=10;
+const epos=e=>{const[r,c,d]=start(e);return[O+c*C+5-DC[d]*10.2,O+r*C+5-DR[d]*10.2,d]};
+// flèches au bord, de la couleur de sortie : vers la mine à l'entrée (avec la sortie écrite), vers l'extérieur à la sortie (avec le départ),
+// à deux pointes si l'onde revient au même point ou si les deux sens ont été demandés ; croix si elle a été absorbée
+const DARK=[2,3,6,8,9,10,11,12,13,14,15];
+const SHAPE={in:['0,0 4.7,-3.6 4.7,-9.4 -4.7,-9.4 -4.7,-3.6',6.2],out:['-4.7,0 4.7,0 4.7,-5.6 0,-9.4 -4.7,-5.6',3.4],both:['0,0 4.7,-2.8 4.7,-6.6 0,-9.4 -4.7,-6.6 -4.7,-2.8',4.7]};
+function flags(){const M={};for(const l of R.log){if(l.g)continue;const put=(e,w,t)=>{M[e]={w:M[e]&&M[e].w!==w?'both':w,m:l.m,t}};put(l.e,'in',l.x<0?-1:l.x);if(l.x>=0)put(l.x,'out',l.e)}
+ return Object.entries(M).map(([e,f])=>{e=+e;const[x,y,d]=epos(e),ox=x-DC[d]*5,oy=y-DR[d]*5,abs=f.t<0,[pts,k]=SHAPE[f.w],to=abs?'×':LAB(f.t);
+ return`<g role="img" aria-label="${abs?`${LAB(e)} : signal absorbé`:f.w==='in'?`Entrée ${LAB(e)}, sortie ${to}, ${NOM[f.m]}`:f.w==='out'?`Sortie ${LAB(e)}, partie de ${to}, ${NOM[f.m]}`:`${LAB(e)} et ${to} reliés, ${NOM[f.m]}`}"><polygon transform="translate(${ox} ${oy}) rotate(${d*90+180})" points="${pts}" fill="${abs?'#000':f.m?COL[f.m]:'#4b2f52'}" stroke="#fff4ea" stroke-width=".55" stroke-linejoin="round"/><text x="${ox-DC[d]*k}" y="${oy-DR[d]*k+1.7}" text-anchor="middle" font-size="4.9" font-weight="700" fill="${!abs&&DARK.includes(f.m)?'#1d1022':'#fff'}">${to}</text></g>`}).join('')}
+const poly=(g,i,cls)=>{const s=OR[g.k][g.o];return`<polygon ${cls?`data-g="${i}"`:''} points="${s.p.map(([x,y])=>[O+(x+g.c)*C,O+(y+g.r)*C]).join(' ')}" fill="${FILL[g.k]}" stroke="${cls==='bad'?'#ff5bd0':cls==='sel'?'#ffd34d':g.k==='T'||g.k==='N'?'#fff':'#0005'}" stroke-width="${cls==='bad'||cls==='sel'?1.3:.6}" ${cls==='bad'?'stroke-dasharray="2 1.5"':''} stroke-linejoin="round" ${cls?'style="cursor:grab"':''}/>`};
+function board(){
+ let h=`<rect x="${O}" y="${O}" width="100" height="80" rx="1.5" fill="#4b2f52"/><path d="${[...Array(9)].map((_,i)=>`M${O+10*i+10} ${O}v80`).join('')}${[...Array(7)].map((_,i)=>`M${O} ${O+10*i+10}h100`).join('')}" stroke="#7d5a80" stroke-width=".35"/>`;
+ const prop=!R.end,bad=prop?conflicts(R.prop):0;
+ if(R.end)h+=R.mine.map(g=>poly(g)).join('');
+ if(prop)for(let q=0;q<W*H;q++){const x=O+q%W*C,y=O+Math.floor(q/W)*C,on=R.x.includes(q);h+=`<rect data-q="${q}" x="${x}" y="${y}" width="10" height="10" fill="${on?'#2b1830':'transparent'}" style="cursor:crosshair"/>`;if(on)h+=`<path d="M${x+2.8} ${y+2.8}l4.4 4.4m0 -4.4l-4.4 4.4" stroke="#d9bfc9" stroke-width=".9" stroke-linecap="round" pointer-events="none"/>`}
+ if(prop&&!R.make)h+=R.sup.map((g,i)=>{const x=OR[g.k][g.o],on=R.ss&&i===R.sel;return`<polygon data-s="${i}" points="${x.p.map(([a,b])=>[O+(a+g.c)*C,O+(b+g.r)*C]).join(' ')}" fill="${FILL[g.k]}" fill-opacity="${g.k==='T'?.5:.28}" stroke="${on?'#ffd34d':g.k==='T'||g.k==='N'?'#fff':FILL[g.k]}" stroke-width="${on?1.1:.7}" stroke-dasharray="1.8 1.3" stroke-linejoin="round" style="cursor:grab"/>`}).join('');
+ if(prop)h+=R.prop.map((g,i)=>poly(g,i,bad.has(i)?'bad':!R.ss&&i===R.sel?'sel':'ok')).join('');
+ if(R.end&&R.pick!=null){const a=shoot(R.mine,R.pick);const[sx,sy]=epos(R.pick);let p=`M${sx} ${sy}`;for(const[r,c]of a.path)p+=`L${O+c*C+5} ${O+r*C+5}`;if(a.x>=0){const[x,y]=epos(a.x);p+=`L${x} ${y}`}
+  h+=`<path d="${p}" fill="none" stroke="#1d1022" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="${p}" fill="none" stroke="#ff5bd0" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>`}
+ for(let e=0;e<E;e++){const[x,y,d]=epos(e),on=R.pick===e;
+  if(on&&!R.end)h+=`<path transform="translate(${x+DC[d]*8} ${y+DR[d]*8}) rotate(${d*90})" d="M0 -3.4L3 1.2H-3Z" fill="#ffd34d"/>`;
+  h+=`<g data-e="${e}" tabindex="0" role="button" style="cursor:pointer" aria-label="Entrée ${LAB(e)}"><rect x="${x-5-(d===1?9:0)}" y="${y-5-(d===2?9:0)}" width="${d%2?19:10}" height="${d%2?10:19}" fill="transparent"/><circle cx="${x}" cy="${y}" r="4.6" fill="${on?'#ffd34d':'#fff4ea'}"/><text x="${x}" y="${y+1.75}" text-anchor="middle" font-size="5" font-weight="700" fill="#2b1830">${LAB(e)}</text></g>`}
+ h+='<g pointer-events="none">'+flags()+'</g>';
+ const f=document.activeElement?.dataset?.e;$('bd').innerHTML=h;if(f)$('bd').querySelector(`[data-e="${f}"]`)?.focus();}
+
+function draw(){
+ $('mod').hidden=!!(R.make||R.end);$('inv').classList.toggle('sup',!!R.pen&&!R.end);$('mod').className='seg pl';
+ $('mod').innerHTML=[['Poser pour de bon',0],['Supposition',1]].map(([t,p])=>`<button data-pen="${p}" aria-pressed="${(R.pen||0)===p}">${t}</button>`).join('');
+ if(R.make){$('ttl').textContent='Création';$('qn').textContent=$('tm').textContent='';$('pause').textContent='Quitter';
+  $('goal').textContent=`${R.prop.length} gemme${R.prop.length>1?'s':''} sur 9`;
+  $('inv').innerHTML=['R','J','B','W','w','T','N'].map(k=>{const no=full()||cnt(k)>2;return`<button data-add="${k}" class="${no?'used':''}" ${no?'disabled':''} aria-label="${BASE[k].n} : faire glisser sur la grille">${icon(k)}</button>`}).join('');
+  board();const er=makeErr();$('ans').innerHTML=`<p class="w">${er||R.msg||(R.prop.length?'Touche une gemme pour la tourner, sors-la de la grille pour la retirer.':'Fais glisser les gemmes de ton choix sur la grille.')}</p>`;
+  $('act').innerHTML=`<button class="b" data-a="hide" ${R.prop.length&&!er?'':'disabled'}>Cacher la mine</button>${tools()}<button class="g" data-a="clr" ${R.prop.length?'':'disabled'}>Tout retirer</button>`;$('log').innerHTML='';return}
+ $('ttl').textContent=R.lv===-2?'Création':R.lv<0?'Mode libre':'Niveau '+(R.lv+1);$('qn').textContent=R.q+' quest.';$('pause').textContent=R.end?'Bilan':'Pause';
+ $('goal').innerHTML=`<span class="${R.q>R.tg.q?'off':''}">★ ${R.tg.q} questions au plus</span><span id="g3">★ ${R.tg.t/60} minutes au plus</span>`;
+ const prop=!R.end,left={},ln=R.pick??R.last?.e;R.prop.forEach(g=>left[g.k]=(left[g.k]||0)+1);
+ $('inv').innerHTML=R.kinds.map(k=>{if(!prop)return`<span>${icon(k)}</span>`;const u=!R.pen&&left[k]>0;if(u)left[k]--;return`<button data-add="${k}" class="${u?'used':''}" ${u?'disabled':''} aria-label="${BASE[k].n} : faire glisser sur la grille">${icon(k)}</button>`}).join('');
+ board();answer();
+ $('act').innerHTML=R.end?'<button class="b" data-a="bilan">Bilan de la partie</button>':
+ `<button class="b" data-a="fire" ${R.pick==null?'disabled':''}>${R.pick==null?'Choisis une entrée':"Envoyer l'onde en "+LAB(R.pick)}</button>${tools()}${ln==null?'':`<button class="g" style="flex-basis:100%" data-a="line">${lineOf(ln).every(q=>R.x.includes(q))?'Débarrer':'Barrer'} ${lineName(ln)}</button>`}${R.prop.length===R.kinds.length&&!conflicts(R.prop).size?'<button class="b" data-a="ok">Vérifier ma solution</button>':''}<div class="cl">Effacer<button class="g" data-a="clr" ${R.prop.length?'':'disabled'}>Gemmes</button><button class="g" data-a="cls" ${R.sup.length?'':'disabled'}>Suppositions</button><button class="g" data-a="clx" ${R.x.length?'':'disabled'}>Croix</button></div><button class="g" style="flex-basis:100%" data-a="sol">Voir la solution</button>`;
+ logs();tick()}
+// historique : chaque onde posée, et chaque proposition fausse, que l'on peut rouvrir
+function logs(){let n=0;$('log').innerHTML=R.log.length?'<h2>Historique</h2>'+R.log.map((l,i)=>l.g?`<button data-l="${i}" ${R.end?'disabled':''}><b>Proposition ${++n} : fausse</b><span>Revoir</span></button>`:`<div><i class="${l.m||l.x<0?'':'trans'}" style="${l.x<0?'background:#000':l.m?'background:'+COL[l.m]:''}"></i><span><b>${LAB(l.e)} → ${l.x<0?'rien':LAB(l.x)}</b>${l.x<0?'signal absorbé':NOM[l.m]}</span></div>`).join(''):''}
+$('log').onclick=e=>{const b=e.target.closest('[data-l]');if(!b||R.end)return;R.prop=R.log[+b.dataset.l].g.map(g=>({...g}));R.ss=0;R.sel=-1;R.msg='Proposition déjà essayée : elle est fausse.';keep();draw();scrollTo(0,0)};
+const say=(a)=>a.x<0?`<div class="sw" style="background:#000"></div><div><strong>${LAB(a.e)} → rien</strong>signal absorbé${a.free?' (déjà posée, gratuite)':''}</div>`:`<div class="sw ${a.m?'':'trans'}" style="${a.m?'background:'+COL[a.m]:''}"></div><div><strong>${LAB(a.e)} → ${LAB(a.x)}</strong>${NOM[a.m]}${a.free?' (déjà posée, gratuite)':''}</div>`;
+function answer(){let h;
+ if(R.end)h=R.pick==null?'<p class="w">Touche une entrée pour voir le trajet de son onde.</p>':say({e:R.pick,...shoot(R.mine,R.pick)});
+ else h=R.msg?`<p class="w">${R.msg}</p>`:R.last?say(R.last):'<p class="w">Choisis un point du bord et envoie une onde. Fais glisser les gemmes sur la grille pour raisonner.</p>';
+ $('ans').innerHTML=h}
+
+$('bd').addEventListener('click',e=>{const g=e.target.closest('[data-e]');if(!g||R.make)return;R.pick=+g.dataset.e;draw()});
+$('bd').addEventListener('keydown',e=>{const g=e.target.closest?.('[data-e]');if(g&&!R.make&&(e.key==='Enter'||e.key===' ')){e.preventDefault();R.pick=+g.dataset.e;draw()}});
+const autoPlace=k=>{let best=null;
+ for(let o=0;o<OR[k].length&&!best;o++){const s=OR[k][o];for(let r=0;r<=H-s.h&&!best;r++)for(let c=0;c<=W-s.w;c++){const g={k,o,r,c};if(!conflicts([...R.prop,g]).size){best=g;break}}}
+ const L=R.pen?R.sup:R.prop;L.push(best||{k,o:0,r:0,c:0});R.sel=L.length-1;R.ss=R.pen;R.msg='';keep();draw()};
+$('inv').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b&&e.detail===0)autoPlace(b.dataset.add)});
+const okey=x=>JSON.stringify([...x.c].sort()),cur=()=>R.sel<0?null:(R.ss?R.sup:R.prop)[R.sel];
+const turn=(f=rot)=>{const g=cur();if(!g)return;const a=OR[g.k],p=a[g.o],n=okey(f(p));g.o=a.findIndex(x=>okey(x)===n);const s=a[g.o];
+ g.r=Math.max(0,Math.min(H-s.h,g.r+Math.trunc((p.h-s.h)/2)));g.c=Math.max(0,Math.min(W-s.w,g.c+Math.trunc((p.w-s.w)/2)));R.msg='';keep();draw()};
+const tools=()=>{const g=cur();return g?`<div class="tl"><button data-a="rot">Tourner</button>${g.k==='R'?'<button data-a="flip">Retourner</button>':''}${R.make?'':R.ss?`<button data-a="sure" ${R.prop.filter(x=>x.k===g.k).length<R.kinds.filter(k=>k===g.k).length?'':'disabled'}>Confirmer</button>`:'<button data-a="doubt">En supposition</button>'}<button data-a="del">Retirer</button></div>`:''};
+// une gemme se tire de la réserve ou de la grille ; lâchée hors de la grille, elle retourne en réserve
+let drag=null,paint=null;
+// barrer : un appui barre ou débarre une case, un glissé en traite plusieurs
+const mark=(q,on)=>{const i=R.x.indexOf(q);if(on&&i<0)R.x.push(q);if(!on&&i>=0)R.x.splice(i,1)};
+addEventListener('pointermove',e=>{if(!paint||e.pointerId!==paint.id)return;const[x,y]=at(e),c=Math.floor(x),r=Math.floor(y);if(c<0||r<0||c>=W||r>=H||r*W+c===paint.q&&paint.done)return;
+ const r0=Math.floor(paint.q/W),c0=paint.q%W,n=Math.max(Math.abs(r-r0),Math.abs(c-c0),1);for(let i=0;i<=n;i++)mark(Math.round(r0+(r-r0)*i/n)*W+Math.round(c0+(c-c0)*i/n),paint.on);paint.q=r*W+c;paint.done=true;board()});
+const unpaint=e=>{if(!paint||e.pointerId!==paint.id)return;const p=paint;paint=null;if(!R)return;if(!p.done&&e.type==='pointerup')mark(p.q,p.on);keep();draw()};
+addEventListener('pointerup',unpaint);addEventListener('pointercancel',unpaint);
+// toute la ligne ou la colonne d'une entrée
+const lineOf=e=>{const[r,c,d]=start(e);return d%2?[...Array(W)].map((_,i)=>r*W+i):[...Array(H)].map((_,i)=>i*W+c)};
+const lineName=e=>{const[r,c,d]=start(e);return d%2?'la ligne '+'ABCDEFGH'[r]:'la colonne '+(c+1)};
+const at=e=>{const b=$('bd').getBoundingClientRect(),u=b.width/140;return[(e.clientX-b.left)/u/C-O/C,(e.clientY-b.top)/u/C-O/C,u*C]};
+const grab=(e,g,gx,gy,fresh,l)=>{drag={g,l,gx,gy,fresh,x0:e.clientX,y0:e.clientY,mv:false,id:e.pointerId}};
+$('bd').addEventListener('pointerdown',e=>{if(!R||R.end||e.button)return;const t=e.target.closest('[data-g],[data-s]'),q=e.target.closest('[data-q]');if(q){if(R.make)return;const n=+q.dataset.q;paint={on:!R.x.includes(n),id:e.pointerId,q:n,done:false};return}if(!t)return;const l=t.dataset.s?R.sup:R.prop,g=l[+(t.dataset.s||t.dataset.g)],[x,y]=at(e);grab(e,g,x-g.c,y-g.r,false,l)});
+$('inv').addEventListener('pointerdown',e=>{if(!R||R.end||e.button)return;const b=e.target.closest('[data-add]');if(!b||b.disabled)return;const k=b.dataset.add,s=OR[k][0];grab(e,{k,o:0,r:0,c:0},s.w/2,s.h/2,true,R.pen?R.sup:R.prop)});
+for(const i of['bd','inv'])$(i).addEventListener('touchstart',e=>{if(R&&!R.end&&e.target.closest('[data-g],[data-s],[data-add],[data-q]')&&e.cancelable)e.preventDefault()},{passive:false});
+addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const D=drag,g=D.g;
+ if(!D.mv){if(Math.hypot(e.clientX-D.x0,e.clientY-D.y0)<6)return;D.mv=true;R.msg=''}
+ e.preventDefault();const[x,y,u]=at(e),s=OR[g.k][g.o],inside=x>-.8&&y>-.8&&x<W+.8&&y<H+.8,i=D.l.indexOf(g);
+ if(inside){g.r=Math.max(0,Math.min(H-s.h,Math.round(y-D.gy)));g.c=Math.max(0,Math.min(W-s.w,Math.round(x-D.gx)));if(i<0)D.l.push(g);R.sel=D.l.indexOf(g);R.ss=D.l===R.sup?1:0;$('gh').hidden=true}
+ else{if(i>=0)D.l.splice(i,1);R.sel=-1;const G=$('gh');if(G.hidden||!G.firstChild)G.innerHTML=icon(g.k,u,g.o);G.hidden=false;G.style.transform=`translate(${e.clientX-D.gx*u-2}px,${e.clientY-D.gy*u-2}px)`}
+ board()});
+const drop=e=>{if(!drag||e.pointerId!==drag.id)return;const D=drag;drag=null;$('gh').hidden=true;$('gh').innerHTML='';if(!R)return;
+ if(!D.mv&&e.type==='pointerup'){if(D.fresh){R.msg='Garde le doigt ou la souris appuyé et fais glisser la gemme jusqu\'à sa place.';draw()}else{R.sel=D.l.indexOf(D.g);R.ss=D.l===R.sup?1:0;turn()}}else{keep();draw()}};
+addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
+addEventListener('keydown',e=>{if(!R||R.end||$('game').hidden||dlg.open||R.sel<0)return;const g=cur(),m={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];
+ if(e.key==='r')return turn();if(e.key==='f')return turn(mir);if(e.key==='Delete'||e.key==='Backspace'){(R.ss?R.sup:R.prop).splice(R.sel,1);R.sel=-1;keep();draw();return}if(!m)return;e.preventDefault();const s=OR[g.k][g.o];g.r=Math.max(0,Math.min(H-s.h,g.r+m[0]));g.c=Math.max(0,Math.min(W-s.w,g.c+m[1]));draw()});
+
+$('mod').onclick=e=>{const b=e.target.closest('[data-pen]');if(!b)return;R.pen=+b.dataset.pen;R.sel=-1;R.msg='';keep();draw()};
+$('act').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
+ if(a==='fire'){const f=R.asked.includes(R.pick),s=shoot(R.mine,R.pick),l={e:R.pick,x:s.x,m:s.m};if(!f){R.asked.push(R.pick);R.q++;R.log.push(l)}R.last={...l,free:f};R.pick=null;R.msg='';R.sel=-1}
+ if(a==='line'){const L=lineOf(R.pick??R.last.e),on=!L.every(q=>R.x.includes(q));L.forEach(q=>mark(q,on))}
+ if(a==='rot')return turn();
+ if(a==='flip')return turn(mir);
+ if(a==='del'){(R.ss?R.sup:R.prop).splice(R.sel,1);R.sel=-1}
+ if(a==='sure'||a==='doubt'){const[f,t]=a==='sure'?[R.sup,R.prop]:[R.prop,R.sup];t.push(...f.splice(R.sel,1));R.sel=t.length-1;R.ss=t===R.sup?1:0}
+ if(a==='cls'){R.sup=[];R.sel=-1}
+ if(a==='clx')R.x=[];
+ if(a==='clr'){R.prop=[];R.sel=-1;R.msg=''}
+ if(a==='hide')return hide();
+ if(a==='sol')return open('<h2>Voir la solution ?</h2><p>La mine sera dévoilée et la partie se terminera sans étoile.</p><button class="b" data-do="x">Continuer à chercher</button><button class="g" data-do="give" data-ok="1">Voir la solution</button>');
+ if(a==='bilan')return result();
+ if(a==='ok'){if(hiddenGems(R.prop).length)R.msg="Impossible : une gemme n'est visible d'aucun bord.";
+  else if(sig(R.prop)===sig(R.mine))return finish(true);
+  else{R.q+=2;R.log.push({g:R.prop.map(g=>({...g}))});R.msg="Ce n'est pas ça. 2 questions de plus au compteur."}}
+ keep();draw()};
+
+function finish(win){run(false);const s=Math.floor(R.el/1000);R.end=1;R.win=win;R.pick=null;R.s=win?1+(R.q<=R.tg.q)+(s<=R.tg.t):0;
+ if(win&&R.lv>=0){P=merge(P,{[R.lv]:{s:R.s,t:s,q:R.q}});push()}
+ keep();draw();if(win)result()}
+function result(){const s=Math.floor(R.el/1000);
+ open(`<h2>${R.win?'Filon trouvé':'Solution dévoilée'}</h2>${R.win?`<div class="big">${stars(R.s)}</div>`:''}
+ <ul><li>${R.q} question${R.q>1?'s':''} pour un objectif de ${R.tg.q}</li><li>${fmt(s)} pour un objectif de ${fmt(R.tg.t)}</li></ul>
+ ${R.lv>=0?(R.win&&R.lv<LV.length-1?'<button class="b" data-do="next">Niveau suivant</button>':'')+`<button class="${R.win?'g':'b'}" data-do="again">Rejouer avec une autre mine</button>`:R.lv===-2?'<button class="b" data-do="crea">Créer une autre mine</button>':'<button class="b" data-do="again">Une autre mine</button><button class="g" data-do="comp">Changer les gemmes</button>'}
+ <button class="g" data-do="see">Voir la mine et les trajets</button><button class="g" data-do="home">Retour à la route</button>`)}
+if(R&&(!R.mine&&!R.make||R.end||R.lv>=0&&LV[R.lv]?.k.join()!==R.kinds.join()))R=null;
+if(R&&!R.log)R.log=R.asked.map(e=>{const a=shoot(R.mine,e);return{e,x:a.x,m:a.m}});
+if(R){R.x=R.x||[];R.sup=R.sup||[];R.log=R.log.filter(l=>l.q==null);R.asked=R.asked.filter(p=>p<100);if(R.last?.q!=null)R.last=null;if(R.pick>99)R.pick=null}
+home();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body></html>

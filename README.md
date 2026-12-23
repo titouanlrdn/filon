@@ -1,2 +1,25 @@
-# filon
-Filon : jeu de déduction, retrouver les gemmes cachées dans la mine
+# Filon
+
+Jeu de déduction : une mine cachée de 10 × 8 cases, des ondes envoyées depuis le bord, et des gemmes à retrouver.
+
+Site : https://titouanlrdn.github.io/filon/ (GitHub Pages, branche `main`, racine)
+
+- `index.html` : tout le jeu ; `sw.js` : ouverture hors connexion ; `rubik.woff2` : police Rubik (licence OFL).
+- Données : étoiles et partie en cours restent dans l'appareil (`localStorage`), sans compte.
+- Tests : `node --test tests/*.cjs`
+- À chaque publication, augmenter le numéro dans `index.html` (`VERSION`), `version.json` et `sw.js`.
+
+## Versions
+
+1. Création du jeu
+2. Départ à 4 gemmes
+3. Historique
+4. Question sur une case (retirée ensuite)
+5. Glisser-déposer, flèches de sortie, cases barrées
+6. Onglet Création
+7. Suppositions, tourner et retourner
+8. Bouton « Voir la solution »
+9. Flèches à l'entrée
+10. Étoiles de la route corrigées
+11. Contact permis par les bords droits
+12. GitHub Pages, installation sur le téléphone, bouton de mise à jour

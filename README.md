@@ -23,3 +23,4 @@ Site : https://titouanlrdn.github.io/filon/ (GitHub Pages, branche `main`, racin
 10. Étoiles de la route corrigées
 11. Contact permis par les bords droits
 12. GitHub Pages, installation sur le téléphone, bouton de mise à jour
+13. Premier appui pour sélectionner une gemme, deuxième pour la tourner

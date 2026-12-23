@@ -192,7 +192,7 @@ const LV=CH.flatMap((c,i)=>c.l.map((k,j)=>({k:[...k],p:(i?.1:.02)+.85*j/7})));
 </script>
 <script>
 {
-const VERSION = 12, DATE='23 décembre 2026';
+const VERSION = 13, DATE='23 décembre 2026';
 const $=i=>document.getElementById(i),esc=s=>String(s);
 const COL=['','#e5444a','#f6c63c','#f08a2c','#3a78f2','#8a4fd0','#35a557','#17101b','#f8f4ee','#ff9fb9','#fbf09c','#ffc794','#90d2ff','#cbaaf2','#abe5a2','#9b959d'];
 const NOM=['transparent','rouge','jaune','orange','bleu','violet','vert','noir','blanc','rose','jaune clair','orange clair','bleu clair','violet clair','vert clair','gris'];
@@ -265,7 +265,7 @@ function rules(){open(`<h2>Règles</h2>
  <li>L'onde prend la couleur de chaque gemme touchée. Toucher deux fois la même ne change rien.</li>
  <li>Deux gemmes peuvent se toucher par un coin ou par un bord droit, vertical ou horizontal, mais jamais par un bord en biais. Chaque gemme est visible depuis au moins un bord.</li>
  <li>La <b>transparente</b> dévie sans colorer. La <b>noire</b> absorbe l'onde.</li></ul>
- <h3>Raisonner sur la grille</h3><ul><li>Fais glisser une gemme sur la grille quand tu veux. Touche-la pour la tourner d'un quart de tour, sors-la de la grille pour la retirer.</li><li>La rouge peut aussi être retournée, comme dans un miroir : ses angles changent. Les autres gemmes sont symétriques, les tourner suffit.</li><li>Tu hésites ? Passe sur <b>Supposition</b> : la gemme se pose en transparence, autant de fois que tu veux. « Confirmer » la pose pour de bon. Les suppositions ne comptent pas dans ta solution.</li><li>Touche une case vide pour la barrer, ou glisse sur plusieurs. Après une onde, un bouton barre toute sa ligne ou sa colonne.</li><li>Quand toutes les gemmes sont posées, le bouton pour vérifier ta solution apparaît.</li><li>Une flèche noire avec une croix veut dire que l'onde partie de là a été absorbée.</li></ul>
+ <h3>Raisonner sur la grille</h3><ul><li>Fais glisser une gemme sur la grille quand tu veux. Touche-la une fois pour la sélectionner, puis encore pour la tourner d'un quart de tour. Sors-la de la grille pour la retirer.</li><li>La rouge peut aussi être retournée, comme dans un miroir : ses angles changent. Les autres gemmes sont symétriques, les tourner suffit.</li><li>Tu hésites ? Passe sur <b>Supposition</b> : la gemme se pose en transparence, autant de fois que tu veux. « Confirmer » la pose pour de bon. Les suppositions ne comptent pas dans ta solution.</li><li>Touche une case vide pour la barrer, ou glisse sur plusieurs. Après une onde, un bouton barre toute sa ligne ou sa colonne.</li><li>Quand toutes les gemmes sont posées, le bouton pour vérifier ta solution apparaît.</li><li>Une flèche noire avec une croix veut dire que l'onde partie de là a été absorbée.</li></ul>
  <h3>Les gemmes</h3><div class="inv">${KINDS.map(k=>`<span>${icon(k,13)}</span>`).join('')}</div>
  <h3>Les mélanges</h3><div class="mix">${[1,2,4,8,3,5,6,9,10,12,7,11,13,14,15].map(m=>`<div><i style="background:${COL[m]}"></i><span>${NOM[m][0].toUpperCase()+NOM[m].slice(1)}${[1,2,4,8].includes(m)?'':`<small>${[[1,'rouge'],[2,'jaune'],[4,'bleu'],[8,'blanc']].filter(x=>m&x[0]).map(x=>x[1]).join(' + ')}</small>`}</span></div>`).join('')}</div>
  <h3>Création</h3><p>Un joueur compose la mine, la cache, puis passe l'appareil à l'autre.</p>
@@ -336,7 +336,7 @@ function draw(){
  if(R.make){$('ttl').textContent='Création';$('qn').textContent=$('tm').textContent='';$('pause').textContent='Quitter';
   $('goal').textContent=`${R.prop.length} gemme${R.prop.length>1?'s':''} sur 9`;
   $('inv').innerHTML=['R','J','B','W','w','T','N'].map(k=>{const no=full()||cnt(k)>2;return`<button data-add="${k}" class="${no?'used':''}" ${no?'disabled':''} aria-label="${BASE[k].n} : faire glisser sur la grille">${icon(k)}</button>`}).join('');
-  board();const er=makeErr();$('ans').innerHTML=`<p class="w">${er||R.msg||(R.prop.length?'Touche une gemme pour la tourner, sors-la de la grille pour la retirer.':'Fais glisser les gemmes de ton choix sur la grille.')}</p>`;
+  board();const er=makeErr();$('ans').innerHTML=`<p class="w">${er||R.msg||(R.prop.length?'Touche une gemme pour la sélectionner, puis encore pour la tourner. Sors-la de la grille pour la retirer.':'Fais glisser les gemmes de ton choix sur la grille.')}</p>`;
   $('act').innerHTML=`<button class="b" data-a="hide" ${R.prop.length&&!er?'':'disabled'}>Cacher la mine</button>${tools()}<button class="g" data-a="clr" ${R.prop.length?'':'disabled'}>Tout retirer</button>`;$('log').innerHTML='';return}
  $('ttl').textContent=R.lv===-2?'Création':R.lv<0?'Mode libre':'Niveau '+(R.lv+1);$('qn').textContent=R.q+' quest.';$('pause').textContent=R.end?'Bilan':'Pause';
  $('goal').innerHTML=`<span class="${R.q>R.tg.q?'off':''}">★ ${R.tg.q} questions au plus</span><span id="g3">★ ${R.tg.t/60} minutes au plus</span>`;
@@ -388,7 +388,7 @@ addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const 
  else{if(i>=0)D.l.splice(i,1);R.sel=-1;const G=$('gh');if(G.hidden||!G.firstChild)G.innerHTML=icon(g.k,u,g.o);G.hidden=false;G.style.transform=`translate(${e.clientX-D.gx*u-2}px,${e.clientY-D.gy*u-2}px)`}
  board()});
 const drop=e=>{if(!drag||e.pointerId!==drag.id)return;const D=drag;drag=null;$('gh').hidden=true;$('gh').innerHTML='';if(!R)return;
- if(!D.mv&&e.type==='pointerup'){if(D.fresh){R.msg='Garde le doigt ou la souris appuyé et fais glisser la gemme jusqu\'à sa place.';draw()}else{R.sel=D.l.indexOf(D.g);R.ss=D.l===R.sup?1:0;turn()}}else{keep();draw()}};
+ if(!D.mv&&e.type==='pointerup'){if(D.fresh){R.msg='Garde le doigt ou la souris appuyé et fais glisser la gemme jusqu\'à sa place.';draw()}else{const was=cur()===D.g;R.sel=D.l.indexOf(D.g);R.ss=D.l===R.sup?1:0;if(was)turn();else{R.msg='';keep();draw()}}}else{keep();draw()}};
 addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
 addEventListener('keydown',e=>{if(!R||R.end||$('game').hidden||dlg.open||R.sel<0)return;const g=cur(),m={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];
  if(e.key==='r')return turn();if(e.key==='f')return turn(mir);if(e.key==='Delete'||e.key==='Backspace'){(R.ss?R.sup:R.prop).splice(R.sel,1);R.sel=-1;keep();draw();return}if(!m)return;e.preventDefault();const s=OR[g.k][g.o];g.r=Math.max(0,Math.min(H-s.h,g.r+m[0]));g.c=Math.max(0,Math.min(W-s.w,g.c+m[1]));draw()});

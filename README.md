@@ -31,3 +31,4 @@ Site : https://titouanlrdn.github.io/filon/ (GitHub Pages, branche `main`, racin
 18. Tourniquet : nouvelle pierre, couche « Le tourbillon » (niveaux 41 à 48), Libre et Création
 19. 100 niveaux en dix couches, grilles de 7 × 6 à 12 × 10
 20. Bouton « Recommencer » : la même mine ou une autre
+21. En fin de partie : faire essayer la même mine à quelqu'un d'autre

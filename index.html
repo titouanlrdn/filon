@@ -209,7 +209,7 @@ const LV=CH.flatMap((c,i)=>c.l.map((x,j)=>({...x,p:i?.08+.9*j/9:.02+.6*j/9})));
 </script>
 <script>
 {
-const VERSION = 20, DATE='23 décembre 2026';
+const VERSION = 21, DATE='23 décembre 2026';
 const $=i=>document.getElementById(i),esc=s=>String(s);
 const COL=['','#e5444a','#f6c63c','#f08a2c','#3a78f2','#8a4fd0','#35a557','#17101b','#f8f4ee','#ff9fb9','#fbf09c','#ffc794','#90d2ff','#cbaaf2','#abe5a2','#9b959d'];
 const NOM=['transparent','rouge','jaune','orange','bleu','violet','vert','noir','blanc','rose','jaune clair','orange clair','bleu clair','violet clair','vert clair','gris'];
@@ -303,8 +303,11 @@ function rules(){open(`<h2>Règles</h2>
 // recommencer : la même mine à zéro, ou une nouvelle avec les mêmes réglages
 const restart=()=>open(`<h2>Recommencer ?</h2><p>Tes questions, tes gemmes posées, tes croix et le chrono repartent à zéro.</p>
  <button class="b" data-do="same">La même mine</button>${R.lv===-2?'':'<button class="g" data-do="again">Une autre mine</button>'}<button class="g" data-do="x">Continuer la partie</button>
- ${R.lv>=0?'<p>Avec la même mine, seule l\'étoile « trouvée » compte, puisque tu connais déjà des réponses.</p>':''}`);
+ ${R.lv>=0&&R.re!==2?'<p>Avec la même mine, seule l\'étoile « trouvée » compte, puisque tu connais déjà des réponses.</p>':''}`);
 const DO={x(){dlg.close()},ren(){restart()},
+ // après la fin : la même mine pour quelqu'un d'autre, sans toucher aux étoiles de la route
+ pass(){const b=R.win?{q:R.q,t:Math.floor(R.el/1000)}:R.bat;shut();R={...R,re:2,bat:b,win:0,asked:[],log:[],x:[],sup:[],prop:[],q:0,el:0,at:0,last:null,pick:null,sel:-1,ss:0,pen:0,msg:'',end:0};keep();draw();scrollTo(0,0);onClose=()=>run(true);
+  open(`<h2>À toi de jouer</h2><p>Passe l'appareil : la mine est cachée à nouveau, au même endroit.</p>${b?`<p><b>À battre :</b> ${b.q} question${b.q>1?'s':''} en ${fmt(b.t)}.</p>`:''}${R.lv>=0?'<p>Cette partie ne change pas les étoiles de la route.</p>':''}<p>Le chrono démarre quand tu appuies.</p><button class="b" data-do="x">Je suis prêt</button>`)},
  same(){shut();R={...R,re:R.re||(R.q?1:0),asked:[],log:[],x:[],sup:[],prop:[],q:0,el:0,at:Date.now(),last:null,pick:null,sel:-1,ss:0,pen:0,msg:'',end:0};keep();play()},
  async maj(b){const dire=m=>{const e=$('majm');if(e)e.textContent=m};if(b.disabled)return;b.disabled=true;dire('Je regarde…');
   try{const frais=f=>fetch(f+'?maj='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(r.status);return r});
@@ -378,7 +381,7 @@ function draw(){
   board();const er=makeErr();$('ans').innerHTML=`<p class="w">${er||R.msg||(R.prop.length?'Touche une gemme pour la sélectionner, puis encore pour la tourner. Sors-la de la grille pour la retirer.':'Fais glisser les gemmes de ton choix sur la grille.')}</p>`;
   $('act').innerHTML=`<button class="b" data-a="hide" ${R.prop.length&&!er?'':'disabled'}>Cacher la mine</button>${tools()}<button class="g" data-a="clr" ${R.prop.length?'':'disabled'}>Tout retirer</button>`;$('log').innerHTML='';return}
  $('ttl').textContent=R.lv===-2?'Création':R.lv<0?'Mode libre':'Niveau '+(R.lv+1);$('qn').textContent=R.q+' quest.';$('pause').textContent=R.end?'Bilan':'Pause';
- $('goal').innerHTML=R.re&&R.lv>=0?'<span>Même mine recommencée : une étoile si tu la trouves</span>':`<span class="${R.q>R.tg.q?'off':''}">★ ${R.tg.q} questions au plus</span><span id="g3">★ ${R.tg.t/60} minutes au plus</span>`;
+ $('goal').innerHTML=R.re===1&&R.lv>=0?'<span>Même mine recommencée : une étoile si tu la trouves</span>':`<span class="${R.q>R.tg.q?'off':''}">★ ${R.tg.q} questions au plus</span><span id="g3">★ ${R.tg.t/60} minutes au plus</span>`;
  const prop=!R.end,left={},ln=R.pick??R.last?.e;R.prop.forEach(g=>left[g.k]=(left[g.k]||0)+1);
  $('inv').innerHTML=R.kinds.map(k=>{if(!prop)return`<span>${icon(k)}</span>`;const u=!R.pen&&left[k]>0;if(u)left[k]--;return`<button data-add="${k}" class="${u?'used':''}" ${u?'disabled':''} aria-label="${BASE[k].n} : faire glisser sur la grille">${icon(k)}</button>`}).join('');
  board();answer();
@@ -452,14 +455,14 @@ $('act').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)retur
   else{R.q+=2;R.log.push({g:R.prop.map(g=>({...g}))});R.msg="Ce n'est pas ça. 2 questions de plus au compteur."}}
  keep();draw()};
 
-function finish(win){run(false);const s=Math.floor(R.el/1000);R.end=1;R.win=win;R.pick=null;R.s=win?1+(R.re&&R.lv>=0?0:(R.q<=R.tg.q)+(s<=R.tg.t)):0;
- if(win&&R.lv>=0&&!(R.re&&P[R.lv])){P=merge(P,{[R.lv]:{s:R.s,t:s,q:R.q}});push()}
+function finish(win){run(false);const s=Math.floor(R.el/1000);R.end=1;R.win=win;R.pick=null;R.s=win?1+(R.re===1&&R.lv>=0?0:(R.q<=R.tg.q)+(s<=R.tg.t)):0;
+ if(win&&R.lv>=0&&R.re!==2&&!(R.re&&P[R.lv])){P=merge(P,{[R.lv]:{s:R.s,t:s,q:R.q}});push()}
  keep();draw();if(win)result()}
 function result(){const s=Math.floor(R.el/1000);
  open(`<h2>${R.win?'Filon trouvé':'Solution dévoilée'}</h2>${R.win?`<div class="big">${stars(R.s)}</div>`:''}
- <ul><li>${R.q} question${R.q>1?'s':''} pour un objectif de ${R.tg.q}</li><li>${fmt(s)} pour un objectif de ${fmt(R.tg.t)}</li></ul>
- ${R.lv>=0?(R.win&&R.lv<LV.length-1?'<button class="b" data-do="next">Niveau suivant</button>':'')+`<button class="${R.win?'g':'b'}" data-do="again">Rejouer avec une autre mine</button>`:R.lv===-2?'<button class="b" data-do="crn">Créer une autre mine</button>':'<button class="b" data-do="again">Une autre mine</button><button class="g" data-do="comp">Changer les gemmes</button>'}
- <button class="g" data-do="see">Voir la mine et les trajets</button><button class="g" data-do="home">Retour à la route</button>`)}
+ <ul><li>${R.q} question${R.q>1?'s':''} pour un objectif de ${R.tg.q}</li><li>${fmt(s)} pour un objectif de ${fmt(R.tg.t)}</li>${R.bat?`<li>Score à battre : ${R.bat.q} question${R.bat.q>1?'s':''} en ${fmt(R.bat.t)}</li>`:''}</ul>${R.re===2&&R.lv>=0?'<p>Partie hors route : les étoiles gagnées ne sont pas enregistrées.</p>':''}
+ ${R.lv>=0?(R.win&&R.lv<LV.length-1&&P[R.lv]?'<button class="b" data-do="next">Niveau suivant</button>':'')+`<button class="${R.win?'g':'b'}" data-do="again">Rejouer avec une autre mine</button>`:R.lv===-2?'<button class="b" data-do="crn">Créer une autre mine</button>':'<button class="b" data-do="again">Une autre mine</button><button class="g" data-do="comp">Changer les gemmes</button>'}
+ <button class="g" data-do="pass">Recommencer la même mine</button><button class="g" data-do="see">Voir la mine et les trajets</button><button class="g" data-do="home">Retour à la route</button>`)}
 if(R&&(!R.mine&&!R.make||R.end||R.lv>=0&&(LV[R.lv]?.k.join()!==R.kinds.join()||LV[R.lv].g.join()!==(R.g||[10,8]).join())))R=null;
 if(R&&!R.log)R.log=R.asked.map(e=>{const a=shoot(R.mine,e);return{e,x:a.x,m:a.m}});
 if(R){R.x=R.x||[];R.sup=R.sup||[];R.log=R.log.filter(l=>l.q==null);R.asked=R.asked.filter(p=>p<100);if(R.last?.q!=null)R.last=null;if(R.pick>99)R.pick=null}

@@ -29,3 +29,4 @@ Site : https://titouanlrdn.github.io/filon/ (GitHub Pages, branche `main`, racin
 16. Logo : les sept pièces du jeu, assemblées en carré
 17. Rappel des mélanges de couleurs pendant la partie
 18. Tourniquet : nouvelle pierre, couche « Le tourbillon » (niveaux 41 à 48), Libre et Création
+19. 100 niveaux en dix couches, grilles de 7 × 6 à 12 × 10

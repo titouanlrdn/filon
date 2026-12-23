@@ -43,8 +43,9 @@ h1,h2,h3,p{margin:0}
 .layer h2{position:absolute;left:18px;top:16px;font-size:22px;font-weight:900;line-height:1.1}
 .layer h2 small{display:block;font-size:14px;font-weight:400;margin-top:4px;max-width:13em}
 .layer .in>svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
-.nd{position:absolute;width:62px;height:62px;margin:-31px;border-radius:20px;background:#fff4ea;color:#2b1830;font-weight:900;font-size:22px;box-shadow:0 5px 0 #0004;padding:0}
-.nd>span{position:absolute;left:50%;top:52px;transform:translateX(-50%);background:#2b1830;border-radius:99px;padding:3px 8px 4px;font-size:14px;line-height:1;white-space:nowrap;z-index:1}.nd>span i{color:#fff4ea40}
+.nd{--s:60px;position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);border-radius:20px;background:#fff4ea;color:#2b1830;font-weight:900;font-size:22px;box-shadow:0 5px 0 #0004;padding:0}
+.nd>span{position:absolute;left:50%;top:calc(var(--s) - 10px);transform:translateX(-50%);background:#2b1830;border-radius:99px;padding:3px 8px 4px;font-size:14px;line-height:1;white-space:nowrap;z-index:1}.nd>span i{color:#fff4ea40}
+.nd.sm{--s:46px;border-radius:15px;font-size:18px}.nd.lg{--s:72px;border-radius:24px;font-size:25px}
 .nd.no{background:#0000003d;color:#fff9;box-shadow:none;opacity:1}
 .nd.go{background:var(--hot);animation:p 1.6s infinite alternate}
 @keyframes p{to{transform:scale(1.09)}}
@@ -62,7 +63,7 @@ h1,h2,h3,p{margin:0}
 .inv button{cursor:grab}
 #gh{position:fixed;z-index:20;pointer-events:none;left:0;top:0;opacity:.9}
 @media(min-width:900px){.play{max-width:1120px;display:grid;grid-template-columns:minmax(0,1fr) 350px;grid-template-rows:auto auto auto auto auto auto auto 1fr;gap:10px 24px;padding:14px 24px}
-.play .top,.play .goal{grid-column:1/-1}.play #bd{grid-column:1;grid-row:3/9;max-width:min(100%,calc((100vh - 110px)*1.166));margin:0 auto;align-self:start}.play .seg,.play .inv,.play .ans,.play .act,.play .log{grid-column:2}.play .log{align-content:start}}
+.play .top,.play .goal{grid-column:1/-1}.play #bd{grid-column:1;grid-row:3/9;max-width:min(100%,calc((100vh - 110px)*var(--ar,1.166)));margin:0 auto;align-self:start}.play .seg,.play .inv,.play .ans,.play .act,.play .log{grid-column:2}.play .log{align-content:start}}
 #bd{display:block;width:100%;max-width:560px;margin:auto;user-select:none;-webkit-user-select:none}
 .ans{background:var(--deep);border-radius:18px;padding:12px 16px;min-height:88px;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center}
 .ans .sw{width:58px;height:58px;border-radius:16px;border:2px solid #fff6}
@@ -133,7 +134,8 @@ dialog::backdrop{background:#150a19d9}
 <dialog id="dlg"><div class="sh" id="sh"></div></dialog>
 <script>
 /*ENGINE*/
-const W=10,H=8,E=36;
+let W=10,H=8,E=36; // la taille change d'une partie à l'autre
+const setSize=g=>{[W,H]=g||[10,8];E=2*(W+H)};
 // demi-case : coin plein 1=NO 2=NE 3=SE 4=SO ; 0 = case pleine, 5 = tourniquet. Directions 0=N 1=E 2=S 3=O
 const SIDES=[[0,1,2,3],[0,3],[0,1],[2,1],[2,3]];
 const BASE={
@@ -158,11 +160,11 @@ function conflicts(gs){const bad=new Set(),G=Array(W*H).fill(null);
  // contact à plat (bord vertical ou horizontal) ou par un coin : permis. Deux biais collés partagent une case : déjà refusés ci-dessus
  return bad}
 function hiddenGems(gs){const G=gridOf(gs),see=new Set();for(let e=0;e<E;e++){let[r,c,d]=start(e);while(r>=0&&c>=0&&r<H&&c<W){const x=G[r*W+c];if(x){see.add(x.i);break}r+=DR[d];c+=DC[d]}}return gs.map((_,i)=>i).filter(i=>!see.has(i))}
-// bords : 0-9 haut (1-10), 10-17 droite (11-18), 18-25 gauche (A-H), 26-35 bas (I-R)
+// bords dans l'ordre : haut puis droite (chiffres), gauche puis bas (lettres)
 const DR=[-1,0,1,0],DC=[0,1,0,-1];
-const LAB=e=>e<18?String(e+1):String.fromCharCode(47+e);
-const start=e=>e<10?[0,e,2]:e<18?[e-10,W-1,3]:e<26?[e-18,0,1]:[H-1,e-26,0];
-const exitOf=(r,c)=>r<0?c:c>=W?10+r:c<0?18+r:26+c;
+const LAB=e=>e<W+H?String(e+1):String.fromCharCode(65+e-W-H);
+const start=e=>e<W?[0,e,2]:e<W+H?[e-W,W-1,3]:e<W+2*H?[e-W-H,0,1]:[H-1,e-W-2*H,0];
+const exitOf=(r,c)=>r<0?c:c>=W?W+r:c<0?W+H+r:W+2*H+c;
 function shoot(gs,e,G=gridOf(gs)){let[r,c,d]=start(e),m=0,hits=0;const path=[[r-DR[d]*.5,c-DC[d]*.5]];
  for(let n=0;n<400;n++){
   if(r<0||c<0||r>=H||c>=W){path.push([r-DR[d]*.5,c-DC[d]*.5]);return{x:exitOf(r,c),m,hits,path}}
@@ -188,20 +190,26 @@ function makeMine(kinds,p){const L=[];for(let i=0;i<40;i++){const gs=randomMine(
  L.sort((a,b)=>a[0]-b[0]);return L[Math.round(p*(L.length-1))][1]}
 const QT=[0,5,8,10,12,14,17,19,21,23],MT=[0,3,5,7,10,14,18,22,26,30];
 // le tourniquet demande de tirer dans les deux sens : objectifs d'une gemme de plus
-const target=(ks,p,n=Math.min(9,ks.length+(ks.includes('Q')?1:0)))=>({q:Math.round(QT[n]*(1.08-.2*p)),t:Math.round(MT[n]*(1.1-.25*p))*60});
+const target=(ks,p,g=[10,8])=>{const n=Math.min(9,ks.length+(ks.includes('Q')?1:0)),z=((g[0]+g[1])/18)**.6;return{q:Math.round(QT[n]*(1.08-.2*p)*z),t:Math.round(MT[n]*(1.1-.25*p)*z)*60}};
+// 100 niveaux : « gemmes@largeur x hauteur », 10x8 si rien n'est précisé
 const CH=[
- {n:'La surface',d:'Quatre gemmes : il manque une des deux blanches.',c:'#a84a4d',l:['RJBW','RJBw','RJBW','RJBw','RJBW','RJBw','RJBW','RJBw']},
- {n:'Le grand filon',d:'Les cinq gemmes du jeu de base.',c:'#8a3a55',l:Array(8).fill('RJBWw')},
- {n:'La veine de verre',d:'La transparente dévie sans colorer.',c:'#67325f',l:['RJBT','RJWwT',...Array(6).fill('RJBWwT')]},
- {n:'La poche noire',d:'La noire avale les ondes.',c:'#46284f',l:['RJBN','RBWwN',...Array(6).fill('RJBWwN')]},
- {n:'Le noyau',d:'Tout ensemble, puis en double.',c:'#28162f',l:[...Array(5).fill('RJBWwTN'),'RJBWwTTN','RJBWwTNN','RJBWwTTN']},
- {n:'Le tourbillon',d:'Le tourniquet : aller et retour ne se ressemblent plus.',c:'#1b2147',l:['RJBWQ','RJBwQ','RJBWwQ','RJBWwQ','RJBWwQ','RJBWwTQ','RJBWwNQ','RJBWwTNQ']}];
-const LV=CH.flatMap((c,i)=>c.l.map((k,j)=>({k:[...k],p:(i?.1:.02)+.85*j/7})));
+ ['La surface','Quatre gemmes : il manque une des deux blanches.','#a84a4d','RJBW RJBw RJBW RJBw RJBW RJBw RJBW RJBw RJBw@9x7 RJBW@8x6'],
+ ['Le grand filon','Les cinq gemmes du jeu de base.','#984152','RJBWw RJBWw RJBWw RJBWw RJBWw RJBWw RJBWw RJBWw RJBWw RJBWw'],
+ ['Le boyau','Petites grilles : tout est serré, les ondes rebondissent partout.','#873a56','RJBWw@9x7 RJBWw@9x7 RJBWw@9x7 RJBWw@8x7 RJBWw@8x7 RJBWw@8x6 RJBWw@8x6 RJBWw@8x6 RJBWw@7x6 RJBWw@7x6'],
+ ['La grande salle','Grandes grilles : beaucoup de vide à explorer.','#76355a','RJBWw@11x8 RJBWw@11x9 RJBWw@11x9 RJBWw@11x9 RJBWw@12x9 RJBWw@12x9 RJBWw@12x10 RJBWw@12x10 RJBWw@12x10 RJBWw@12x10'],
+ ['La veine de verre','La transparente dévie sans colorer.','#65315c','RJBT RJWwT RJBWwT RJBWwT RJBWwT RJBWwT RJBWwT RJBWwT RJBWwT@8x7 RJBWwT@12x10'],
+ ['La poche noire','La noire avale les ondes.','#552d58','RJBN RBWwN RJBWwN RJBWwN RJBWwN RJBWwN RJBWwN RJBWwN RJBWwN@8x7 RJBWwN@12x10'],
+ ['Le tourbillon','Le tourniquet : aller et retour ne se ressemblent plus.','#452951','RJBWQ RJBwQ RJBWwQ RJBWwQ RJBWwQ RJBWwQ@9x7 RJBWwQ@8x6 RJBWwQ@11x9 RJBWwQ@12x10 RJBWwQ'],
+ ['Le noyau','Les pierres spéciales se combinent.','#37264f','RJBWwTN RJBWwTN RJBWwTN RJBWwTN RJBWwTN RJBWwTQ RJBWwNQ RJBWwTNQ RJBWwTN@9x7 RJBWwTNQ@12x10'],
+ ['Les jumelles','Certaines gemmes existent en double.','#29244c','RRJBWw RJJBWw RJBBWw RJBWwTTN RJBWwTNN RRJBWwT RJBBWwN RJJBWwQ@11x9 RRJJBWw@9x7 RJBBWwTN@12x10'],
+ ['L\'abîme','Tout est permis.','#1b2147','RJBWwTNQ RJBWwTNQ@9x7 RJBWwQQ@8x7 RJBWwTTNQ RRJBWwTNQ@11x9 RJBBWwTNQ@12x10 RJBWwTNQQ RJBWwTNQQ@9x7 RRJJBBWwQ@12x10 RJBWwTNQQ@12x10']
+].map(([n,d,c,l])=>({n,d,c,l:l.split(' ').map(x=>{const[k,g]=x.split('@');return{k:[...k],g:g?g.split('x').map(Number):[10,8]}})}));
+const LV=CH.flatMap((c,i)=>c.l.map((x,j)=>({...x,p:i?.08+.9*j/9:.02+.6*j/9})));
 /*END*/
 </script>
 <script>
 {
-const VERSION = 18, DATE='23 décembre 2026';
+const VERSION = 19, DATE='23 décembre 2026';
 const $=i=>document.getElementById(i),esc=s=>String(s);
 const COL=['','#e5444a','#f6c63c','#f08a2c','#3a78f2','#8a4fd0','#35a557','#17101b','#f8f4ee','#ff9fb9','#fbf09c','#ffc794','#90d2ff','#cbaaf2','#abe5a2','#9b959d'];
 const NOM=['transparent','rouge','jaune','orange','bleu','violet','vert','noir','blanc','rose','jaune clair','orange clair','bleu clair','violet clair','vert clair','gris'];
@@ -215,12 +223,13 @@ const icon=(k,u=9,o=0)=>{if(k==='Q'&&u<16)u*=1.7;const s=OR[k][o];return`<svg wi
 // sauvegarde : dans l'appareil, et sur le compte quand c'est possible
 let P={},R=null,FREE={n:{R:1,J:1,B:1,W:1,w:1,T:0,N:0},p:.5},cloud=null;
 const clean=o=>{const x={};for(const[k,v]of Object.entries(o||{}))if(LV[k]&&v)x[k]={s:Math.min(3,v.s|0),t:+v.t||0,q:+v.q||0};return x};
-const upg=o=>{const x=clean(o?.lv||(o?.v?{}:o));if(o?.v!==2)for(let i=0;i<8;i++)delete x[i];return x};
+const OLD=[...Array(4).fill(['RJBW','RJBw']).flat(),...Array(8).fill('RJBWw'),'RJBT','RJWwT',...Array(6).fill('RJBWwT'),'RJBN','RBWwN',...Array(6).fill('RJBWwN'),...Array(5).fill('RJBWwTN'),'RJBWwTTN','RJBWwTNN','RJBWwTTN','RJBWQ','RJBwQ','RJBWwQ','RJBWwQ','RJBWwQ','RJBWwTQ','RJBWwNQ','RJBWwTNQ'];
+const upg=o=>{if(o?.v===3)return clean(o.lv);const x={},used=new Set();if(o?.v===2)OLD.forEach((k,i)=>{const n=LV.findIndex((l,j)=>!used.has(j)&&l.k.join('')===k&&l.g.join()==='10,8');if(n<0)return;used.add(n);if(o.lv?.[i])x[n]=o.lv[i]});return clean(x)};
 const merge=(a,b)=>{for(const k in b)a[k]=a[k]?{s:Math.max(a[k].s,b[k].s),t:Math.min(a[k].t,b[k].t),q:Math.min(a[k].q,b[k].q)}:b[k];return a};
 try{P=upg(JSON.parse(localStorage.filonP||'{}'));R=JSON.parse(localStorage.filonR||'null');FREE=JSON.parse(localStorage.filonF||'null')||FREE}catch(e){}
-FREE.n={Q:0,...FREE.n};
-const keep=()=>{try{localStorage.filonP=JSON.stringify({v:2,lv:P});localStorage.filonF=JSON.stringify(FREE);if(R)localStorage.filonR=JSON.stringify({...R,el:el(),at:0});else localStorage.removeItem('filonR')}catch(e){}};
-const push=()=>{cloud?.set({v:2,lv:P}).catch(()=>{})};
+FREE.n={Q:0,...FREE.n};FREE.g=FREE.g||'10x8';if(R)setSize(R.g);
+const keep=()=>{try{localStorage.filonP=JSON.stringify({v:3,lv:P});localStorage.filonF=JSON.stringify(FREE);if(R)localStorage.filonR=JSON.stringify({...R,el:el(),at:0});else localStorage.removeItem('filonR')}catch(e){}};
+const push=()=>{cloud?.set({v:3,lv:P}).catch(()=>{})};
 (async()=>{try{const db=await window.claude?.use?.('db'),u=await window.claude?.use?.('user');if(!db||!u)return;const id=await u.id();if(!id)return;
  const doc=db.doc('data/users/'+id+'/progress'),s=await doc.get();if(s.metadata?.fromCache)return;
  const old=s.exists?upg(s.data()):{},before=JSON.stringify(old);P=merge(P,old);cloud=doc;keep();if(!$('home').hidden)home();if(JSON.stringify(P)!==before&&Object.keys(P).length)push()}catch(e){}})();
@@ -236,17 +245,19 @@ function home(){
  const nx=nextLv();
  $('tot').textContent=Object.values(P).reduce((a,v)=>a+v.s,0)+' ★ sur '+LV.length*3;
  $('cont').textContent=R&&!R.end?'Reprendre':'Niveau '+(nx+1);
- $('route').innerHTML=CH.map((c,ci)=>{const y=j=>150+j*82;let d=`M${ci?px(ci*8-1):50} ${ci?-36:-10}`;
-  for(let j=0;j<8;j++)d+=`L${px(ci*8+j)} ${y(j)}`;if(ci<CH.length-1)d+=`L${px(ci*8+8)} 910`;
-  let rocks='';for(let j=0;j<9;j++){const x=(j*37+ci*23)%79,yy=30+j*82,z=9+(j*7+ci*5)%12;rocks+=`<polygon points="${x},${yy} ${x+z*.5},${yy-z*1.1} ${x+z},${yy+z*.6} ${x+z*.4},${yy+z*1.7}" fill="#fff" opacity=".055"/>`}
-  return`<section class="layer" style="background:${c.c}"><div class="in"><svg viewBox="0 0 100 760" preserveAspectRatio="none" aria-hidden="true">${rocks}<path d="${d}" fill="none" stroke="#0003" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="${d}" fill="none" stroke="#fff4ea" stroke-opacity=".55" stroke-width="3" stroke-dasharray="2 11" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><h2>${c.n}<small>${c.d}</small></h2>${c.l.map((_,j)=>{const i=ci*8+j,o=i<=nx||P[i];return`<button class="nd ${o?i===nx&&!P[i]?'go':'':'no'}" data-lv="${i}" ${o?'':'disabled'} style="left:${px(i)}%;top:${y(j)}px" aria-label="Niveau ${i+1}${o?'':', verrouillé'}">${i+1}${P[i]?`<span>${stars(P[i].s)}</span>`:''}</button>`}).join('')}</div></section>`}).join('');
+ let off=0;$('route').innerHTML=CH.map((c,ci)=>{const n=c.l.length,a=off,ht=104+82*n,y=j=>150+j*82;off+=n;let d=`M${ci?px(a-1):50} ${ci?-36:-10}`;
+  for(let j=0;j<n;j++)d+=`L${px(a+j)} ${y(j)}`;if(ci<CH.length-1)d+=`L${px(a+n)} ${ht+150}`;
+  let rocks='';for(let j=0;j<=n;j++){const x=(j*37+ci*23)%79,yy=30+j*82,z=9+(j*7+ci*5)%12;rocks+=`<polygon points="${x},${yy} ${x+z*.5},${yy-z*1.1} ${x+z},${yy+z*.6} ${x+z*.4},${yy+z*1.7}" fill="#fff" opacity=".055"/>`}
+  return`<section class="layer" style="background:${c.c}"><div class="in" style="height:${ht}px"><svg viewBox="0 0 100 ${ht}" preserveAspectRatio="none" aria-hidden="true">${rocks}<path d="${d}" fill="none" stroke="#0003" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="${d}" fill="none" stroke="#fff4ea" stroke-opacity=".55" stroke-width="3" stroke-dasharray="2 11" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><h2>${c.n}<small>${c.d}</small></h2>${c.l.map((L,j)=>{const i=a+j,o=i<=nx||P[i],z=L.g[0]*L.g[1];return`<button class="nd ${z<80?'sm':z>80?'lg':''} ${o?i===nx&&!P[i]?'go':'':'no'}" data-lv="${i}" ${o?'':'disabled'} style="left:${px(i)}%;top:${y(j)}px" aria-label="Niveau ${i+1}, grille ${L.g.join(' sur ')}${o?'':', verrouillé'}">${i+1}${P[i]?`<span>${stars(P[i].s)}</span>`:''}</button>`}).join('')}</div></section>`}).join('');
 }
 $('route').onclick=e=>{const b=e.target.closest('[data-lv]');if(b)ask(+b.dataset.lv)};
 $('cont').onclick=()=>R&&!R.end?play():ask(nextLv());
 $('libre').onclick=()=>free();
 $('regles').onclick=()=>rules();
-$('crea').onclick=()=>R?.make?play():open(`<h2>Création</h2><p>Compose une mine pour quelqu'un d'autre.</p><ul><li>Fais glisser les gemmes de ton choix sur la grille, 9 au plus et 3 de chaque sorte au plus.</li><li>Quand c'est prêt, la mine se cache.</li><li>Passe l'appareil : l'autre joueur doit la retrouver.</li></ul>
+const creer=()=>open(`<h2 id="crh">Création</h2><p>Compose une mine pour quelqu'un d'autre.</p><ul><li>Fais glisser les gemmes de ton choix sur la grille, 9 au plus et 3 de chaque sorte au plus.</li><li>Quand c'est prêt, la mine se cache.</li><li>Passe l'appareil : l'autre joueur doit la retrouver.</li></ul>${sizes()}
  ${R&&!R.end?'<p>Une partie est en cours. Elle sera remplacée.</p>':''}<button class="b" data-do="crea">Créer une mine</button><button class="g" data-do="x">Retour</button>`);
+$('crea').onclick=()=>R?.make?play():creer();
+
 
 const dlg=$('dlg'),open=h=>{$('sh').innerHTML=h;if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
 let onClose=null;
@@ -254,25 +265,27 @@ dlg.addEventListener('close',()=>{const f=onClose;onClose=null;f&&f()});
 $('sh').addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)DO[b.dataset.do](b)});
 const shut=()=>{onClose=null;dlg.close()};
 
-function ask(i){const L=LV[i],t=target(L.k,L.p),v=P[i];
- open(`<h2>Niveau ${i+1}</h2><div class="inv">${L.k.map(k=>`<span>${icon(k)}</span>`).join('')}</div>
+function ask(i){const L=LV[i],t=target(L.k,L.p,L.g),v=P[i];
+ open(`<h2>Niveau ${i+1}</h2><p>${L.g[0]*L.g[1]<80?'Petite grille':L.g[0]*L.g[1]>80?'Grande grille':'Grille'} : ${L.g.join(' × ')}</p><div class="inv">${L.k.map(k=>`<span>${icon(k)}</span>`).join('')}</div>
  <ul><li>Trouver la mine : <span class="st">★</span></li><li>En ${t.q} questions au plus : <span class="st">★</span></li><li>En ${t.t/60} minutes au plus : <span class="st">★</span></li></ul>
  ${v?`<p>Ton record : ${stars(v.s)} ${v.q} questions, ${fmt(v.t)}. La mine change à chaque partie.</p>`:''}
  ${R&&!R.end?'<p>Une partie est en cours. Elle sera remplacée.</p>':''}
  <button class="b" data-do="go" data-i="${i}">Descendre</button><button class="g" data-do="x">Retour</button>`)}
 
-function begin(kinds,p,lv){const mine=makeMine(kinds,p);if(!mine)return false;
- R={lv,kinds,p,mine,tg:target(kinds,p),asked:[],log:[],x:[],sup:[],pen:0,ss:0,q:0,el:0,at:Date.now(),prop:[],last:null,pick:null,sel:-1,end:0};keep();play();return true}
+function begin(kinds,p,lv,g){setSize(g);const mine=makeMine(kinds,p);if(!mine){setSize(R?.g);return false}
+ R={lv,kinds,p,g,mine,tg:target(kinds,p,g),asked:[],log:[],x:[],sup:[],pen:0,ss:0,q:0,el:0,at:Date.now(),prop:[],last:null,pick:null,sel:-1,end:0};keep();play();return true}
 
+const sizes=()=>`<h3>Grille</h3><div class="seg">${[['Petite','8x6'],['Normale','10x8'],['Grande','12x10']].map(([t,g])=>`<button data-do="siz" data-g="${g}" aria-pressed="${FREE.g===g}">${t}<br><small>${g.replace('x',' × ')}</small></button>`).join('')}</div>`;
 function free(){const n=FREE.n,tot=KINDS.reduce((a,k)=>a+n[k],0);
  open(`<h2>Mode libre</h2><p>Compose ta mine : 9 gemmes au plus.</p><div style="display:grid;gap:8px">${['R','J','B','W','w','T','N','Q'].map(k=>`<div class="rowp"><span>${icon(k,11)}</span><span>${BASE[k].n}</span><button data-do="dec" data-k="${k}" aria-label="Moins, ${BASE[k].n}" ${n[k]?'':'disabled'}>−</button><b>${n[k]}</b><button data-do="inc" data-k="${k}" aria-label="Plus, ${BASE[k].n}" ${n[k]<3&&tot<9?'':'disabled'}>+</button></div>`).join('')}</div>
+ ${sizes()}
  <h3>Disposition</h3><div class="seg">${[['Simple',.05],['Normale',.5],['Tordue',1]].map(([t,p])=>`<button data-do="dif" data-p="${p}" aria-pressed="${FREE.p===p}">${t}</button>`).join('')}</div>
- ${R&&!R.end?'<p>Une partie est en cours. Elle sera remplacée.</p>':''}<p id="ferr" hidden>Ces gemmes ne tiennent pas ensemble. Enlèves-en une.</p>
+ ${R&&!R.end?'<p>Une partie est en cours. Elle sera remplacée.</p>':''}<p id="ferr" hidden>Ces gemmes ne tiennent pas ensemble. Enlèves-en une ou choisis une grille plus grande.</p>
  <button class="b" data-do="fgo" ${tot?'':'disabled'}>Descendre</button><button class="g" data-do="x">Retour</button>`)}
 
 const mixes=()=>`<div class="mix">${[1,2,4,8,3,5,6,9,10,12,7,11,13,14,15].map(m=>`<div><i style="background:${COL[m]}"></i><span>${NOM[m][0].toUpperCase()+NOM[m].slice(1)}${[1,2,4,8].includes(m)?'':`<small>${[[1,'rouge'],[2,'jaune'],[4,'bleu'],[8,'blanc']].filter(x=>m&x[0]).map(x=>x[1]).join(' + ')}</small>`}</span></div>`).join('')}</div>`;
 function rules(){open(`<h2>Règles</h2>
- <ul><li>Des gemmes sont cachées dans une grille de 10 colonnes et 8 lignes.</li>
+ <ul><li>Des gemmes sont cachées dans une grille, le plus souvent de 10 colonnes et 8 lignes. Certains niveaux ont une grille plus petite ou plus grande.</li>
  <li>Choisis un point du bord et envoie une onde. Tu reçois seulement sa <b>sortie</b> et sa <b>couleur</b>. Deux flèches de cette couleur gardent la trace : à l'entrée, elle pointe vers la mine et indique la sortie ; à la sortie, elle pointe vers l'extérieur et indique le départ. Une flèche à deux pointes : l'onde est revenue au même point, ou tu as tiré dans les deux sens.</li>
  <li>Sur un bord en biais, l'onde tourne à angle droit. Sur un bord plat, elle repart d'où elle vient.</li>
  <li>L'onde prend la couleur de chaque gemme touchée. Toucher deux fois la même ne change rien.</li>
@@ -295,21 +308,21 @@ const DO={x(){dlg.close()},
    if(window.caches)for(const k of(await caches.keys()).filter(k=>k.startsWith('filon-'))){const c=await caches.open(k);await c.put('index.html',await frais('index.html'))}
    try{const g=await navigator.serviceWorker?.getRegistration();if(g)await g.update()}catch(e){}
    location.replace('./?maj='+v.version)
-  }catch(e){b.disabled=false;dire('Mise à jour impossible : vérifie ta connexion internet.')}},go(b){shut();const i=+b.dataset.i;begin(LV[i].k,LV[i].p,i)},
- crea(){shut();R={make:1,lv:-2,kinds:[],asked:[],log:[],x:[],sup:[],pen:0,ss:0,q:0,el:0,at:0,prop:[],last:null,pick:null,sel:-1,end:0,msg:''};keep();play()},
- inc(b){FREE.n[b.dataset.k]++;keep();free()},dec(b){FREE.n[b.dataset.k]--;keep();free()},dif(b){FREE.p=+b.dataset.p;keep();free()},
- fgo(){const k=KINDS.flatMap(k=>Array(FREE.n[k]).fill(k));if(begin(k,FREE.p,-1))shut();else $('ferr').hidden=false},
+  }catch(e){b.disabled=false;dire('Mise à jour impossible : vérifie ta connexion internet.')}},go(b){shut();const i=+b.dataset.i;begin(LV[i].k,LV[i].p,i,LV[i].g)},
+ crea(){shut();const g=FREE.g.split('x').map(Number);setSize(g);R={make:1,g,lv:-2,kinds:[],asked:[],log:[],x:[],sup:[],pen:0,ss:0,q:0,el:0,at:0,prop:[],last:null,pick:null,sel:-1,end:0,msg:''};keep();play()},
+ inc(b){FREE.n[b.dataset.k]++;keep();free()},dec(b){FREE.n[b.dataset.k]--;keep();free()},siz(b){FREE.g=b.dataset.g;keep();$('crh')?creer():free()},dif(b){FREE.p=+b.dataset.p;keep();free()},
+ fgo(){const k=KINDS.flatMap(k=>Array(FREE.n[k]).fill(k));if(begin(k,FREE.p,-1,FREE.g.split('x').map(Number)))shut();else $('ferr').hidden=false},
  quit(){shut();run(false);home()},
  give(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Sûr ? La partie sera perdue';return}shut();finish(false)},
  rl(){onClose=()=>run(true)&&0;rules()},
- next(){shut();const i=R.lv+1;R=null;keep();home();ask(i)},again(){const{kinds,p,lv}=R;shut();begin(kinds,p,lv)},
- home(){shut();R=null;keep();home();scrollTo(0,0)},comp(){shut();R=null;keep();home();free()},see(){shut()}};
+ next(){shut();const i=R.lv+1;R=null;keep();home();ask(i)},again(){const{kinds,p,lv,g}=R;shut();begin(kinds,p,lv,g||[10,8])},
+ home(){shut();R=null;keep();home();scrollTo(0,0)},crn(){shut();R=null;keep();home();creer()},comp(){shut();R=null;keep();home();free()},see(){shut()}};
 
 // création : R.make tant que le créateur pose ses gemmes, puis une partie ordinaire (lv -2) avec sa mine
 const full=()=>R.prop.length>=9,cnt=k=>R.prop.filter(g=>g.k===k).length;
 const makeErr=()=>conflicts(R.prop).size?'Deux gemmes se gênent : elles ne peuvent ni se superposer ni se toucher par un bord en biais.':hiddenGems(R.prop).length?"Une gemme n'est visible d'aucun bord. Déplace-la.":'';
 function hide(){const mine=R.prop.map(({k,o,r,c})=>({k,o,r,c})),kinds=KINDS.flatMap(k=>Array(cnt(k)).fill(k));
- R={lv:-2,kinds,p:.5,mine,tg:target(kinds,.5),asked:[],log:[],x:[],sup:[],pen:0,ss:0,q:0,el:0,at:0,prop:[],last:null,pick:null,sel:-1,end:0};keep();draw();scrollTo(0,0);onClose=()=>run(true);
+ R={lv:-2,kinds,p:.5,g:R.g,mine,tg:target(kinds,.5,R.g),asked:[],log:[],x:[],sup:[],pen:0,ss:0,q:0,el:0,at:0,prop:[],last:null,pick:null,sel:-1,end:0};keep();draw();scrollTo(0,0);onClose=()=>run(true);
  open(`<h2>Mine cachée</h2><p>Passe l'appareil à l'autre joueur. Il doit retrouver ${kinds.length>1?'ces '+kinds.length+' gemmes':'cette gemme'} :</p><div class="inv">${kinds.map(k=>`<span>${icon(k)}</span>`).join('')}</div><p>Le chrono démarre quand il appuie.</p><button class="b" data-do="x">Je suis prêt</button>`)}
 /* partie */
 function play(){$('home').hidden=true;$('game').hidden=false;scrollTo(0,0);run(true);draw()}
@@ -331,7 +344,7 @@ function flags(){const M={};for(const l of R.log){if(l.g)continue;(M[l.e]=M[l.e]
  return Object.entries(M).map(([e,{in:a,out:b}])=>{e=+e;if(a&&b)return a.t===b.t&&a.m===b.m?tag(e,'both',a,0):tag(e,'in',a,0)+tag(e,'out',b,9.8);return a?tag(e,'in',a,0):tag(e,'out',b,0)}).join('')}
 const poly=(g,i,cls)=>{const s=OR[g.k][g.o];return`<polygon ${cls?`data-g="${i}"`:''} points="${s.p.map(([x,y])=>[O+(x+g.c)*C,O+(y+g.r)*C]).join(' ')}" fill="${FILL[g.k]}" stroke="${cls==='bad'?'#ff5bd0':cls==='sel'?'#ffd34d':g.k==='T'||g.k==='N'?'#fff':'#0005'}" stroke-width="${cls==='bad'||cls==='sel'?1.3:.6}" ${cls==='bad'?'stroke-dasharray="2 1.5"':''} stroke-linejoin="round" ${cls?'style="cursor:grab"':''}/>${GL(g.k,O+g.c*C,O+g.r*C,C)}`};
 function board(){
- let h=`<rect x="${O}" y="${O}" width="100" height="80" rx="1.5" fill="#4b2f52"/><path d="${[...Array(9)].map((_,i)=>`M${O+10*i+10} ${O}v80`).join('')}${[...Array(7)].map((_,i)=>`M${O} ${O+10*i+10}h100`).join('')}" stroke="#7d5a80" stroke-width=".35"/>`;
+ let h=`<rect x="${O}" y="${O}" width="${W*10}" height="${H*10}" rx="1.5" fill="#4b2f52"/><path d="${[...Array(W-1)].map((_,i)=>`M${O+10*i+10} ${O}v${H*10}`).join('')}${[...Array(H-1)].map((_,i)=>`M${O} ${O+10*i+10}h${W*10}`).join('')}" stroke="#7d5a80" stroke-width=".35"/>`;
  const prop=!R.end,bad=prop?conflicts(R.prop):0;
  if(R.end)h+=R.mine.map(g=>poly(g)).join('');
  if(prop)for(let q=0;q<W*H;q++){const x=O+q%W*C,y=O+Math.floor(q/W)*C,on=R.x.includes(q);h+=`<rect data-q="${q}" x="${x}" y="${y}" width="10" height="10" fill="${on?'#2b1830':'transparent'}" style="cursor:crosshair"/>`;if(on)h+=`<path d="M${x+2.8} ${y+2.8}l4.4 4.4m0 -4.4l-4.4 4.4" stroke="#d9bfc9" stroke-width=".9" stroke-linecap="round" pointer-events="none"/>`}
@@ -343,7 +356,7 @@ function board(){
   if(on&&!R.end)h+=`<path transform="translate(${x+DC[d]*8} ${y+DR[d]*8}) rotate(${d*90})" d="M0 -3.4L3 1.2H-3Z" fill="#ffd34d"/>`;
   h+=`<g data-e="${e}" tabindex="0" role="button" style="cursor:pointer" aria-label="Entrée ${LAB(e)}"><rect x="${x-5-(d===1?9:0)}" y="${y-5-(d===2?9:0)}" width="${d%2?19:10}" height="${d%2?10:19}" fill="transparent"/><circle cx="${x}" cy="${y}" r="4.6" fill="${on?'#ffd34d':'#fff4ea'}"/><text x="${x}" y="${y+1.75}" text-anchor="middle" font-size="5" font-weight="700" fill="#2b1830">${LAB(e)}</text></g>`}
  h+='<g pointer-events="none">'+flags()+'</g>';
- const f=document.activeElement?.dataset?.e,v=pad();$('bd').setAttribute('viewBox',`${-v} ${-v} ${140+2*v} ${120+2*v}`);$('bd').innerHTML=h;if(f)$('bd').querySelector(`[data-e="${f}"]`)?.focus();}
+ const f=document.activeElement?.dataset?.e,v=pad();{const a=W*10+40+2*v,b=H*10+40+2*v;$('bd').setAttribute('viewBox',`${-v} ${-v} ${a} ${b}`);$('bd').setAttribute('aria-label',`Mine de ${W} colonnes et ${H} lignes`);$('bd').style.setProperty('--ar',a/b)}$('bd').innerHTML=h;if(f)$('bd').querySelector(`[data-e="${f}"]`)?.focus();}
 
 // rappel des mélanges à côté de la grille ; celui de la dernière réponse est entouré
 const MIX=[3,5,6,9,10,12,7,11,13,14,15],BASEC=[1,2,4,8];
@@ -396,8 +409,8 @@ const unpaint=e=>{if(!paint||e.pointerId!==paint.id)return;const p=paint;paint=n
 addEventListener('pointerup',unpaint);addEventListener('pointercancel',unpaint);
 // toute la ligne ou la colonne d'une entrée
 const lineOf=e=>{const[r,c,d]=start(e);return d%2?[...Array(W)].map((_,i)=>r*W+i):[...Array(H)].map((_,i)=>i*W+c)};
-const lineName=e=>{const[r,c,d]=start(e);return d%2?'la ligne '+'ABCDEFGH'[r]:'la colonne '+(c+1)};
-const at=e=>{const b=$('bd').getBoundingClientRect(),v=pad(),u=b.width/(140+2*v);return[((e.clientX-b.left)/u-v-O)/C,((e.clientY-b.top)/u-v-O)/C,u*C]};
+const lineName=e=>{const[r,c,d]=start(e);return d%2?'la ligne '+String.fromCharCode(65+r):'la colonne '+(c+1)};
+const at=e=>{const b=$('bd').getBoundingClientRect(),v=pad(),u=b.width/(W*10+40+2*v);return[((e.clientX-b.left)/u-v-O)/C,((e.clientY-b.top)/u-v-O)/C,u*C]};
 const grab=(e,g,gx,gy,fresh,l)=>{drag={g,l,gx,gy,fresh,x0:e.clientX,y0:e.clientY,mv:false,id:e.pointerId}};
 $('bd').addEventListener('pointerdown',e=>{if(!R||R.end||e.button)return;const t=e.target.closest('[data-g],[data-s]'),q=e.target.closest('[data-q]');if(q){if(R.make)return;const n=+q.dataset.q;paint={on:!R.x.includes(n),id:e.pointerId,q:n,done:false};return}if(!t)return;const l=t.dataset.s?R.sup:R.prop,g=l[+(t.dataset.s||t.dataset.g)],[x,y]=at(e);grab(e,g,x-g.c,y-g.r,false,l)});
 $('inv').addEventListener('pointerdown',e=>{if(!R||R.end||e.button)return;const b=e.target.closest('[data-add]');if(!b||b.disabled)return;const k=b.dataset.add,s=OR[k][0];grab(e,{k,o:0,r:0,c:0},s.w/2,s.h/2,true,R.pen?R.sup:R.prop)});
@@ -439,9 +452,9 @@ function finish(win){run(false);const s=Math.floor(R.el/1000);R.end=1;R.win=win;
 function result(){const s=Math.floor(R.el/1000);
  open(`<h2>${R.win?'Filon trouvé':'Solution dévoilée'}</h2>${R.win?`<div class="big">${stars(R.s)}</div>`:''}
  <ul><li>${R.q} question${R.q>1?'s':''} pour un objectif de ${R.tg.q}</li><li>${fmt(s)} pour un objectif de ${fmt(R.tg.t)}</li></ul>
- ${R.lv>=0?(R.win&&R.lv<LV.length-1?'<button class="b" data-do="next">Niveau suivant</button>':'')+`<button class="${R.win?'g':'b'}" data-do="again">Rejouer avec une autre mine</button>`:R.lv===-2?'<button class="b" data-do="crea">Créer une autre mine</button>':'<button class="b" data-do="again">Une autre mine</button><button class="g" data-do="comp">Changer les gemmes</button>'}
+ ${R.lv>=0?(R.win&&R.lv<LV.length-1?'<button class="b" data-do="next">Niveau suivant</button>':'')+`<button class="${R.win?'g':'b'}" data-do="again">Rejouer avec une autre mine</button>`:R.lv===-2?'<button class="b" data-do="crn">Créer une autre mine</button>':'<button class="b" data-do="again">Une autre mine</button><button class="g" data-do="comp">Changer les gemmes</button>'}
  <button class="g" data-do="see">Voir la mine et les trajets</button><button class="g" data-do="home">Retour à la route</button>`)}
-if(R&&(!R.mine&&!R.make||R.end||R.lv>=0&&LV[R.lv]?.k.join()!==R.kinds.join()))R=null;
+if(R&&(!R.mine&&!R.make||R.end||R.lv>=0&&(LV[R.lv]?.k.join()!==R.kinds.join()||LV[R.lv].g.join()!==(R.g||[10,8]).join())))R=null;
 if(R&&!R.log)R.log=R.asked.map(e=>{const a=shoot(R.mine,e);return{e,x:a.x,m:a.m}});
 if(R){R.x=R.x||[];R.sup=R.sup||[];R.log=R.log.filter(l=>l.q==null);R.asked=R.asked.filter(p=>p<100);if(R.last?.q!=null)R.last=null;if(R.pick>99)R.pick=null}
 home();

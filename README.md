@@ -28,3 +28,4 @@ Site : https://titouanlrdn.github.io/filon/ (GitHub Pages, branche `main`, racin
 15. Nouveau logo : gemmes à facettes sur fond bleu foncé
 16. Logo : les sept pièces du jeu, assemblées en carré
 17. Rappel des mélanges de couleurs pendant la partie
+18. Tourniquet : nouvelle pierre, couche « Le tourbillon » (niveaux 41 à 48), Libre et Création

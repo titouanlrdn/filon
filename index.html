@@ -134,7 +134,7 @@ dialog::backdrop{background:#150a19d9}
 <script>
 /*ENGINE*/
 const W=10,H=8,E=36;
-// demi-case : coin plein 1=NO 2=NE 3=SE 4=SO ; 0 = case pleine. Directions 0=N 1=E 2=S 3=O
+// demi-case : coin plein 1=NO 2=NE 3=SE 4=SO ; 0 = case pleine, 5 = tourniquet. Directions 0=N 1=E 2=S 3=O
 const SIDES=[[0,1,2,3],[0,3],[0,1],[2,1],[2,3]];
 const BASE={
  J:{n:'Jaune',w:2,h:2,c:[[0,0,4],[1,0,0],[1,1,4]],p:[[0,0],[2,2],[0,2]],m:2},
@@ -143,10 +143,11 @@ const BASE={
  W:{n:'Grande blanche',w:4,h:2,c:[[0,1,3],[0,2,4],[1,0,3],[1,1,0],[1,2,0],[1,3,4]],p:[[2,0],[4,2],[0,2]],m:8},
  w:{n:'Petite blanche',w:2,h:2,c:[[0,0,3],[0,1,4],[1,0,2],[1,1,1]],p:[[1,0],[2,1],[1,2],[0,1]],m:8},
  T:{n:'Transparente',w:2,h:1,c:[[0,0,3],[0,1,4]],p:[[1,0],[2,1],[0,1]],m:0},
- N:{n:'Noire',w:2,h:1,c:[[0,0,0],[0,1,0]],p:[[0,0],[2,0],[2,1],[0,1]],m:-1}};
+ N:{n:'Noire',w:2,h:1,c:[[0,0,0],[0,1,0]],p:[[0,0],[2,0],[2,1],[0,1]],m:-1},
+ Q:{n:'Tourniquet',w:1,h:1,c:[[0,0,5]],p:[[0,0],[1,0],[1,1],[0,1]],m:0}};
 const KINDS=Object.keys(BASE);
-const rot=s=>({w:s.h,h:s.w,c:s.c.map(([r,c,t])=>[c,s.h-1-r,t&&t%4+1]),p:s.p.map(([x,y])=>[s.h-y,x])});
-const mir=s=>({w:s.w,h:s.h,c:s.c.map(([r,c,t])=>[r,s.w-1-c,[0,2,1,4,3][t]]),p:s.p.map(([x,y])=>[s.w-x,y])});
+const rot=s=>({w:s.h,h:s.w,c:s.c.map(([r,c,t])=>[c,s.h-1-r,t>4?t:t&&t%4+1]),p:s.p.map(([x,y])=>[s.h-y,x])});
+const mir=s=>({w:s.w,h:s.h,c:s.c.map(([r,c,t])=>[r,s.w-1-c,[0,2,1,4,3,5][t]]),p:s.p.map(([x,y])=>[s.w-x,y])});
 const OR={};
 for(const k of KINDS){const seen=new Set();OR[k]=[];let a=BASE[k];for(let f=0;f<2;f++){for(let i=0;i<4;i++){const key=JSON.stringify([...a.c].sort());if(!seen.has(key)){seen.add(key);OR[k].push(a)}a=rot(a)}a=mir(a)}}
 // gemme posée : {k,o,r,c}
@@ -166,7 +167,8 @@ function shoot(gs,e,G=gridOf(gs)){let[r,c,d]=start(e),m=0,hits=0;const path=[[r-
  for(let n=0;n<400;n++){
   if(r<0||c<0||r>=H||c>=W){path.push([r-DR[d]*.5,c-DC[d]*.5]);return{x:exitOf(r,c),m,hits,path}}
   const q=G[r*W+c];
-  if(q){hits++;const k=BASE[gs[q.i].k].m;const from=(d+2)%4;const flat=SIDES[q.t].includes(from);
+  if(q&&q.t===5){hits++;path.push([r,c]);d=(d+1)%4} // tourniquet : toujours un quart de tour à droite
+  else if(q){hits++;const k=BASE[gs[q.i].k].m;const from=(d+2)%4;const flat=SIDES[q.t].includes(from);
    if(k<0){path.push([r-DR[d]*.5,c-DC[d]*.5]);return{x:-1,m:0,hits,path}}
    m|=k;
    if(flat){path.push([r-DR[d]*.5,c-DC[d]*.5]);d=from}
@@ -185,26 +187,30 @@ function makeMine(kinds,p){const L=[];for(let i=0;i<40;i++){const gs=randomMine(
   const G=gridOf(gs);let s=0;for(let e=0;e<E;e++){const a=shoot(gs,e,G);s+=a.hits+(a.x!==e&&a.hits>1?1:0)}L.push([s,gs])}
  L.sort((a,b)=>a[0]-b[0]);return L[Math.round(p*(L.length-1))][1]}
 const QT=[0,5,8,10,12,14,17,19,21,23],MT=[0,3,5,7,10,14,18,22,26,30];
-const target=(n,p)=>({q:Math.round(QT[n]*(1.08-.2*p)),t:Math.round(MT[n]*(1.1-.25*p))*60});
+// le tourniquet demande de tirer dans les deux sens : objectifs d'une gemme de plus
+const target=(ks,p,n=Math.min(9,ks.length+(ks.includes('Q')?1:0)))=>({q:Math.round(QT[n]*(1.08-.2*p)),t:Math.round(MT[n]*(1.1-.25*p))*60});
 const CH=[
  {n:'La surface',d:'Quatre gemmes : il manque une des deux blanches.',c:'#a84a4d',l:['RJBW','RJBw','RJBW','RJBw','RJBW','RJBw','RJBW','RJBw']},
  {n:'Le grand filon',d:'Les cinq gemmes du jeu de base.',c:'#8a3a55',l:Array(8).fill('RJBWw')},
  {n:'La veine de verre',d:'La transparente dévie sans colorer.',c:'#67325f',l:['RJBT','RJWwT',...Array(6).fill('RJBWwT')]},
  {n:'La poche noire',d:'La noire avale les ondes.',c:'#46284f',l:['RJBN','RBWwN',...Array(6).fill('RJBWwN')]},
- {n:'Le noyau',d:'Tout ensemble, puis en double.',c:'#28162f',l:[...Array(5).fill('RJBWwTN'),'RJBWwTTN','RJBWwTNN','RJBWwTTN']}];
+ {n:'Le noyau',d:'Tout ensemble, puis en double.',c:'#28162f',l:[...Array(5).fill('RJBWwTN'),'RJBWwTTN','RJBWwTNN','RJBWwTTN']},
+ {n:'Le tourbillon',d:'Le tourniquet : aller et retour ne se ressemblent plus.',c:'#1b2147',l:['RJBWQ','RJBwQ','RJBWwQ','RJBWwQ','RJBWwQ','RJBWwTQ','RJBWwNQ','RJBWwTNQ']}];
 const LV=CH.flatMap((c,i)=>c.l.map((k,j)=>({k:[...k],p:(i?.1:.02)+.85*j/7})));
 /*END*/
 </script>
 <script>
 {
-const VERSION = 17, DATE='23 décembre 2026';
+const VERSION = 18, DATE='23 décembre 2026';
 const $=i=>document.getElementById(i),esc=s=>String(s);
 const COL=['','#e5444a','#f6c63c','#f08a2c','#3a78f2','#8a4fd0','#35a557','#17101b','#f8f4ee','#ff9fb9','#fbf09c','#ffc794','#90d2ff','#cbaaf2','#abe5a2','#9b959d'];
 const NOM=['transparent','rouge','jaune','orange','bleu','violet','vert','noir','blanc','rose','jaune clair','orange clair','bleu clair','violet clair','vert clair','gris'];
-const FILL={R:'#e5444a',J:'#f6c63c',B:'#3a78f2',W:'#f8f4ee',w:'#f8f4ee',T:'#ffffff2e',N:'#120b16'};
+const FILL={R:'#e5444a',J:'#f6c63c',B:'#3a78f2',W:'#f8f4ee',w:'#f8f4ee',T:'#ffffff2e',N:'#120b16',Q:'#0f7f86'};
+// flèche ronde du tourniquet, dans un carré de côté 1
+const GL=(k,x,y,z)=>k==='Q'?`<path transform="translate(${x} ${y}) scale(${z})" d="M.5 .22A.28 .28 0 1 1 .22 .5M.09 .61L.22 .43L.36 .61" fill="none" stroke="#fff" stroke-width=".1" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>`:'';
 const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const stars=n=>`<span class="st" role="img" aria-label="${n} étoile${n>1?'s':''} sur 3">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></span>`;
-const icon=(k,u=9,o=0)=>{const s=OR[k][o];return`<svg width="${s.w*u+4}" height="${s.h*u+4}" viewBox="${-2/u} ${-2/u} ${s.w+4/u} ${s.h+4/u}" role="img" aria-label="${BASE[k].n}"><polygon points="${s.p.join(' ')}" fill="${FILL[k]}" stroke="${k==='T'||k==='N'?'#fff':'#0004'}" stroke-width=".13" stroke-linejoin="round"/></svg>`};
+const icon=(k,u=9,o=0)=>{if(k==='Q'&&u<16)u*=1.7;const s=OR[k][o];return`<svg width="${s.w*u+4}" height="${s.h*u+4}" viewBox="${-2/u} ${-2/u} ${s.w+4/u} ${s.h+4/u}" role="img" aria-label="${BASE[k].n}"><polygon points="${s.p.join(' ')}" fill="${FILL[k]}" stroke="${k==='T'||k==='N'?'#fff':'#0004'}" stroke-width=".13" stroke-linejoin="round"/>${GL(k,0,0,1)}</svg>`};
 
 // sauvegarde : dans l'appareil, et sur le compte quand c'est possible
 let P={},R=null,FREE={n:{R:1,J:1,B:1,W:1,w:1,T:0,N:0},p:.5},cloud=null;
@@ -212,6 +218,7 @@ const clean=o=>{const x={};for(const[k,v]of Object.entries(o||{}))if(LV[k]&&v)x[
 const upg=o=>{const x=clean(o?.lv||(o?.v?{}:o));if(o?.v!==2)for(let i=0;i<8;i++)delete x[i];return x};
 const merge=(a,b)=>{for(const k in b)a[k]=a[k]?{s:Math.max(a[k].s,b[k].s),t:Math.min(a[k].t,b[k].t),q:Math.min(a[k].q,b[k].q)}:b[k];return a};
 try{P=upg(JSON.parse(localStorage.filonP||'{}'));R=JSON.parse(localStorage.filonR||'null');FREE=JSON.parse(localStorage.filonF||'null')||FREE}catch(e){}
+FREE.n={Q:0,...FREE.n};
 const keep=()=>{try{localStorage.filonP=JSON.stringify({v:2,lv:P});localStorage.filonF=JSON.stringify(FREE);if(R)localStorage.filonR=JSON.stringify({...R,el:el(),at:0});else localStorage.removeItem('filonR')}catch(e){}};
 const push=()=>{cloud?.set({v:2,lv:P}).catch(()=>{})};
 (async()=>{try{const db=await window.claude?.use?.('db'),u=await window.claude?.use?.('user');if(!db||!u)return;const id=await u.id();if(!id)return;
@@ -247,7 +254,7 @@ dlg.addEventListener('close',()=>{const f=onClose;onClose=null;f&&f()});
 $('sh').addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)DO[b.dataset.do](b)});
 const shut=()=>{onClose=null;dlg.close()};
 
-function ask(i){const L=LV[i],t=target(L.k.length,L.p),v=P[i];
+function ask(i){const L=LV[i],t=target(L.k,L.p),v=P[i];
  open(`<h2>Niveau ${i+1}</h2><div class="inv">${L.k.map(k=>`<span>${icon(k)}</span>`).join('')}</div>
  <ul><li>Trouver la mine : <span class="st">★</span></li><li>En ${t.q} questions au plus : <span class="st">★</span></li><li>En ${t.t/60} minutes au plus : <span class="st">★</span></li></ul>
  ${v?`<p>Ton record : ${stars(v.s)} ${v.q} questions, ${fmt(v.t)}. La mine change à chaque partie.</p>`:''}
@@ -255,10 +262,10 @@ function ask(i){const L=LV[i],t=target(L.k.length,L.p),v=P[i];
  <button class="b" data-do="go" data-i="${i}">Descendre</button><button class="g" data-do="x">Retour</button>`)}
 
 function begin(kinds,p,lv){const mine=makeMine(kinds,p);if(!mine)return false;
- R={lv,kinds,p,mine,tg:target(kinds.length,p),asked:[],log:[],x:[],sup:[],pen:0,ss:0,q:0,el:0,at:Date.now(),prop:[],last:null,pick:null,sel:-1,end:0};keep();play();return true}
+ R={lv,kinds,p,mine,tg:target(kinds,p),asked:[],log:[],x:[],sup:[],pen:0,ss:0,q:0,el:0,at:Date.now(),prop:[],last:null,pick:null,sel:-1,end:0};keep();play();return true}
 
 function free(){const n=FREE.n,tot=KINDS.reduce((a,k)=>a+n[k],0);
- open(`<h2>Mode libre</h2><p>Compose ta mine : 9 gemmes au plus.</p><div style="display:grid;gap:8px">${['R','J','B','W','w','T','N'].map(k=>`<div class="rowp"><span>${icon(k,11)}</span><span>${BASE[k].n}</span><button data-do="dec" data-k="${k}" aria-label="Moins, ${BASE[k].n}" ${n[k]?'':'disabled'}>−</button><b>${n[k]}</b><button data-do="inc" data-k="${k}" aria-label="Plus, ${BASE[k].n}" ${n[k]<3&&tot<9?'':'disabled'}>+</button></div>`).join('')}</div>
+ open(`<h2>Mode libre</h2><p>Compose ta mine : 9 gemmes au plus.</p><div style="display:grid;gap:8px">${['R','J','B','W','w','T','N','Q'].map(k=>`<div class="rowp"><span>${icon(k,11)}</span><span>${BASE[k].n}</span><button data-do="dec" data-k="${k}" aria-label="Moins, ${BASE[k].n}" ${n[k]?'':'disabled'}>−</button><b>${n[k]}</b><button data-do="inc" data-k="${k}" aria-label="Plus, ${BASE[k].n}" ${n[k]<3&&tot<9?'':'disabled'}>+</button></div>`).join('')}</div>
  <h3>Disposition</h3><div class="seg">${[['Simple',.05],['Normale',.5],['Tordue',1]].map(([t,p])=>`<button data-do="dif" data-p="${p}" aria-pressed="${FREE.p===p}">${t}</button>`).join('')}</div>
  ${R&&!R.end?'<p>Une partie est en cours. Elle sera remplacée.</p>':''}<p id="ferr" hidden>Ces gemmes ne tiennent pas ensemble. Enlèves-en une.</p>
  <button class="b" data-do="fgo" ${tot?'':'disabled'}>Descendre</button><button class="g" data-do="x">Retour</button>`)}
@@ -270,7 +277,8 @@ function rules(){open(`<h2>Règles</h2>
  <li>Sur un bord en biais, l'onde tourne à angle droit. Sur un bord plat, elle repart d'où elle vient.</li>
  <li>L'onde prend la couleur de chaque gemme touchée. Toucher deux fois la même ne change rien.</li>
  <li>Deux gemmes peuvent se toucher par un coin ou par un bord droit, vertical ou horizontal, mais jamais par un bord en biais. Chaque gemme est visible depuis au moins un bord.</li>
- <li>La <b>transparente</b> dévie sans colorer. La <b>noire</b> absorbe l'onde.</li></ul>
+ <li>La <b>transparente</b> dévie sans colorer. La <b>noire</b> absorbe l'onde.</li>
+ <li>Le <b>tourniquet</b> occupe une seule case et ne colore pas. L'onde y tourne toujours à sa droite : si elle descend, elle part vers la gauche de la grille. L'aller et le retour peuvent donc être différents, et un même point du bord peut porter deux flèches.</li></ul>
  <h3>Raisonner sur la grille</h3><ul><li>Fais glisser une gemme sur la grille quand tu veux. Touche-la une fois pour la sélectionner, puis encore pour la tourner d'un quart de tour. Sors-la de la grille pour la retirer.</li><li>La rouge peut aussi être retournée, comme dans un miroir : ses angles changent. Les autres gemmes sont symétriques, les tourner suffit.</li><li>Tu hésites ? Passe sur <b>Supposition</b> : la gemme se pose en transparence, autant de fois que tu veux. « Confirmer » la pose pour de bon. Les suppositions ne comptent pas dans ta solution.</li><li>Touche une case vide pour la barrer, ou glisse sur plusieurs. Après une onde, un bouton barre toute sa ligne ou sa colonne.</li><li>Quand toutes les gemmes sont posées, le bouton pour vérifier ta solution apparaît.</li><li>Une flèche noire avec une croix veut dire que l'onde partie de là a été absorbée.</li></ul>
  <h3>Les gemmes</h3><div class="inv">${KINDS.map(k=>`<span>${icon(k,13)}</span>`).join('')}</div>
  <h3>Les mélanges</h3>${mixes()}
@@ -301,7 +309,7 @@ const DO={x(){dlg.close()},
 const full=()=>R.prop.length>=9,cnt=k=>R.prop.filter(g=>g.k===k).length;
 const makeErr=()=>conflicts(R.prop).size?'Deux gemmes se gênent : elles ne peuvent ni se superposer ni se toucher par un bord en biais.':hiddenGems(R.prop).length?"Une gemme n'est visible d'aucun bord. Déplace-la.":'';
 function hide(){const mine=R.prop.map(({k,o,r,c})=>({k,o,r,c})),kinds=KINDS.flatMap(k=>Array(cnt(k)).fill(k));
- R={lv:-2,kinds,p:.5,mine,tg:target(kinds.length,.5),asked:[],log:[],x:[],sup:[],pen:0,ss:0,q:0,el:0,at:0,prop:[],last:null,pick:null,sel:-1,end:0};keep();draw();scrollTo(0,0);onClose=()=>run(true);
+ R={lv:-2,kinds,p:.5,mine,tg:target(kinds,.5),asked:[],log:[],x:[],sup:[],pen:0,ss:0,q:0,el:0,at:0,prop:[],last:null,pick:null,sel:-1,end:0};keep();draw();scrollTo(0,0);onClose=()=>run(true);
  open(`<h2>Mine cachée</h2><p>Passe l'appareil à l'autre joueur. Il doit retrouver ${kinds.length>1?'ces '+kinds.length+' gemmes':'cette gemme'} :</p><div class="inv">${kinds.map(k=>`<span>${icon(k)}</span>`).join('')}</div><p>Le chrono démarre quand il appuie.</p><button class="b" data-do="x">Je suis prêt</button>`)}
 /* partie */
 function play(){$('home').hidden=true;$('game').hidden=false;scrollTo(0,0);run(true);draw()}
@@ -311,22 +319,23 @@ const tick=()=>{if(!R||R.make||$('game').hidden)return;const s=el()/1000;$('tm')
 setInterval(tick,500);setInterval(()=>R&&R.at&&keep(),5000);
 addEventListener('pagehide',keep);document.addEventListener('visibilitychange',keep);
 
-const O=20,C=10;
+const O=20,C=10,pad=()=>R.kinds.includes('Q')?10:0;
 const epos=e=>{const[r,c,d]=start(e);return[O+c*C+5-DC[d]*10.2,O+r*C+5-DR[d]*10.2,d]};
 // flèches au bord, de la couleur de sortie : vers la mine à l'entrée (avec la sortie écrite), vers l'extérieur à la sortie (avec le départ),
 // à deux pointes si l'onde revient au même point ou si les deux sens ont été demandés ; croix si elle a été absorbée
 const DARK=[2,3,6,8,9,10,11,12,13,14,15];
 const SHAPE={in:['0,0 4.7,-3.6 4.7,-9.4 -4.7,-9.4 -4.7,-3.6',6.2],out:['-4.7,0 4.7,0 4.7,-5.6 0,-9.4 -4.7,-5.6',3.4],both:['0,0 4.7,-2.8 4.7,-6.6 0,-9.4 -4.7,-6.6 -4.7,-2.8',4.7]};
-function flags(){const M={};for(const l of R.log){if(l.g)continue;const put=(e,w,t)=>{M[e]={w:M[e]&&M[e].w!==w?'both':w,m:l.m,t}};put(l.e,'in',l.x<0?-1:l.x);if(l.x>=0)put(l.x,'out',l.e)}
- return Object.entries(M).map(([e,f])=>{e=+e;const[x,y,d]=epos(e),ox=x-DC[d]*5,oy=y-DR[d]*5,abs=f.t<0,[pts,k]=SHAPE[f.w],to=abs?'×':LAB(f.t);
- return`<g role="img" aria-label="${abs?`${LAB(e)} : signal absorbé`:f.w==='in'?`Entrée ${LAB(e)}, sortie ${to}, ${NOM[f.m]}`:f.w==='out'?`Sortie ${LAB(e)}, partie de ${to}, ${NOM[f.m]}`:`${LAB(e)} et ${to} reliés, ${NOM[f.m]}`}"><polygon transform="translate(${ox} ${oy}) rotate(${d*90+180})" points="${pts}" fill="${abs?'#000':f.m?COL[f.m]:'#4b2f52'}" stroke="#fff4ea" stroke-width=".55" stroke-linejoin="round"/><text x="${ox-DC[d]*k}" y="${oy-DR[d]*k+1.7}" text-anchor="middle" font-size="4.9" font-weight="700" fill="${!abs&&DARK.includes(f.m)?'#1d1022':'#fff'}">${to}</text></g>`}).join('')}
-const poly=(g,i,cls)=>{const s=OR[g.k][g.o];return`<polygon ${cls?`data-g="${i}"`:''} points="${s.p.map(([x,y])=>[O+(x+g.c)*C,O+(y+g.r)*C]).join(' ')}" fill="${FILL[g.k]}" stroke="${cls==='bad'?'#ff5bd0':cls==='sel'?'#ffd34d':g.k==='T'||g.k==='N'?'#fff':'#0005'}" stroke-width="${cls==='bad'||cls==='sel'?1.3:.6}" ${cls==='bad'?'stroke-dasharray="2 1.5"':''} stroke-linejoin="round" ${cls?'style="cursor:grab"':''}/>`};
+function flags(){const M={};for(const l of R.log){if(l.g)continue;(M[l.e]=M[l.e]||{}).in={t:l.x<0?-1:l.x,m:l.m};if(l.x>=0)(M[l.x]=M[l.x]||{}).out={t:l.e,m:l.m}}
+ const tag=(e,w,f,off)=>{const[x,y,d]=epos(e),ox=x-DC[d]*(5+off),oy=y-DR[d]*(5+off),abs=f.t<0,[pts,k]=SHAPE[w],to=abs?'×':LAB(f.t);
+ return`<g role="img" aria-label="${abs?`${LAB(e)} : signal absorbé`:w==='in'?`Entrée ${LAB(e)}, sortie ${to}, ${NOM[f.m]}`:w==='out'?`Sortie ${LAB(e)}, partie de ${to}, ${NOM[f.m]}`:`${LAB(e)} et ${to} reliés, ${NOM[f.m]}`}"><polygon transform="translate(${ox} ${oy}) rotate(${d*90+180})" points="${pts}" fill="${abs?'#000':f.m?COL[f.m]:'#4b2f52'}" stroke="#fff4ea" stroke-width=".55" stroke-linejoin="round"/><text x="${ox-DC[d]*k}" y="${oy-DR[d]*k+1.7}" text-anchor="middle" font-size="4.9" font-weight="700" fill="${!abs&&DARK.includes(f.m)?'#1d1022':'#fff'}">${to}</text></g>`};
+ return Object.entries(M).map(([e,{in:a,out:b}])=>{e=+e;if(a&&b)return a.t===b.t&&a.m===b.m?tag(e,'both',a,0):tag(e,'in',a,0)+tag(e,'out',b,9.8);return a?tag(e,'in',a,0):tag(e,'out',b,0)}).join('')}
+const poly=(g,i,cls)=>{const s=OR[g.k][g.o];return`<polygon ${cls?`data-g="${i}"`:''} points="${s.p.map(([x,y])=>[O+(x+g.c)*C,O+(y+g.r)*C]).join(' ')}" fill="${FILL[g.k]}" stroke="${cls==='bad'?'#ff5bd0':cls==='sel'?'#ffd34d':g.k==='T'||g.k==='N'?'#fff':'#0005'}" stroke-width="${cls==='bad'||cls==='sel'?1.3:.6}" ${cls==='bad'?'stroke-dasharray="2 1.5"':''} stroke-linejoin="round" ${cls?'style="cursor:grab"':''}/>${GL(g.k,O+g.c*C,O+g.r*C,C)}`};
 function board(){
  let h=`<rect x="${O}" y="${O}" width="100" height="80" rx="1.5" fill="#4b2f52"/><path d="${[...Array(9)].map((_,i)=>`M${O+10*i+10} ${O}v80`).join('')}${[...Array(7)].map((_,i)=>`M${O} ${O+10*i+10}h100`).join('')}" stroke="#7d5a80" stroke-width=".35"/>`;
  const prop=!R.end,bad=prop?conflicts(R.prop):0;
  if(R.end)h+=R.mine.map(g=>poly(g)).join('');
  if(prop)for(let q=0;q<W*H;q++){const x=O+q%W*C,y=O+Math.floor(q/W)*C,on=R.x.includes(q);h+=`<rect data-q="${q}" x="${x}" y="${y}" width="10" height="10" fill="${on?'#2b1830':'transparent'}" style="cursor:crosshair"/>`;if(on)h+=`<path d="M${x+2.8} ${y+2.8}l4.4 4.4m0 -4.4l-4.4 4.4" stroke="#d9bfc9" stroke-width=".9" stroke-linecap="round" pointer-events="none"/>`}
- if(prop&&!R.make)h+=R.sup.map((g,i)=>{const x=OR[g.k][g.o],on=R.ss&&i===R.sel;return`<polygon data-s="${i}" points="${x.p.map(([a,b])=>[O+(a+g.c)*C,O+(b+g.r)*C]).join(' ')}" fill="${FILL[g.k]}" fill-opacity="${g.k==='T'?.5:.28}" stroke="${on?'#ffd34d':g.k==='T'||g.k==='N'?'#fff':FILL[g.k]}" stroke-width="${on?1.1:.7}" stroke-dasharray="1.8 1.3" stroke-linejoin="round" style="cursor:grab"/>`}).join('');
+ if(prop&&!R.make)h+=R.sup.map((g,i)=>{const x=OR[g.k][g.o],on=R.ss&&i===R.sel;return`<polygon data-s="${i}" points="${x.p.map(([a,b])=>[O+(a+g.c)*C,O+(b+g.r)*C]).join(' ')}" fill="${FILL[g.k]}" fill-opacity="${g.k==='T'?.5:.28}" stroke="${on?'#ffd34d':g.k==='T'||g.k==='N'?'#fff':FILL[g.k]}" stroke-width="${on?1.1:.7}" stroke-dasharray="1.8 1.3" stroke-linejoin="round" style="cursor:grab"/>${GL(g.k,O+g.c*C,O+g.r*C,C)}`}).join('');
  if(prop)h+=R.prop.map((g,i)=>poly(g,i,bad.has(i)?'bad':!R.ss&&i===R.sel?'sel':'ok')).join('');
  if(R.end&&R.pick!=null){const a=shoot(R.mine,R.pick);const[sx,sy]=epos(R.pick);let p=`M${sx} ${sy}`;for(const[r,c]of a.path)p+=`L${O+c*C+5} ${O+r*C+5}`;if(a.x>=0){const[x,y]=epos(a.x);p+=`L${x} ${y}`}
   h+=`<path d="${p}" fill="none" stroke="#1d1022" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="${p}" fill="none" stroke="#ff5bd0" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>`}
@@ -334,7 +343,7 @@ function board(){
   if(on&&!R.end)h+=`<path transform="translate(${x+DC[d]*8} ${y+DR[d]*8}) rotate(${d*90})" d="M0 -3.4L3 1.2H-3Z" fill="#ffd34d"/>`;
   h+=`<g data-e="${e}" tabindex="0" role="button" style="cursor:pointer" aria-label="Entrée ${LAB(e)}"><rect x="${x-5-(d===1?9:0)}" y="${y-5-(d===2?9:0)}" width="${d%2?19:10}" height="${d%2?10:19}" fill="transparent"/><circle cx="${x}" cy="${y}" r="4.6" fill="${on?'#ffd34d':'#fff4ea'}"/><text x="${x}" y="${y+1.75}" text-anchor="middle" font-size="5" font-weight="700" fill="#2b1830">${LAB(e)}</text></g>`}
  h+='<g pointer-events="none">'+flags()+'</g>';
- const f=document.activeElement?.dataset?.e;$('bd').innerHTML=h;if(f)$('bd').querySelector(`[data-e="${f}"]`)?.focus();}
+ const f=document.activeElement?.dataset?.e,v=pad();$('bd').setAttribute('viewBox',`${-v} ${-v} ${140+2*v} ${120+2*v}`);$('bd').innerHTML=h;if(f)$('bd').querySelector(`[data-e="${f}"]`)?.focus();}
 
 // rappel des mélanges à côté de la grille ; celui de la dernière réponse est entouré
 const MIX=[3,5,6,9,10,12,7,11,13,14,15],BASEC=[1,2,4,8];
@@ -347,7 +356,7 @@ function draw(){
  $('mod').innerHTML=[['Poser pour de bon',0],['Supposition',1]].map(([t,p])=>`<button data-pen="${p}" aria-pressed="${(R.pen||0)===p}">${t}</button>`).join('');
  if(R.make){$('ttl').textContent='Création';$('qn').textContent=$('tm').textContent='';$('pause').textContent='Quitter';
   $('goal').textContent=`${R.prop.length} gemme${R.prop.length>1?'s':''} sur 9`;
-  $('inv').innerHTML=['R','J','B','W','w','T','N'].map(k=>{const no=full()||cnt(k)>2;return`<button data-add="${k}" class="${no?'used':''}" ${no?'disabled':''} aria-label="${BASE[k].n} : faire glisser sur la grille">${icon(k)}</button>`}).join('');
+  $('inv').innerHTML=['R','J','B','W','w','T','N','Q'].map(k=>{const no=full()||cnt(k)>2;return`<button data-add="${k}" class="${no?'used':''}" ${no?'disabled':''} aria-label="${BASE[k].n} : faire glisser sur la grille">${icon(k)}</button>`}).join('');
   board();const er=makeErr();$('ans').innerHTML=`<p class="w">${er||R.msg||(R.prop.length?'Touche une gemme pour la sélectionner, puis encore pour la tourner. Sors-la de la grille pour la retirer.':'Fais glisser les gemmes de ton choix sur la grille.')}</p>`;
   $('act').innerHTML=`<button class="b" data-a="hide" ${R.prop.length&&!er?'':'disabled'}>Cacher la mine</button>${tools()}<button class="g" data-a="clr" ${R.prop.length?'':'disabled'}>Tout retirer</button>`;$('log').innerHTML='';return}
  $('ttl').textContent=R.lv===-2?'Création':R.lv<0?'Mode libre':'Niveau '+(R.lv+1);$('qn').textContent=R.q+' quest.';$('pause').textContent=R.end?'Bilan':'Pause';
@@ -388,7 +397,7 @@ addEventListener('pointerup',unpaint);addEventListener('pointercancel',unpaint);
 // toute la ligne ou la colonne d'une entrée
 const lineOf=e=>{const[r,c,d]=start(e);return d%2?[...Array(W)].map((_,i)=>r*W+i):[...Array(H)].map((_,i)=>i*W+c)};
 const lineName=e=>{const[r,c,d]=start(e);return d%2?'la ligne '+'ABCDEFGH'[r]:'la colonne '+(c+1)};
-const at=e=>{const b=$('bd').getBoundingClientRect(),u=b.width/140;return[(e.clientX-b.left)/u/C-O/C,(e.clientY-b.top)/u/C-O/C,u*C]};
+const at=e=>{const b=$('bd').getBoundingClientRect(),v=pad(),u=b.width/(140+2*v);return[((e.clientX-b.left)/u-v-O)/C,((e.clientY-b.top)/u-v-O)/C,u*C]};
 const grab=(e,g,gx,gy,fresh,l)=>{drag={g,l,gx,gy,fresh,x0:e.clientX,y0:e.clientY,mv:false,id:e.pointerId}};
 $('bd').addEventListener('pointerdown',e=>{if(!R||R.end||e.button)return;const t=e.target.closest('[data-g],[data-s]'),q=e.target.closest('[data-q]');if(q){if(R.make)return;const n=+q.dataset.q;paint={on:!R.x.includes(n),id:e.pointerId,q:n,done:false};return}if(!t)return;const l=t.dataset.s?R.sup:R.prop,g=l[+(t.dataset.s||t.dataset.g)],[x,y]=at(e);grab(e,g,x-g.c,y-g.r,false,l)});
 $('inv').addEventListener('pointerdown',e=>{if(!R||R.end||e.button)return;const b=e.target.closest('[data-add]');if(!b||b.disabled)return;const k=b.dataset.add,s=OR[k][0];grab(e,{k,o:0,r:0,c:0},s.w/2,s.h/2,true,R.pen?R.sup:R.prop)});

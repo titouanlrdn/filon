@@ -84,6 +84,8 @@ h1,h2,h3,p{margin:0}
 .mx>span{display:grid;justify-items:center;gap:4px;padding:3px 0;border-radius:8px}.mx>.on{background:#fff4ea40;outline:2px solid var(--hot)}
 .mx i{width:20px;height:20px;border-radius:6px;border:1px solid #fff6}.mx em{display:flex;gap:1.5px;height:6px}.mx u{width:6px;height:6px;border-radius:50%}.mx b{display:none}
 @media(min-width:900px){.mx{grid-column:2;margin:0;grid-template-columns:1fr 1fr;gap:2px 10px;padding:8px 10px}.mx>span{grid-template-columns:20px 42px 1fr;justify-items:start;align-items:center;gap:5px;padding:3px 4px}.mx em{gap:3px;height:9px}.mx u{width:9px;height:9px}.mx b{display:block;font-size:13px;white-space:nowrap;font-weight:500}}
+.cd{background:var(--deep);border-radius:16px;padding:12px 14px;display:grid;gap:8px;text-align:center}.cd small{color:var(--soft);font-size:14px}.cd b{font-size:22px;letter-spacing:1px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}.cd p:empty,#cer:empty{display:none}
+.ci{display:flex;gap:8px}.ci input{flex:1;font:inherit;font-size:17px;color:#2b1830;background:#fff4ea;border:0;border-radius:12px;padding:10px 12px;min-height:46px}
 /* feuilles */
 dialog{border:0;padding:0;background:#3a2140;color:var(--ink);border-radius:22px;width:min(560px,calc(100% - 24px));max-height:calc(100% - 32px);overflow:auto}
 dialog::backdrop{background:#150a19d9}
@@ -205,11 +207,35 @@ const CH=[
  ['L\'abîme','Tout est permis.','#1b2147','RJBWwTNQ RJBWwTNQ@9x7 RJBWwQQ@8x7 RJBWwTTNQ RRJBWwTNQ@11x9 RJBBWwTNQ@12x10 RJBWwTNQQ RJBWwTNQQ@9x7 RRJJBBWwQ@12x10 RJBWwTNQQ@12x10']
 ].map(([n,d,c,l])=>({n,d,c,l:l.split(' ').map(x=>{const[k,g]=x.split('@');return{k:[...k],g:g?g.split('x').map(Number):[10,8]}})}));
 const LV=CH.flatMap((c,i)=>c.l.map((x,j)=>({...x,p:i?.08+.9*j/9:.02+.6*j/9})));
+// code d'une mine : taille (5 bits), 12 bits par gemme, contrôle (10 bits), en base 32 sans I, L, O ni U
+const B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const check=b=>{let h=7;for(const c of b)h=(h*33+(c==='1'?5:2))%1021;return h.toString(2).padStart(10,'0')};
+function enc(m,g){const n=(v,l)=>v.toString(2).padStart(l,'0');let b=n((g[0]-7)*5+g[1]-6,5);
+ for(const x of[...m].sort((a,b)=>KINDS.indexOf(a.k)-KINDS.indexOf(b.k)||a.r-b.r||a.c-b.c))b+=n(((KINDS.indexOf(x.k)*4+x.o)*10+x.r)*12+x.c,12);
+ b+=check(b);b=b.padEnd(Math.ceil(b.length/5)*5,'0');return b.match(/.{5}/g).map(x=>B32[parseInt(x,2)]).join('')}
+function dec(t){const c=(t.match(/code\s*:\s*([0-9a-z-]+)/i)?.[1]||t).toUpperCase().replace(/O/g,'0').replace(/[IL]/g,'1').replace(/[^0-9A-Z]/g,'');
+ if(c.length<6||c.length>25||[...c].some(x=>!B32.includes(x)))return null;
+ const b=[...c].map(x=>B32.indexOf(x).toString(2).padStart(5,'0')).join(''),n=Math.floor((b.length-15)/12),e=5+12*n;
+ if(n<1||b.slice(e,e+10)!==check(b.slice(0,e))||/1/.test(b.slice(e+10)))return null;
+ const z=parseInt(b.slice(0,5),2),g=[7+Math.floor(z/5),6+z%5],mine=[];
+ for(let i=0;i<n;i++){let v=parseInt(b.substr(5+12*i,12),2);const c=v%12;v=(v-c)/12;const r=v%10;v=(v-r)/10;const o=v%4,k=KINDS[(v-o)/4];if(!k||!OR[k][o])return null;mine.push({k,o,r,c})}
+ const old=[W,H];setSize(g);const bad=conflicts(mine).size||hiddenGems(mine).length;setSize(old);return bad?null:{g,mine}}
+// la mine de chaque niveau est la même pour tout le monde : ne jamais changer cette liste
+const FIX=`H1D11CGZ71CDW H1E172KCQGWCW H0GH12KW5S5XW H1B16RKWQMGS8 H2TH2TFC5TENW H22188KG7QZWM H3A9HYKG74X2R H1D10MJZ7SW94 B0FS8YF8QN0Q4 50YS7TFKNMGHM
+H18SG6NFPPHWWM8 H1ZSPWHQP6DW0FE H0312TN1P5DXNGW H15GZPNF5RXY9J9 H399PEJZQ7HX4WY H099JAFYP39XMWH H271E6F66PXWHVF H2593EFZPKXXWG3 H2THETND631W4CC H2YSGAH8PN9W2JJ
+B0C1MYMT6SSW3D3 B39170HBPR5WTVM B1ZGZ2KG6T5WXA4 6001HRFC6Q1XGB5 60F15GF0NQ1Y25D 534HF8H4PJ9XK0R 51AH7RK4NTHW57E 536HFJKA6J9WCD8 00C1F8F0735WVQN 0209MJFD5T9X47V
+P1J98CJT77SWRVX Q051P8KDPT1Y44S Q2X9AMN6Q1NW8HG Q2H8ZYHW6KSX538 W32HG6KQP6XW33P W2E974F9PVHXPA7 X399E0MYNQ9Z7W0 X0PS7RHWQ81WMEP X1QS3AN56X1XCHH X3E0ZRN9P4NW7WN
+H0D160MTSCT2M H211HYWB7P2BZJ5 H281E2FV6NHWEP204R H33SRRKCPSSW5KZ9TG H001JPHC69SWXMMSJR H11HFANC5XHXNMNR90 H39GYWHA68DX0N9220 H081P4FZPJ9W7NA3VG 603H8JN3761XYK1340 X10HNYGA7AHZ9KMW4G
+H0G19MFKVT84C H6PAFRTT7NJWPNQ H1ESFMJZ5P9WRQYG9R H2FGZJKQ5P9X8PKF2R H2E9HWFK66XX4Q6TXG H1D1G0GWP7XY2QFRSG H18S70K66J1XXR1KK8 H2516RN16NHYDQ5P3G 6340Y8GXNRHY0Q0G1G X278Y0MQ5Z5Y4PQ01G
+H3C8Y6GZ66FBBNZ H3CH6JN07SV9Z4F H291HWFC5MNWYTPEVR H1H13AF25THWXT8VDG H2V1FAN2PJ1XXTD3VR B2X9NPJT67HX7TB7EG 52VHFJFCNM5XKT95S0 Q1597EJV5W5W2TZJZ0 X1C9PRNQ6WSXYTHYQ0 H1XS98N867SWYTBWK0
+H14HRMNCP55WMNV5R1RT H0919AFCQ61WGKR5WVWG H1A9RGFKP5HW4N9NSMRM H34H7GMV6SHYEMS60JMR H2FH20K0Q81XYNJXX4GA H0GS18HEQ1XYCM56KQKT H3191AFCQ81YBPQ6KHWJ H1GHR2FF5XHWFKA5MSN3WR0 B0C92GGX5RXY3N75MBDC X0J1QJG7751WPJVXMVMT3YG
+H3AHG48WM9DGVFH5N0 H0ARC4DRM71DFFC830 H1A9D6GX4TXR8FB610 H37GZWHR681W1MR505F3Y90 H11GZ0KX68HX4K7XVZDG2E0 H2F17AA5NBSRFFFDE118 H131E0H94V1H4FK60JJR Q0Z8QTCTNDDNVF3PN3PP B2YRH8D42XGZYE5KR22C X1791AKSM4HSFFRNE1G5C0G
+H2EGYRNF63HX5MYNXKNW020 B2VH6RKAPT1WGJVNW9NNX8G 62Y982K4PSHXPTMYPP1G H0ZS1YJS781WXNRWTXEBD72S8 Q251SEAM50XHKFJ58FE0XBHEC X0T9B8MYMYDPVFRMQSE0XFTR4 H159D8FN6SHX5MRDM3NNXEJ1G B3A9GRHA5M9WYMNXX5MTD8NAC X328TWBMJP0ZA9ZAX4ZJXGED8 X38H5MGC739Y4P6NT1MMXBNP4`.split(/\s+/).map(dec);
 /*END*/
 </script>
 <script>
 {
-const VERSION = 21, DATE='23 décembre 2026';
+const VERSION = 22, DATE='23 décembre 2026';
 const $=i=>document.getElementById(i),esc=s=>String(s);
 const COL=['','#e5444a','#f6c63c','#f08a2c','#3a78f2','#8a4fd0','#35a557','#17101b','#f8f4ee','#ff9fb9','#fbf09c','#ffc794','#90d2ff','#cbaaf2','#abe5a2','#9b959d'];
 const NOM=['transparent','rouge','jaune','orange','bleu','violet','vert','noir','blanc','rose','jaune clair','orange clair','bleu clair','violet clair','vert clair','gris'];
@@ -221,15 +247,17 @@ const stars=n=>`<span class="st" role="img" aria-label="${n} étoile${n>1?'s':''
 const icon=(k,u=9,o=0)=>{if(k==='Q'&&u<16)u*=1.7;const s=OR[k][o];return`<svg width="${s.w*u+4}" height="${s.h*u+4}" viewBox="${-2/u} ${-2/u} ${s.w+4/u} ${s.h+4/u}" role="img" aria-label="${BASE[k].n}"><polygon points="${s.p.join(' ')}" fill="${FILL[k]}" stroke="${k==='T'||k==='N'?'#fff':'#0004'}" stroke-width=".13" stroke-linejoin="round"/>${GL(k,0,0,1)}</svg>`};
 
 // sauvegarde : dans l'appareil, et sur le compte quand c'est possible
-let P={},R=null,FREE={n:{R:1,J:1,B:1,W:1,w:1,T:0,N:0},p:.5},cloud=null;
-const clean=o=>{const x={};for(const[k,v]of Object.entries(o||{}))if(LV[k]&&v)x[k]={s:Math.min(3,v.s|0),t:+v.t||0,q:+v.q||0};return x};
+let P={},A={},R=null, // A : parties commencées sur la route, une par niveau
+ FREE={n:{R:1,J:1,B:1,W:1,w:1,T:0,N:0},p:.5},cloud=null;
+const clean=o=>{const x={};for(const[k,v]of Object.entries(o||{}))if(LV[k]&&v)x[k]={s:Math.min(3,v.s|0),t:+v.t||0,q:+v.q||0,...(v.o?{o:1}:{})};return x};
 const OLD=[...Array(4).fill(['RJBW','RJBw']).flat(),...Array(8).fill('RJBWw'),'RJBT','RJWwT',...Array(6).fill('RJBWwT'),'RJBN','RBWwN',...Array(6).fill('RJBWwN'),...Array(5).fill('RJBWwTN'),'RJBWwTTN','RJBWwTNN','RJBWwTTN','RJBWQ','RJBwQ','RJBWwQ','RJBWwQ','RJBWwQ','RJBWwTQ','RJBWwNQ','RJBWwTNQ'];
-const upg=o=>{if(o?.v===3)return clean(o.lv);const x={},used=new Set();if(o?.v===2)OLD.forEach((k,i)=>{const n=LV.findIndex((l,j)=>!used.has(j)&&l.k.join('')===k&&l.g.join()==='10,8');if(n<0)return;used.add(n);if(o.lv?.[i])x[n]=o.lv[i]});return clean(x)};
+const aged=x=>{for(const k in x)x[k].o=1;return x};
+const upg=o=>{if(o?.v===4)return clean(o.lv);if(o?.v===3)return aged(clean(o.lv));const x={},used=new Set();if(o?.v===2)OLD.forEach((k,i)=>{const n=LV.findIndex((l,j)=>!used.has(j)&&l.k.join('')===k&&l.g.join()==='10,8');if(n<0)return;used.add(n);if(o.lv?.[i])x[n]=o.lv[i]});return aged(clean(x))};
 const merge=(a,b)=>{for(const k in b)a[k]=a[k]?{s:Math.max(a[k].s,b[k].s),t:Math.min(a[k].t,b[k].t),q:Math.min(a[k].q,b[k].q)}:b[k];return a};
-try{P=upg(JSON.parse(localStorage.filonP||'{}'));R=JSON.parse(localStorage.filonR||'null');FREE=JSON.parse(localStorage.filonF||'null')||FREE}catch(e){}
+try{P=upg(JSON.parse(localStorage.filonP||'{}'));R=JSON.parse(localStorage.filonR||'null');A=JSON.parse(localStorage.filonA||'{}')||{};FREE=JSON.parse(localStorage.filonF||'null')||FREE}catch(e){}
 FREE.n={Q:0,...FREE.n};FREE.g=FREE.g||'10x8';if(R)setSize(R.g);
-const keep=()=>{try{localStorage.filonP=JSON.stringify({v:3,lv:P});localStorage.filonF=JSON.stringify(FREE);if(R)localStorage.filonR=JSON.stringify({...R,el:el(),at:0});else localStorage.removeItem('filonR')}catch(e){}};
-const push=()=>{cloud?.set({v:3,lv:P}).catch(()=>{})};
+const keep=()=>{if(R&&R.lv>=0&&!R.end&&R.re!==2)A[R.lv]={...R,el:el(),at:0};try{localStorage.filonA=JSON.stringify(A);localStorage.filonP=JSON.stringify({v:4,lv:P});localStorage.filonF=JSON.stringify(FREE);if(R)localStorage.filonR=JSON.stringify({...R,el:el(),at:0});else localStorage.removeItem('filonR')}catch(e){}};
+const push=()=>{cloud?.set({v:4,lv:P}).catch(()=>{})};
 (async()=>{try{const db=await window.claude?.use?.('db'),u=await window.claude?.use?.('user');if(!db||!u)return;const id=await u.id();if(!id)return;
  const doc=db.doc('data/users/'+id+'/progress'),s=await doc.get();if(s.metadata?.fromCache)return;
  const old=s.exists?upg(s.data()):{},before=JSON.stringify(old);P=merge(P,old);cloud=doc;keep();if(!$('home').hidden)home();if(JSON.stringify(P)!==before&&Object.keys(P).length)push()}catch(e){}})();
@@ -268,16 +296,25 @@ const shut=()=>{onClose=null;dlg.close()};
 function ask(i){const L=LV[i],t=target(L.k,L.p,L.g),v=P[i];
  open(`<h2>Niveau ${i+1}</h2><p>${L.g[0]*L.g[1]<80?'Petite grille':L.g[0]*L.g[1]>80?'Grande grille':'Grille'} : ${L.g.join(' × ')}</p><div class="inv">${L.k.map(k=>`<span>${icon(k)}</span>`).join('')}</div>
  <ul><li>Trouver la mine : <span class="st">★</span></li><li>En ${t.q} questions au plus : <span class="st">★</span></li><li>En ${t.t/60} minutes au plus : <span class="st">★</span></li></ul>
- ${v?`<p>Ton record : ${stars(v.s)} ${v.q} questions, ${fmt(v.t)}. La mine change à chaque partie.</p>`:''}
- ${R&&!R.end?'<p>Une partie est en cours. Elle sera remplacée.</p>':''}
- <button class="b" data-do="go" data-i="${i}">Descendre</button><button class="g" data-do="x">Retour</button>`)}
+ <p>${v?v.o?`Score d'avant, sur une autre mine : ${stars(v.s)}. Ta prochaine partie donnera ton score définitif.`:v.s?`Ton score : ${stars(v.s)} ${v.q} question${v.q>1?'s':''} en ${fmt(v.t)}. Tu peux rejouer la mine, il ne changera pas.`:'Tu as regardé la solution : ce niveau reste sans étoile. Tu peux rejouer la mine pour le plaisir.':A[i]?`Partie commencée : ${A[i].q} question${A[i].q>1?'s':''}, ${fmt(A[i].el/1000)}.`:'La mine est la même pour tout le monde. Ton premier score est définitif.'}</p>
+ ${R&&!R.end&&(R.lv<0||R.re===2)?'<p>Une partie hors route est en cours. Elle sera remplacée.</p>':''}
+ <button class="b" data-do="go" data-i="${i}">${A[i]?'Reprendre':v&&!v.o?'Rejouer la mine':'Descendre'}</button><button class="g" data-do="x">Retour</button>`)}
 
+const fresh=o=>({asked:[],log:[],x:[],sup:[],pen:0,ss:0,q:0,el:0,at:Date.now(),prop:[],last:null,pick:null,sel:-1,msg:'',end:0,...o});
 function begin(kinds,p,lv,g){setSize(g);const mine=makeMine(kinds,p);if(!mine){setSize(R?.g);return false}
- R={lv,kinds,p,g,mine,tg:target(kinds,p,g),asked:[],log:[],x:[],sup:[],pen:0,ss:0,q:0,el:0,at:Date.now(),prop:[],last:null,pick:null,sel:-1,end:0};keep();play();return true}
+ R=fresh({lv,kinds,p,g,mine,tg:target(kinds,p,g)});keep();play();return true}
+// route : mine fixe. Une partie commencée reprend ; un niveau déjà joué se rejoue sans toucher au score
+function level(i){keep();const L=LV[i],v=P[i];setSize(L.g);
+ R=A[i]||fresh({lv:i,kinds:L.k,p:L.p,g:L.g,mine:FIX[i].mine,tg:target(L.k,L.p,L.g),...(v&&!v.o?{re:2,bat:v.s?{q:v.q,t:v.t}:null}:{})});keep();play()}
+// défi : mine reçue par code (lv -3)
+function duel(d){setSize(d.g);const kinds=KINDS.flatMap(k=>d.mine.filter(g=>g.k===k).map(()=>k));R=fresh({lv:-3,kinds,p:.5,g:d.g,mine:d.mine,tg:target(kinds,.5,d.g)});keep();play()}
+const pretty=c=>c.match(/.{1,4}/g).join('-'),myCode=()=>pretty(enc(R.mine,R.g||[10,8]));
+const codeBox=()=>`<div class="cd"><small>Code de la mine</small><b id="cdv">${myCode()}</b><button class="g" data-do="cop">Copier pour un pote</button><p id="cdm" role="status"></p></div>`;
 
 const sizes=()=>`<h3>Grille</h3><div class="seg">${[['Petite','8x6'],['Normale','10x8'],['Grande','12x10']].map(([t,g])=>`<button data-do="siz" data-g="${g}" aria-pressed="${FREE.g===g}">${t}<br><small>${g.replace('x',' × ')}</small></button>`).join('')}</div>`;
+const codeIn=()=>`<h3>Relever un défi</h3><div class="ci"><input id="cin" placeholder="Code reçu" aria-label="Code de la mine" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"><button class="b" data-do="duel">Jouer</button></div><p id="cer" role="status"></p>`;
 function free(){const n=FREE.n,tot=KINDS.reduce((a,k)=>a+n[k],0);
- open(`<h2>Mode libre</h2><p>Compose ta mine : 9 gemmes au plus.</p><div style="display:grid;gap:8px">${['R','J','B','W','w','T','N','Q'].map(k=>`<div class="rowp"><span>${icon(k,11)}</span><span>${BASE[k].n}</span><button data-do="dec" data-k="${k}" aria-label="Moins, ${BASE[k].n}" ${n[k]?'':'disabled'}>−</button><b>${n[k]}</b><button data-do="inc" data-k="${k}" aria-label="Plus, ${BASE[k].n}" ${n[k]<3&&tot<9?'':'disabled'}>+</button></div>`).join('')}</div>
+ open(`<h2>Mode libre</h2>${codeIn()}<h3>Composer une mine</h3><p>9 gemmes au plus.</p><div style="display:grid;gap:8px">${['R','J','B','W','w','T','N','Q'].map(k=>`<div class="rowp"><span>${icon(k,11)}</span><span>${BASE[k].n}</span><button data-do="dec" data-k="${k}" aria-label="Moins, ${BASE[k].n}" ${n[k]?'':'disabled'}>−</button><b>${n[k]}</b><button data-do="inc" data-k="${k}" aria-label="Plus, ${BASE[k].n}" ${n[k]<3&&tot<9?'':'disabled'}>+</button></div>`).join('')}</div>
  ${sizes()}
  <h3>Disposition</h3><div class="seg">${[['Simple',.05],['Normale',.5],['Tordue',1]].map(([t,p])=>`<button data-do="dif" data-p="${p}" aria-pressed="${FREE.p===p}">${t}</button>`).join('')}</div>
  ${R&&!R.end?'<p>Une partie est en cours. Elle sera remplacée.</p>':''}<p id="ferr" hidden>Ces gemmes ne tiennent pas ensemble. Enlèves-en une ou choisis une grille plus grande.</p>
@@ -295,20 +332,22 @@ function rules(){open(`<h2>Règles</h2>
  <h3>Raisonner sur la grille</h3><ul><li>Fais glisser une gemme sur la grille quand tu veux. Touche-la une fois pour la sélectionner, puis encore pour la tourner d'un quart de tour. Sors-la de la grille pour la retirer.</li><li>La rouge peut aussi être retournée, comme dans un miroir : ses angles changent. Les autres gemmes sont symétriques, les tourner suffit.</li><li>Tu hésites ? Passe sur <b>Supposition</b> : la gemme se pose en transparence, autant de fois que tu veux. « Confirmer » la pose pour de bon. Les suppositions ne comptent pas dans ta solution.</li><li>Touche une case vide pour la barrer, ou glisse sur plusieurs. Après une onde, un bouton barre toute sa ligne ou sa colonne.</li><li>Quand toutes les gemmes sont posées, le bouton pour vérifier ta solution apparaît.</li><li>Une flèche noire avec une croix veut dire que l'onde partie de là a été absorbée.</li></ul>
  <h3>Les gemmes</h3><div class="inv">${KINDS.map(k=>`<span>${icon(k,13)}</span>`).join('')}</div>
  <h3>Les mélanges</h3>${mixes()}
- <h3>Création</h3><p>Un joueur compose la mine, la cache, puis passe l'appareil à l'autre.</p>
+ <h3>Création et défis</h3><p>Un joueur compose la mine, la cache, puis passe l'appareil à l'autre ou lui envoie le code. En fin de partie libre, un code permet aussi de faire jouer ta mine à un pote : il le tape dans Libre.</p>
+ <h3>La route</h3><p>Chaque niveau a la même mine pour tout le monde. Ton premier score est définitif : rejouer ne le change pas.</p>
  <h3>Compter</h3><ul><li>Reposer une question déjà posée est gratuit.</li><li>Une proposition fausse coûte 2 questions.</li></ul>
  <h3>Mise à jour</h3><p>Version ${VERSION} · ${DATE}</p><button class="g" data-do="maj">Mettre à jour</button><p id="majm" role="status"></p>
  <button class="b" data-do="x">Compris</button>`)}
 
 // recommencer : la même mine à zéro, ou une nouvelle avec les mêmes réglages
-const restart=()=>open(`<h2>Recommencer ?</h2><p>Tes questions, tes gemmes posées, tes croix et le chrono repartent à zéro.</p>
- <button class="b" data-do="same">La même mine</button>${R.lv===-2?'':'<button class="g" data-do="again">Une autre mine</button>'}<button class="g" data-do="x">Continuer la partie</button>
- ${R.lv>=0&&R.re!==2?'<p>Avec la même mine, seule l\'étoile « trouvée » compte, puisque tu connais déjà des réponses.</p>':''}`);
-const DO={x(){dlg.close()},ren(){restart()},
+const askSol=()=>open('<h2>Voir la solution ?</h2><p>La mine sera dévoilée et la partie se terminera sans étoile.</p>'+(road()&&!P[R.lv]?'<p><b>Ce niveau restera définitivement sans étoile</b>, mais le suivant se débloque.</p>':'')+'<button class="b" data-do="x">Continuer à chercher</button><button class="g" data-do="give" data-ok="1">Voir la solution</button>');
+const road=()=>R.lv>=0&&R.re!==2;
+const restart=()=>open(road()?`<h2>Recommencer ?</h2><p>La grille, les croix et l'historique sont vidés. La mine reste la même.</p><p>Tes ${R.q} question${R.q>1?'s':''} et ton chrono continuent, pour que les scores restent comparables. Reposer une question déjà posée est gratuit.</p><button class="b" data-do="same">Vider et recommencer</button><button class="g" data-do="x">Continuer la partie</button>`
+ :`<h2>Recommencer ?</h2><p>Tes questions, tes gemmes posées, tes croix et le chrono repartent à zéro.</p><button class="b" data-do="same">La même mine</button>${R.lv===-1?'<button class="g" data-do="again">Une autre mine</button>':''}<button class="g" data-do="x">Continuer la partie</button>`);
+const DO={x(){dlg.close()},sol(){askSol()},ren(){restart()},
  // après la fin : la même mine pour quelqu'un d'autre, sans toucher aux étoiles de la route
  pass(){const b=R.win?{q:R.q,t:Math.floor(R.el/1000)}:R.bat;shut();R={...R,re:2,bat:b,win:0,asked:[],log:[],x:[],sup:[],prop:[],q:0,el:0,at:0,last:null,pick:null,sel:-1,ss:0,pen:0,msg:'',end:0};keep();draw();scrollTo(0,0);onClose=()=>run(true);
-  open(`<h2>À toi de jouer</h2><p>Passe l'appareil : la mine est cachée à nouveau, au même endroit.</p>${b?`<p><b>À battre :</b> ${b.q} question${b.q>1?'s':''} en ${fmt(b.t)}.</p>`:''}${R.lv>=0?'<p>Cette partie ne change pas les étoiles de la route.</p>':''}<p>Le chrono démarre quand tu appuies.</p><button class="b" data-do="x">Je suis prêt</button>`)},
- same(){shut();R={...R,re:R.re||(R.q?1:0),asked:[],log:[],x:[],sup:[],prop:[],q:0,el:0,at:Date.now(),last:null,pick:null,sel:-1,ss:0,pen:0,msg:'',end:0};keep();play()},
+  open(`<h2>À toi de jouer</h2><p>Passe l'appareil : la mine est cachée à nouveau, au même endroit.</p>${b?`<p><b>À battre :</b> ${b.q} question${b.q>1?'s':''} en ${fmt(b.t)}.</p>`:''}${R.lv>=0?'<p>Cette partie ne change pas le score du niveau.</p>':''}<p>Le chrono démarre quand tu appuies.</p><button class="b" data-do="x">Je suis prêt</button>`)},
+ same(){shut();const o=road()?{asked:R.asked,q:R.q,el:el()}:{};R={...R,...fresh(o)};keep();play()},
  async maj(b){const dire=m=>{const e=$('majm');if(e)e.textContent=m};if(b.disabled)return;b.disabled=true;dire('Je regarde…');
   try{const frais=f=>fetch(f+'?maj='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(r.status);return r});
    const v=await(await frais('version.json')).json();if(v.version<=VERSION){b.disabled=false;return dire('Tu as déjà la dernière version.')}
@@ -316,7 +355,10 @@ const DO={x(){dlg.close()},ren(){restart()},
    if(window.caches)for(const k of(await caches.keys()).filter(k=>k.startsWith('filon-'))){const c=await caches.open(k);await c.put('index.html',await frais('index.html'))}
    try{const g=await navigator.serviceWorker?.getRegistration();if(g)await g.update()}catch(e){}
    location.replace('./?maj='+v.version)
-  }catch(e){b.disabled=false;dire('Mise à jour impossible : vérifie ta connexion internet.')}},go(b){shut();const i=+b.dataset.i;begin(LV[i].k,LV[i].p,i,LV[i].g)},
+  }catch(e){b.disabled=false;dire('Mise à jour impossible : vérifie ta connexion internet.')}},go(b){shut();level(+b.dataset.i)},
+ async cop(){const s=R.win?` Mon score : ${R.q} question${R.q>1?'s':''} en ${fmt(R.el/1000)}.`:'',t=`Défi ORAPA. Code : ${myCode()}.${s} Dans l'appli : Libre, puis colle le code. https://titouanlrdn.github.io/filon/`;
+  try{await navigator.clipboard.writeText(t);$('cdm').textContent='Copié, tu peux le coller dans un message.'}catch(e){$('cdm').textContent='Copie impossible : recopie le code à la main.'}},
+ duel(){const d=dec($('cin').value);if(d){shut();duel(d)}else $('cer').textContent='Ce code ne correspond à aucune mine. Vérifie-le.'},
  crea(){shut();const g=FREE.g.split('x').map(Number);setSize(g);R={make:1,g,lv:-2,kinds:[],asked:[],log:[],x:[],sup:[],pen:0,ss:0,q:0,el:0,at:0,prop:[],last:null,pick:null,sel:-1,end:0,msg:''};keep();play()},
  inc(b){FREE.n[b.dataset.k]++;keep();free()},dec(b){FREE.n[b.dataset.k]--;keep();free()},siz(b){FREE.g=b.dataset.g;keep();$('crh')?creer():free()},dif(b){FREE.p=+b.dataset.p;keep();free()},
  fgo(){const k=KINDS.flatMap(k=>Array(FREE.n[k]).fill(k));if(begin(k,FREE.p,-1,FREE.g.split('x').map(Number)))shut();else $('ferr').hidden=false},
@@ -331,11 +373,11 @@ const full=()=>R.prop.length>=9,cnt=k=>R.prop.filter(g=>g.k===k).length;
 const makeErr=()=>conflicts(R.prop).size?'Deux gemmes se gênent : elles ne peuvent ni se superposer ni se toucher par un bord en biais.':hiddenGems(R.prop).length?"Une gemme n'est visible d'aucun bord. Déplace-la.":'';
 function hide(){const mine=R.prop.map(({k,o,r,c})=>({k,o,r,c})),kinds=KINDS.flatMap(k=>Array(cnt(k)).fill(k));
  R={lv:-2,kinds,p:.5,g:R.g,mine,tg:target(kinds,.5,R.g),asked:[],log:[],x:[],sup:[],pen:0,ss:0,q:0,el:0,at:0,prop:[],last:null,pick:null,sel:-1,end:0};keep();draw();scrollTo(0,0);onClose=()=>run(true);
- open(`<h2>Mine cachée</h2><p>Passe l'appareil à l'autre joueur. Il doit retrouver ${kinds.length>1?'ces '+kinds.length+' gemmes':'cette gemme'} :</p><div class="inv">${kinds.map(k=>`<span>${icon(k)}</span>`).join('')}</div><p>Le chrono démarre quand il appuie.</p><button class="b" data-do="x">Je suis prêt</button>`)}
+ open(`<h2>Mine cachée</h2><p>Passe l'appareil à l'autre joueur. Il doit retrouver ${kinds.length>1?'ces '+kinds.length+' gemmes':'cette gemme'} :</p><div class="inv">${kinds.map(k=>`<span>${icon(k)}</span>`).join('')}</div><p>Le chrono démarre quand il appuie.</p><button class="b" data-do="x">Je suis prêt</button><p>Ou envoie-lui le code pour qu'il joue sur son téléphone :</p>${codeBox()}<button class="g" data-do="home">Retour à la route</button>`)}
 /* partie */
 function play(){$('home').hidden=true;$('game').hidden=false;scrollTo(0,0);run(true);draw()}
 $('pause').onclick=()=>{if(R.make){keep();home();return}if(R.end){result();return}run(false);onClose=()=>run(true);
- open(`<h2>Pause</h2><p>Le chrono est arrêté : ${fmt(el()/1000)}, ${R.q} question${R.q>1?'s':''}.</p><button class="b" data-do="x">Reprendre</button><button class="g" data-do="ren">Recommencer</button><button class="g" data-do="rl">Règles et mélanges</button><button class="g" data-do="quit">Garder pour plus tard</button><button class="g" data-do="give">Voir la solution</button>`)};
+ open(`<h2>Pause</h2><p>Le chrono est arrêté : ${fmt(el()/1000)}, ${R.q} question${R.q>1?'s':''}.</p><button class="b" data-do="x">Reprendre</button><button class="g" data-do="ren">Recommencer</button><button class="g" data-do="rl">Règles et mélanges</button><button class="g" data-do="quit">Garder pour plus tard</button><button class="g" data-do="sol">Voir la solution</button>`)};
 const tick=()=>{if(!R||R.make||$('game').hidden)return;const s=el()/1000;$('tm').textContent=fmt(s);const g=$('g3');if(g)g.className=s>R.tg.t?'off':''};
 setInterval(tick,500);setInterval(()=>R&&R.at&&keep(),5000);
 addEventListener('pagehide',keep);document.addEventListener('visibilitychange',keep);
@@ -380,8 +422,8 @@ function draw(){
   $('inv').innerHTML=['R','J','B','W','w','T','N','Q'].map(k=>{const no=full()||cnt(k)>2;return`<button data-add="${k}" class="${no?'used':''}" ${no?'disabled':''} aria-label="${BASE[k].n} : faire glisser sur la grille">${icon(k)}</button>`}).join('');
   board();const er=makeErr();$('ans').innerHTML=`<p class="w">${er||R.msg||(R.prop.length?'Touche une gemme pour la sélectionner, puis encore pour la tourner. Sors-la de la grille pour la retirer.':'Fais glisser les gemmes de ton choix sur la grille.')}</p>`;
   $('act').innerHTML=`<button class="b" data-a="hide" ${R.prop.length&&!er?'':'disabled'}>Cacher la mine</button>${tools()}<button class="g" data-a="clr" ${R.prop.length?'':'disabled'}>Tout retirer</button>`;$('log').innerHTML='';return}
- $('ttl').textContent=R.lv===-2?'Création':R.lv<0?'Mode libre':'Niveau '+(R.lv+1);$('qn').textContent=R.q+' quest.';$('pause').textContent=R.end?'Bilan':'Pause';
- $('goal').innerHTML=R.re===1&&R.lv>=0?'<span>Même mine recommencée : une étoile si tu la trouves</span>':`<span class="${R.q>R.tg.q?'off':''}">★ ${R.tg.q} questions au plus</span><span id="g3">★ ${R.tg.t/60} minutes au plus</span>`;
+ $('ttl').textContent=R.lv===-3?'Défi':R.lv===-2?'Création':R.lv<0?'Mode libre':'Niveau '+(R.lv+1);$('qn').textContent=R.q+' quest.';$('pause').textContent=R.end?'Bilan':'Pause';
+ $('goal').innerHTML=`<span class="${R.q>R.tg.q?'off':''}">★ ${R.tg.q} questions au plus</span><span id="g3">★ ${R.tg.t/60} minutes au plus</span>`;
  const prop=!R.end,left={},ln=R.pick??R.last?.e;R.prop.forEach(g=>left[g.k]=(left[g.k]||0)+1);
  $('inv').innerHTML=R.kinds.map(k=>{if(!prop)return`<span>${icon(k)}</span>`;const u=!R.pen&&left[k]>0;if(u)left[k]--;return`<button data-add="${k}" class="${u?'used':''}" ${u?'disabled':''} aria-label="${BASE[k].n} : faire glisser sur la grille">${icon(k)}</button>`}).join('');
  board();answer();
@@ -437,7 +479,7 @@ addEventListener('keydown',e=>{if(!R||R.end||$('game').hidden||dlg.open||R.sel<0
 
 $('mod').onclick=e=>{const b=e.target.closest('[data-pen]');if(!b)return;R.pen=+b.dataset.pen;R.sel=-1;R.msg='';keep();draw()};
 $('act').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
- if(a==='fire'){const f=R.asked.includes(R.pick),s=shoot(R.mine,R.pick),l={e:R.pick,x:s.x,m:s.m};if(!f){R.asked.push(R.pick);R.q++;R.log.push(l)}R.last={...l,free:f};R.pick=null;R.msg='';R.sel=-1}
+ if(a==='fire'){const f=R.asked.includes(R.pick),s=shoot(R.mine,R.pick),l={e:R.pick,x:s.x,m:s.m};if(!f){R.asked.push(R.pick);R.q++}if(!R.log.some(x=>x.e===l.e))R.log.push(l);R.last={...l,free:f};R.pick=null;R.msg='';R.sel=-1}
  if(a==='line'){const L=lineOf(R.pick??R.last.e),on=!L.every(q=>R.x.includes(q));L.forEach(q=>mark(q,on))}
  if(a==='rot')return turn();
  if(a==='flip')return turn(mir);
@@ -448,22 +490,25 @@ $('act').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)retur
  if(a==='clr'){R.prop=[];R.sel=-1;R.msg=''}
  if(a==='hide')return hide();
  if(a==='ren')return restart();
- if(a==='sol')return open('<h2>Voir la solution ?</h2><p>La mine sera dévoilée et la partie se terminera sans étoile.</p><button class="b" data-do="x">Continuer à chercher</button><button class="g" data-do="give" data-ok="1">Voir la solution</button>');
+ if(a==='sol')return askSol();
  if(a==='bilan')return result();
  if(a==='ok'){if(hiddenGems(R.prop).length)R.msg="Impossible : une gemme n'est visible d'aucun bord.";
   else if(sig(R.prop)===sig(R.mine))return finish(true);
   else{R.q+=2;R.log.push({g:R.prop.map(g=>({...g}))});R.msg="Ce n'est pas ça. 2 questions de plus au compteur."}}
  keep();draw()};
 
-function finish(win){run(false);const s=Math.floor(R.el/1000);R.end=1;R.win=win;R.pick=null;R.s=win?1+(R.re===1&&R.lv>=0?0:(R.q<=R.tg.q)+(s<=R.tg.t)):0;
- if(win&&R.lv>=0&&R.re!==2&&!(R.re&&P[R.lv])){P=merge(P,{[R.lv]:{s:R.s,t:s,q:R.q}});push()}
+function finish(win){run(false);const s=Math.floor(R.el/1000);R.end=1;R.win=win;R.pick=null;R.s=win?1+(R.q<=R.tg.q)+(s<=R.tg.t):0;
+ if(road()){const v=P[R.lv];delete A[R.lv];if(!v||v.o){P[R.lv]=win?{s:R.s,t:s,q:R.q}:v?{s:v.s,t:v.t,q:v.q}:{s:0,t:0,q:0};push()}}
  keep();draw();if(win)result()}
 function result(){const s=Math.floor(R.el/1000);
  open(`<h2>${R.win?'Filon trouvé':'Solution dévoilée'}</h2>${R.win?`<div class="big">${stars(R.s)}</div>`:''}
- <ul><li>${R.q} question${R.q>1?'s':''} pour un objectif de ${R.tg.q}</li><li>${fmt(s)} pour un objectif de ${fmt(R.tg.t)}</li>${R.bat?`<li>Score à battre : ${R.bat.q} question${R.bat.q>1?'s':''} en ${fmt(R.bat.t)}</li>`:''}</ul>${R.re===2&&R.lv>=0?'<p>Partie hors route : les étoiles gagnées ne sont pas enregistrées.</p>':''}
- ${R.lv>=0?(R.win&&R.lv<LV.length-1&&P[R.lv]?'<button class="b" data-do="next">Niveau suivant</button>':'')+`<button class="${R.win?'g':'b'}" data-do="again">Rejouer avec une autre mine</button>`:R.lv===-2?'<button class="b" data-do="crn">Créer une autre mine</button>':'<button class="b" data-do="again">Une autre mine</button><button class="g" data-do="comp">Changer les gemmes</button>'}
+ <ul><li>${R.q} question${R.q>1?'s':''} pour un objectif de ${R.tg.q}</li><li>${fmt(s)} pour un objectif de ${fmt(R.tg.t)}</li>${R.bat?`<li>Score à battre : ${R.bat.q} question${R.bat.q>1?'s':''} en ${fmt(R.bat.t)}</li>`:''}</ul>${R.re===2&&R.lv>=0?'<p>Mine rejouée : le score du niveau ne change pas.</p>':''}
+ ${R.lv<0?codeBox():''}
+ ${R.lv>=0?(R.lv<LV.length-1&&P[R.lv]?'<button class="b" data-do="next">Niveau suivant</button>':''):R.lv===-2?'<button class="b" data-do="crn">Créer une autre mine</button>':R.lv===-3?'<button class="b" data-do="comp">Mode libre</button>':'<button class="b" data-do="again">Une autre mine</button><button class="g" data-do="comp">Changer les gemmes</button>'}
  <button class="g" data-do="pass">Recommencer la même mine</button><button class="g" data-do="see">Voir la mine et les trajets</button><button class="g" data-do="home">Retour à la route</button>`)}
-if(R&&(!R.mine&&!R.make||R.end||R.lv>=0&&(LV[R.lv]?.k.join()!==R.kinds.join()||LV[R.lv].g.join()!==(R.g||[10,8]).join())))R=null;
+const okA=(x,i)=>x?.mine&&FIX[i]&&enc(x.mine,x.g||[10,8])===enc(FIX[i].mine,FIX[i].g);
+for(const i in A)if(!okA(A[i],i)||P[i]&&!P[i].o)delete A[i];
+if(R&&(!R.mine&&!R.make||R.end||R.lv>=0&&!okA(R,R.lv)||R.lv>=0&&(LV[R.lv]?.k.join()!==R.kinds.join()||LV[R.lv].g.join()!==(R.g||[10,8]).join())))R=null;
 if(R&&!R.log)R.log=R.asked.map(e=>{const a=shoot(R.mine,e);return{e,x:a.x,m:a.m}});
 if(R){R.x=R.x||[];R.sup=R.sup||[];R.log=R.log.filter(l=>l.q==null);R.asked=R.asked.filter(p=>p<100);if(R.last?.q!=null)R.last=null;if(R.pick>99)R.pick=null}
 home();

@@ -157,7 +157,12 @@ const BASE={
  w:{n:'Petite blanche',w:2,h:2,c:[[0,0,3],[0,1,4],[1,0,2],[1,1,1]],p:[[1,0],[2,1],[1,2],[0,1]],m:8},
  T:{n:'Transparente',w:2,h:1,c:[[0,0,3],[0,1,4]],p:[[1,0],[2,1],[0,1]],m:0},
  N:{n:'Noire',w:2,h:1,c:[[0,0,0],[0,1,0]],p:[[0,0],[2,0],[2,1],[0,1]],m:-1},
- Q:{n:'Tourniquet',w:1,h:1,c:[[0,0,5]],p:[[0,0],[1,0],[1,1],[0,1]],m:0}};
+ Q:{n:'Tourniquet',w:1,h:1,c:[[0,0,5]],p:[[0,0],[1,0],[1,1],[0,1]],m:0},
+ // mêmes couleurs, autres tailles (ajoutées en version 29 ; toujours ajouter à la fin, l'ordre sert aux codes)
+ r:{n:'Rouge trapèze',w:3,h:1,c:[[0,0,3],[0,1,0],[0,2,4]],p:[[1,0],[2,0],[3,1],[0,1]],m:1},
+ j:{n:'Jaune équerre',w:2,h:2,c:[[0,0,0],[1,0,0],[1,1,0]],p:[[0,0],[1,0],[1,1],[2,1],[2,2],[0,2]],m:2},
+ b:{n:'Bleue chevron',w:4,h:2,c:[[0,1,3],[0,2,4],[1,0,3],[1,1,1],[1,2,2],[1,3,4]],p:[[2,0],[4,2],[3,2],[2,1],[1,2],[0,2]],m:4},
+ h:{n:'Blanche hexagone',w:3,h:2,c:[[0,0,3],[0,1,0],[0,2,4],[1,0,2],[1,1,0],[1,2,1]],p:[[1,0],[2,0],[3,1],[2,2],[1,2],[0,1]],m:8}};
 const KINDS=Object.keys(BASE);
 const rot=s=>({w:s.h,h:s.w,c:s.c.map(([r,c,t])=>[c,s.h-1-r,t>4?t:t&&t%4+1]),p:s.p.map(([x,y])=>[s.h-y,x])});
 const mir=s=>({w:s.w,h:s.h,c:s.c.map(([r,c,t])=>[r,s.w-1-c,[0,2,1,4,3,5][t]]),p:s.p.map(([x,y])=>[s.w-x,y])});
@@ -204,54 +209,56 @@ const QT=[0,5,8,10,12,14,17,19,21,23],MT=[0,3,5,7,10,14,18,22,26,30];
 // mode impossible : 168 cases, deux exemplaires de chaque pierre
 const BIG=[12,14],BIGK=[...'RRJJBBWWwwTTNNQQ'];
 // objectifs : 28 questions et 60 minutes avec les couleurs seules, plus 4 questions et 10 minutes par pierre spéciale ajoutée
-const target=(ks,p,g=[10,8])=>{if(g[1]===14){const x=['T','N','Q'].filter(k=>ks.includes(k)).length;return{q:28+4*x,t:(60+10*x)*60}}const n=Math.min(9,ks.length+(ks.includes('Q')?1:0)),z=((g[0]+g[1])/18)**.6;return{q:Math.round(QT[n]*(1.08-.2*p)*z),t:Math.round(MT[n]*(1.1-.25*p)*z)*60}};
+const target=(ks,p,g=[10,8])=>{if(g[1]===14){const x=['T','N','Q','r'].filter(k=>ks.includes(k)).length;return{q:28+4*x,t:(60+10*x)*60}}const n=Math.min(9,ks.length+(ks.includes('Q')?1:0)),z=((g[0]+g[1])/18)**.6;return{q:Math.round(QT[n]*(1.08-.2*p)*z),t:Math.round(MT[n]*(1.1-.25*p)*z)*60}};
 // 100 niveaux : « gemmes@largeur x hauteur », 10x8 si rien n'est précisé
 const CH=[
  ['La surface','Quatre gemmes : il manque une des deux blanches.','#a84a4d','RJBW RJBw RJBW RJBw RJBW RJBw RJBW RJBw RJBw@9x7 RJBW@8x6'],
  ['Le grand filon','Les cinq gemmes du jeu de base.','#984152','RJBWw RJBWw RJBWw RJBWw RJBWw RJBWw RJBWw RJBWw RJBWw RJBWw'],
  ['Le boyau','Petites grilles : tout est serré, les ondes rebondissent partout.','#873a56','RJBWw@9x7 RJBWw@9x7 RJBWw@9x7 RJBWw@8x7 RJBWw@8x7 RJBWw@8x6 RJBWw@8x6 RJBWw@8x6 RJBWw@7x6 RJBWw@7x6'],
  ['La grande salle','Grandes grilles : beaucoup de vide à explorer.','#76355a','RJBWw@11x8 RJBWw@11x9 RJBWw@11x9 RJBWw@11x9 RJBWw@12x9 RJBWw@12x9 RJBWw@12x10 RJBWw@12x10 RJBWw@12x10 RJBWw@12x10'],
- ['La veine de verre','La transparente dévie sans colorer.','#65315c','RJBT RJWwT RJBWwT RJBWwT RJBWwT RJBWwT RJBWwT RJBWwT RJBWwT@8x7 RJBWwT@12x10'],
- ['La poche noire','La noire avale les ondes.','#552d58','RJBN RBWwN RJBWwN RJBWwN RJBWwN RJBWwN RJBWwN RJBWwN RJBWwN@8x7 RJBWwN@12x10'],
- ['Le tourbillon','Le tourniquet : aller et retour ne se ressemblent plus.','#452951','RJBWQ RJBwQ RJBWwQ RJBWwQ RJBWwQ RJBWwQ@9x7 RJBWwQ@8x6 RJBWwQ@11x9 RJBWwQ@12x10 RJBWwQ'],
- ['Le noyau','Les pierres spéciales se combinent.','#37264f','RJBWwTN RJBWwTN RJBWwTN RJBWwTN RJBWwTN RJBWwTQ RJBWwNQ RJBWwTNQ RJBWwTN@9x7 RJBWwTNQ@12x10'],
- ['Les jumelles','Certaines gemmes existent en double.','#29244c','RRJBWw RJJBWw RJBBWw RJBWwTTN RJBWwTNN RRJBWwT RJBBWwN RJJBWwQ@11x9 RRJJBWw@9x7 RJBBWwTN@12x10'],
- ['L\'abîme','Tout est permis.','#1b2147','RJBWwTNQ RJBWwTNQ@9x7 RJBWwQQ@8x7 RJBWwTTNQ RRJBWwTNQ@11x9 RJBBWwTNQ@12x10 RJBWwTNQQ RJBWwTNQQ@9x7 RRJJBBWwQ@12x10 RJBWwTNQQ@12x10']
+ // les niveaux 1 à 40 sont figés ; 41 à 100 refaits en version 29 avec les nouvelles tailles
+ ["L'atelier",'Les mêmes couleurs, taillées autrement.','#65315c','rJBWw RjBWw RJbWw RJBhw rjBWw rJbhw RjbWw@9x7 rjbhw rjbhw@8x7 rjbhw@12x10'],
+ ['La veine de verre','La transparente dévie sans colorer.','#552d58','RJBWT RjBWwT rJbWwT RJBhwT rJBWwT RjbhwT rjBWwT rjbhwT rjbWwT@9x7 RJbhwT@12x10'],
+ ['La poche noire','La noire avale les ondes.','#452951','RJBWN RJbWwN rJBhwN RjBWwN rjbWwN RJBhwN RjbhwN rjbhwN rJbWwN@9x7 rjBhwN@12x10'],
+ ['Le tourbillon','Le tourniquet : aller et retour ne se ressemblent plus.','#37264f','RJBWQ rJBWwQ RjbWwQ RJBhwQ rjBWwQ RJbhwQ rJBWwQ@8x7 rjbhwQ RjBhwQ@12x10 rjbWwQ@9x7'],
+ ['Le noyau','Les pierres spéciales se combinent.','#29244c','RJBWwTN rJbWwTN RjBhwTN RJBWwTQ rjbWwTQ RJbhwNQ rjBWwNQ rjbhwTN@11x9 rJbWwTNQ RjBhwTNQ@12x10'],
+ ["L'abîme",'Deux tailles pour une même couleur, et tout le reste.','#1b2147','RrJBWw RJjBbWw RrJjBWw@9x7 RJBbWhw@11x9 RrJjBbWh@12x10 RrJBbWwT RJjBWhwN@11x9 RrJjBbwTQ@11x9 RJjBbWTNQ@12x10 RrJjBbTNQ@12x10']
 ].map(([n,d,c,l])=>({n,d,c,l:l.split(' ').map(x=>{const[k,g]=x.split('@');return{k:[...k],g:g?g.split('x').map(Number):[10,8]}})}));
 const LV=CH.flatMap((c,i)=>c.l.map((x,j)=>({...x,p:i?.08+.9*j/9:.02+.6*j/9})));
 // code d'une mine : taille (5 bits), 12 bits par gemme, contrôle (10 bits), en base 32 sans I, L, O ni U
 const B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const check=b=>{let h=7;for(const c of b)h=(h*33+(c==='1'?5:2))%1021;return h.toString(2).padStart(10,'0')};
-function enc(m,g){const n=(v,l)=>v.toString(2).padStart(l,'0');const X=g[1]===14,q=X?14:10;let b=n(X?30:(g[0]-7)*5+g[1]-6,5);
- for(const x of[...m].sort((a,b)=>KINDS.indexOf(a.k)-KINDS.indexOf(b.k)||a.r-b.r||a.c-b.c))b+=n(((KINDS.indexOf(x.k)*4+x.o)*q+x.r)*12+x.c,X?13:12);
+function enc(m,g){const n=(v,l)=>v.toString(2).padStart(l,'0');const X=g[1]===14,q=X?14:10;const ext=m.some(x=>KINDS.indexOf(x.k)>7);let b=(ext?n(31,5):'')+n(X?30:(g[0]-7)*5+g[1]-6,5);
+ for(const x of[...m].sort((a,b)=>KINDS.indexOf(a.k)-KINDS.indexOf(b.k)||a.r-b.r||a.c-b.c))b+=ext?n(KINDS.indexOf(x.k),5)+n(x.o,3)+n(x.r,4)+n(x.c,4):n(((KINDS.indexOf(x.k)*4+x.o)*q+x.r)*12+x.c,X?13:12);
  b+=check(b);b=b.padEnd(Math.ceil(b.length/5)*5,'0');return b.match(/.{5}/g).map(x=>B32[parseInt(x,2)]).join('')}
 function dec(t){const c=(t.match(/code\s*:\s*([0-9a-z-]+)/i)?.[1]||t).toUpperCase().replace(/O/g,'0').replace(/[IL]/g,'1').replace(/[^0-9A-Z]/g,'');
- if(c.length<6||c.length>48||[...c].some(x=>!B32.includes(x)))return null;
- const b=[...c].map(x=>B32.indexOf(x).toString(2).padStart(5,'0')).join(''),z=parseInt(b.slice(0,5),2),X=z===30,B=X?13:12,q=X?14:10,n=Math.floor((b.length-15)/B),e=5+B*n;
+ if(c.length<6||c.length>75||[...c].some(x=>!B32.includes(x)))return null;
+ const b=[...c].map(x=>B32.indexOf(x).toString(2).padStart(5,'0')).join(''),ext=b.startsWith('11111'),s=ext?10:5,z=parseInt(b.slice(s-5,s),2),X=z===30,B=ext?16:X?13:12,q=X?14:10,n=Math.floor((b.length-10-s)/B),e=s+B*n;
  if(n<1||b.slice(e,e+10)!==check(b.slice(0,e))||/1/.test(b.slice(e+10)))return null;
  if(z>30)return null;const g=X?BIG:[7+Math.floor(z/5),6+z%5],mine=[];
- for(let i=0;i<n;i++){let v=parseInt(b.substr(5+B*i,B),2);const c=v%12;v=(v-c)/12;const r=v%q;v=(v-r)/q;const o=v%4,k=KINDS[(v-o)/4];if(!k||!OR[k][o])return null;mine.push({k,o,r,c})}
+ for(let i=0;i<n;i++){const t=b.substr(s+B*i,B);if(ext){const f=(a,l)=>parseInt(t.substr(a,l),2),k=KINDS[f(0,5)],o=f(5,3);if(!k||!OR[k][o])return null;mine.push({k,o,r:f(8,4),c:f(12,4)});continue}
+  let v=parseInt(t,2);const c=v%12;v=(v-c)/12;const r=v%q;v=(v-r)/q;const o=v%4,k=KINDS[(v-o)/4];if(!k||!OR[k][o])return null;mine.push({k,o,r,c})}
  const old=[W,H];setSize(g);const bad=conflicts(mine).size||hiddenGems(mine).length;setSize(old);return bad?null:{g,mine}}
-// la mine de chaque niveau est la même pour tout le monde : ne jamais changer cette liste
+// la mine de chaque niveau est la même pour tout le monde : ne jamais changer cette liste (41 à 100 refaits en version 29)
 const FIX=`H1D11CGZ71CDW H1E172KCQGWCW H0GH12KW5S5XW H1B16RKWQMGS8 H2TH2TFC5TENW H22188KG7QZWM H3A9HYKG74X2R H1D10MJZ7SW94 B0FS8YF8QN0Q4 50YS7TFKNMGHM
 H18SG6NFPPHWWM8 H1ZSPWHQP6DW0FE H0312TN1P5DXNGW H15GZPNF5RXY9J9 H399PEJZQ7HX4WY H099JAFYP39XMWH H271E6F66PXWHVF H2593EFZPKXXWG3 H2THETND631W4CC H2YSGAH8PN9W2JJ
 B0C1MYMT6SSW3D3 B39170HBPR5WTVM B1ZGZ2KG6T5WXA4 6001HRFC6Q1XGB5 60F15GF0NQ1Y25D 534HF8H4PJ9XK0R 51AH7RK4NTHW57E 536HFJKA6J9WCD8 00C1F8F0735WVQN 0209MJFD5T9X47V
 P1J98CJT77SWRVX Q051P8KDPT1Y44S Q2X9AMN6Q1NW8HG Q2H8ZYHW6KSX538 W32HG6KQP6XW33P W2E974F9PVHXPA7 X399E0MYNQ9Z7W0 X0PS7RHWQ81WMEP X1QS3AN56X1XCHH X3E0ZRN9P4NW7WN
-H0D160MTSCT2M H211HYWB7P2BZJ5 H281E2FV6NHWEP204R H33SRRKCPSSW5KZ9TG H001JPHC69SWXMMSJR H11HFANC5XHXNMNR90 H39GYWHA68DX0N9220 H081P4FZPJ9W7NA3VG 603H8JN3761XYK1340 X10HNYGA7AHZ9KMW4G
-H0G19MFKVT84C H6PAFRTT7NJWPNQ H1ESFMJZ5P9WRQYG9R H2FGZJKQ5P9X8PKF2R H2E9HWFK66XX4Q6TXG H1D1G0GWP7XY2QFRSG H18S70K66J1XXR1KK8 H2516RN16NHYDQ5P3G 6340Y8GXNRHY0Q0G1G X278Y0MQ5Z5Y4PQ01G
-H3C8Y6GZ66FBBNZ H3CH6JN07SV9Z4F H291HWFC5MNWYTPEVR H1H13AF25THWXT8VDG H2V1FAN2PJ1XXTD3VR B2X9NPJT67HX7TB7EG 52VHFJFCNM5XKT95S0 Q1597EJV5W5W2TZJZ0 X1C9PRNQ6WSXYTHYQ0 H1XS98N867SWYTBWK0
-H14HRMNCP55WMNV5R1RT H0919AFCQ61WGKR5WVWG H1A9RGFKP5HW4N9NSMRM H34H7GMV6SHYEMS60JMR H2FH20K0Q81XYNJXX4GA H0GS18HEQ1XYCM56KQKT H3191AFCQ81YBPQ6KHWJ H1GHR2FF5XHWFKA5MSN3WR0 B0C92GGX5RXY3N75MBDC X0J1QJG7751WPJVXMVMT3YG
-H3AHG48WM9DGVFH5N0 H0ARC4DRM71DFFC830 H1A9D6GX4TXR8FB610 H37GZWHR681W1MR505F3Y90 H11GZ0KX68HX4K7XVZDG2E0 H2F17AA5NBSRFFFDE118 H131E0H94V1H4FK60JJR Q0Z8QTCTNDDNVF3PN3PP B2YRH8D42XGZYE5KR22C X1791AKSM4HSFFRNE1G5C0G
-H2EGYRNF63HX5MYNXKNW020 B2VH6RKAPT1WGJVNW9NNX8G 62Y982K4PSHXPTMYPP1G H0ZS1YJS781WXNRWTXEBD72S8 Q251SEAM50XHKFJ58FE0XBHEC X0T9B8MYMYDPVFRMQSE0XFTR4 H159D8FN6SHX5MRDM3NNXEJ1G B3A9GRHA5M9WYMNXX5MTD8NAC X328TWBMJP0ZA9ZAX4ZJXGED8 X38H5MGC739Y4P6NT1MMXBNP4`.split(/\s+/).map(dec);
+ZH09KH640T8RG1AG1QDP ZH18R14RRV84G14J150Z ZH098GGH0V48G4GMRGKK ZH05M0G0RH84G36P1Q3J ZH21K1PD900N02AJ819R ZH0DH201215585CP16KT ZB11G1J810094K4MS4QM ZH411M4028459M0P2NXP Z6408M6H294S840P8MJ8 ZX424M2XJB0196EP8T1W
+H039MPKJ776QR3D ZH1891488S2MG40ATR99HK30 ZH05GHJ9S06MMJ0GSHA4SVCG ZH04GGGN0JA0G08A3KB43YX0 ZH0CM169GR80G02AKP852XMG ZH10G20C180X51GM93B0A2A0 ZH2D2HGC9000M2GGRM94GHKG ZH402JMRJ0AS4P8M83B0K5E0 ZB38HJ041949114JJ6ACBTHG ZX0E30MGS048M5MMB2B00JT0
+H0917CHC71AYYW6 ZH0980G0RV10G4GC95A533YG ZH0CSH4RS06MR62GH1B53HV0 ZH193H000TA8G22C3194SPNG ZH3C92081G8X1N8JH4A02210 ZH0820J90J8MG30CAGB4BMKG ZH1822091H455MAM34B18Q9G ZH40SK2J22294K0M85B43W3G ZB04KHPCS00CRMEGA1AC2MX0 ZX24VJ0YHG4H0P6J80B4MGKG
+H2BGY4H5733A6H9 ZH0D014N0S0GG22E2584CWWG ZH19SHGD1050W30JS3AD0MB0 ZH09JGJ8GJ6GG0CE10B50590 ZH29AHPCH040W2AG1298KND0 ZH0C30GWH0ACW0GM8MB52N3G Z60D8104GR8CG1CE07800EWG ZH40W3G8A12S400MT0B0158G ZX19WH2M90AGW8JJT2B45790 ZB34920MHRD110AJAQACA3M0
+H30HNGMM685YAM85QW76 ZH0CBHJ990CWMN0CAS89S568A9R ZH18V14M900CN74CB091B5J247R H251MJMWP3DYEJSYMTFM ZH3D220HS9D4W70GR9911561VKG ZH00K0M510AWRP8E36A085GCQBG ZH2831J4S04WR58E2H8D34J47D0 ZQ41W2M01GC10J8JT1A5ANJE55G ZH01C1P1S06RM02C1G71SM2EAG8BPG ZX18916PH0ERNGPC2671H4MR2SB1DM
+ZH00AGM10K48CJE8308CRH00 ZH01A0JC0K4GCJE8329DM5446SG ZB08R0G08J4MDH482P8CT4PDXK8 ZQ0C10PS8K20D2A805A59NJEBN8 ZX04B0N08GACDH8G1H99T5522R6VV4 ZH00TGPP0H00C2281R54AM4MTK87MM ZQ09BGP5RJCGCJ0839620MJ0AS4KEC ZQ004GPM8K8MG28A9K7094222AAD8H21Y ZX0DSGJH0K18C20ABB61B3H2286N9GGNP ZX08HGMY8H4WNJPCAA72542S28C1918AR`.split(/\s+/).map(dec);
 /*END*/
 </script>
 <script>
 {
-const VERSION = 28, DATE='24 décembre 2026';
+const VERSION = 29, DATE='24 décembre 2026';
 const $=i=>document.getElementById(i),esc=s=>String(s);
 const COL=['','#e5444a','#f6c63c','#f08a2c','#3a78f2','#8a4fd0','#35a557','#17101b','#f8f4ee','#ff9fb9','#fbf09c','#ffc794','#90d2ff','#cbaaf2','#abe5a2','#9b959d'];
 const NOM=['transparent','rouge','jaune','orange','bleu','violet','vert','noir','blanc','rose','jaune clair','orange clair','bleu clair','violet clair','vert clair','gris'];
-const FILL={R:'#e5444a',J:'#f6c63c',B:'#3a78f2',W:'#f8f4ee',w:'#f8f4ee',T:'#ffffff2e',N:'#120b16',Q:'#0f7f86'};
+const FILL={R:'#e5444a',J:'#f6c63c',B:'#3a78f2',W:'#f8f4ee',w:'#f8f4ee',T:'#ffffff2e',N:'#120b16',Q:'#0f7f86',r:'#e5444a',j:'#f6c63c',b:'#3a78f2',h:'#f8f4ee'};
 // flèche ronde du tourniquet, dans un carré de côté 1
 const GL=(k,x,y,z)=>k==='Q'?`<path transform="translate(${x} ${y}) scale(${z})" d="M.5 .22A.28 .28 0 1 1 .22 .5M.09 .61L.22 .43L.36 .61" fill="none" stroke="#fff" stroke-width=".1" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>`:'';
 const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
@@ -266,7 +273,7 @@ const clean=o=>{const x={};for(const[k,v]of Object.entries(o||{}))if(LV[k]&&v)x[
 const upg=o=>o?.v===5?clean(o.lv):{}; // les scores d'avant la version 23 (mines au hasard) sont effacés
 const merge=(a,b)=>{for(const k in b)a[k]=a[k]?{s:Math.max(a[k].s,b[k].s),t:Math.min(a[k].t,b[k].t),q:Math.min(a[k].q,b[k].q)}:b[k];return a};
 try{P=upg(JSON.parse(localStorage.filonP||'{}'));R=JSON.parse(localStorage.filonR||'null');if(JSON.parse(localStorage.filonP||'{}').v===5)A=JSON.parse(localStorage.filonA||'{}')||{};else if(R?.lv>=0)R=null;S={...S,...JSON.parse(localStorage.filonS||'{}')};Z=JSON.parse(localStorage.filonZ||'null');FREE=JSON.parse(localStorage.filonF||'null')||FREE}catch(e){}
-FREE.n={Q:0,...FREE.n};FREE.g=FREE.g||'10x8';FREE.imp=FREE.imp||{T:false,N:false,Q:false};if(R)setSize(R.g);
+FREE.n={Q:0,r:0,j:0,b:0,h:0,...FREE.n};FREE.g=FREE.g||'10x8';FREE.imp=FREE.imp||{T:false,N:false,Q:false};if(R)setSize(R.g);
 const big=()=>R?.g?.[1]===14; // règles du mode impossible, aussi pour un défi reçu
 const off=()=>R&&(R.lv<0&&R.lv!==-4||R.re===2);
 const keep=()=>{if(off())Z=R.end?null:{...R,el:el(),at:0};if(R&&R.lv===-4&&R.re!==2)R.end?delete A.x:A.x={...R,el:el(),at:0};if(R&&R.lv>=0&&!R.end&&R.re!==2)A[R.lv]={...R,el:el(),at:0};try{localStorage.filonA=JSON.stringify(A);localStorage.filonZ=JSON.stringify(Z);localStorage.filonP=JSON.stringify({v:5,lv:P});localStorage.filonF=JSON.stringify(FREE);if(R)localStorage.filonR=JSON.stringify({...R,el:el(),at:0});else localStorage.removeItem('filonR')}catch(e){}};
@@ -302,11 +309,11 @@ $('route').onclick=e=>{const b=e.target.closest('[data-lv]');if(b)ask(+b.dataset
 $('cont').onclick=()=>R&&!R.end?play():ask(nextLv());
 $('libre').onclick=()=>free();
 $('regles').onclick=()=>rules();
-const impK=()=>BIGK.filter(k=>!'TNQ'.includes(k)||FREE.imp[k]);
-const impossible=()=>{const ks=impK(),t=target(ks,1,BIG),x=ks.length;open(`<h2>Impossible</h2><p>La plus grande grille : ${BIG[0]*BIG[1]} cases (${BIG.join(' × ')}) et 52 points d'entrée.</p>
- <h3>Pierres spéciales</h3><p>Les couleurs sont toujours là, en double. Ajoute le reste quand tu veux.</p>
- <div class="tg">${[['T','Transparentes'],['N','Noires'],['Q','Tourniquets']].map(([k,n])=>`<button data-do="impt" data-k="${k}" aria-pressed="${!!FREE.imp[k]}">${icon(k,13)}<span>${n}</span><b>${FREE.imp[k]?'Avec':'Sans'}</b></button>`).join('')}</div>
- <ul><li><b>${x} pierres</b> : ${['couleurs seules','un cran au-dessus','presque impossible','impossible'][(x-10)/2]}</li><li><b>Deux solutions fausses et c'est perdu</b></li><li>Trois étoiles : trouver, en ${t.q} questions, en ${t.t/60} minutes</li></ul>
+const impK=()=>[...BIGK.filter(k=>!'TNQ'.includes(k)||FREE.imp[k]),...(FREE.imp.r?'rjbh':'')];
+const impossible=()=>{const ks=impK(),t=target(ks,1,BIG),x=ks.length,cr=['T','N','Q','r'].filter(k=>FREE.imp[k]).length;open(`<h2>Impossible</h2><p>La plus grande grille : ${BIG[0]*BIG[1]} cases (${BIG.join(' × ')}) et 52 points d'entrée.</p>
+ <h3>Choisis ta difficulté</h3><p>Les couleurs sont toujours là, en double. Ajoute le reste quand tu veux.</p>
+ <div class="tg">${[['T','Transparentes'],['N','Noires'],['Q','Tourniquets'],['r','Nouvelles tailles']].map(([k,n])=>`<button data-do="impt" data-k="${k}" aria-pressed="${!!FREE.imp[k]}">${icon(k,13)}<span>${n}</span><b>${FREE.imp[k]?'Avec':'Sans'}</b></button>`).join('')}</div>
+ <ul><li><b>${x} pierres</b> : ${['couleurs seules','un cran au-dessus','très dur','presque impossible','impossible'][cr]}</li><li><b>Deux solutions fausses et c'est perdu</b></li><li>Trois étoiles : trouver, en ${t.q} questions, en ${t.t/60} minutes</li></ul>
  ${A.x?`<div class="cd"><small>Partie en attente, ${A.x.kinds.length} pierres</small><b style="letter-spacing:0">${A.x.q} question${A.x.q>1?'s':''}, ${fmt(A.x.el/1000)}</b><button class="b" data-do="impr">Reprendre</button></div>`:''}
  <button class="${A.x?'g':'b'}" data-do="impn">${A.x?'Abandonner et prendre une nouvelle mine':'Descendre'}</button><button class="g" data-do="x">Retour</button>`)};
 $('imp').onclick=impossible;
@@ -347,7 +354,7 @@ const nameOf=z=>z.lv>=0?'Niveau '+(z.lv+1)+' rejoué':z.lv===-4?'Impossible':z.l
 const wait=()=>Z?`<div class="cd"><small>Partie en attente</small><b style="letter-spacing:0">${nameOf(Z)}</b><small>${Z.make?`${Z.prop.length} gemme${Z.prop.length>1?'s':''} posée${Z.prop.length>1?'s':''}`:`${Z.q} question${Z.q>1?'s':''}, ${fmt(Z.el/1000)}`}</small><button class="g" data-do="back">Reprendre cette partie</button><small>Une nouvelle partie la remplacera.</small></div>`:'';
 const codeIn=()=>`<h3>Relever un défi</h3><div class="ci"><input id="cin" placeholder="Code reçu" aria-label="Code de la mine" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"><button class="b" data-do="duel">Jouer</button></div><p id="cer" role="status"></p>`;
 function free(){const n=FREE.n,tot=KINDS.reduce((a,k)=>a+n[k],0);
- open(`<h2>Mode libre</h2>${wait()}${codeIn()}<h3>Composer une mine</h3><p>9 gemmes au plus.</p><div style="display:grid;gap:8px">${['R','J','B','W','w','T','N','Q'].map(k=>`<div class="rowp"><span>${icon(k,11)}</span><span>${BASE[k].n}</span><button data-do="dec" data-k="${k}" aria-label="Moins, ${BASE[k].n}" ${n[k]?'':'disabled'}>−</button><b>${n[k]}</b><button data-do="inc" data-k="${k}" aria-label="Plus, ${BASE[k].n}" ${n[k]<3&&tot<9?'':'disabled'}>+</button></div>`).join('')}</div>
+ open(`<h2>Mode libre</h2>${wait()}${codeIn()}<h3>Composer une mine</h3><p>9 gemmes au plus.</p><div style="display:grid;gap:8px">${['R','J','B','W','w','T','N','Q'].map(k=>`<div class="rowp"><span>${icon(k,11)}</span><span>${BASE[k].n}</span><button data-do="dec" data-k="${k}" aria-label="Moins, ${BASE[k].n}" ${n[k]?'':'disabled'}>−</button><b>${n[k]}</b><button data-do="inc" data-k="${k}" aria-label="Plus, ${BASE[k].n}" ${n[k]<3&&tot<9?'':'disabled'}>+</button></div>`).join('')}</div><h3>Nouvelles tailles</h3><div style="display:grid;gap:8px">${['r','j','b','h'].map(k=>`<div class="rowp"><span>${icon(k,11)}</span><span>${BASE[k].n}</span><button data-do="dec" data-k="${k}" aria-label="Moins, ${BASE[k].n}" ${n[k]?'':'disabled'}>−</button><b>${n[k]}</b><button data-do="inc" data-k="${k}" aria-label="Plus, ${BASE[k].n}" ${n[k]<3&&tot<9?'':'disabled'}>+</button></div>`).join('')}</div>
  ${sizes()}
  <h3>Disposition</h3><div class="seg">${[['Simple',.05],['Normale',.5],['Tordue',1]].map(([t,p])=>`<button data-do="dif" data-p="${p}" aria-pressed="${FREE.p===p}">${t}</button>`).join('')}</div>
  <p id="ferr" hidden>Ces gemmes ne tiennent pas ensemble. Enlèves-en une ou choisis une grille plus grande.</p>
@@ -362,7 +369,7 @@ function rules(){open(`<h2>Règles</h2>
  <li>Deux gemmes peuvent se toucher par un coin ou par un bord droit, vertical ou horizontal, mais jamais par un bord en biais. Chaque gemme est visible depuis au moins un bord.</li>
  <li>La <b>transparente</b> dévie sans colorer. La <b>noire</b> absorbe l'onde.</li>
  <li>Le <b>tourniquet</b> occupe une seule case et ne colore pas. L'onde y tourne toujours à sa droite : si elle descend, elle part vers la gauche de la grille. L'aller et le retour peuvent donc être différents, et un même point du bord peut porter deux flèches.</li></ul>
- <h3>Raisonner sur la grille</h3><ul><li>Fais glisser une gemme sur la grille quand tu veux. Touche-la une fois pour la sélectionner, puis encore pour la tourner d'un quart de tour. Sors-la de la grille pour la retirer.</li><li>La rouge peut aussi être retournée, comme dans un miroir : ses angles changent. Les autres gemmes sont symétriques, les tourner suffit.</li><li>Tu hésites ? Passe sur <b>Supposition</b> : la gemme se pose en transparence, autant de fois que tu veux. « Confirmer » la pose pour de bon. Les suppositions ne comptent pas dans ta solution.</li><li>Touche une case vide pour la barrer, ou glisse sur plusieurs. Après une onde, un bouton barre toute sa ligne ou sa colonne.</li><li>Quand toutes les gemmes sont posées, le bouton pour vérifier ta solution apparaît.</li><li>Une flèche noire avec une croix veut dire que l'onde partie de là a été absorbée.</li></ul>
+ <h3>Raisonner sur la grille</h3><ul><li>Fais glisser une gemme sur la grille quand tu veux. Touche-la une fois pour la sélectionner, puis encore pour la tourner d'un quart de tour. Sors-la de la grille pour la retirer.</li><li>La rouge peut aussi être retournée, comme dans un miroir : ses angles changent. Les autres gemmes sont symétriques, les tourner suffit.</li><li>À partir du niveau 41, chaque couleur a une deuxième taille : trapèze rouge, équerre jaune, chevron bleu et hexagone blanc. Elles colorent l'onde comme les autres, seuls les rebonds changent.</li><li>Tu hésites ? Passe sur <b>Supposition</b> : la gemme se pose en transparence, autant de fois que tu veux. « Confirmer » la pose pour de bon. Les suppositions ne comptent pas dans ta solution.</li><li>Touche une case vide pour la barrer, ou glisse sur plusieurs. Après une onde, un bouton barre toute sa ligne ou sa colonne.</li><li>Quand toutes les gemmes sont posées, le bouton pour vérifier ta solution apparaît.</li><li>Une flèche noire avec une croix veut dire que l'onde partie de là a été absorbée.</li></ul>
  <h3>Les gemmes</h3><div class="inv">${KINDS.map(k=>`<span>${icon(k,13)}</span>`).join('')}</div>
  <h3>Les mélanges</h3>${mixes()}
  <h3>Création et défis</h3><p>Un joueur compose la mine, la cache, puis passe l'appareil à l'autre ou lui envoie le code. En fin de partie libre, un code permet aussi de faire jouer ta mine à un pote : il le tape dans Libre.</p>
@@ -465,7 +472,7 @@ function draw(){
  $('mod').innerHTML=[['Poser pour de bon',0],['Supposition',1]].map(([t,p])=>`<button data-pen="${p}" aria-pressed="${(R.pen||0)===p}">${t}</button>`).join('');
  if(R.make){$('ttl').textContent='Création';$('qn').textContent=$('tm').textContent='';$('pause').hidden=true;
   $('goal').textContent=`${R.prop.length} gemme${R.prop.length>1?'s':''} sur 9`;
-  $('inv').innerHTML=['R','J','B','W','w','T','N','Q'].map(k=>{const no=full()||cnt(k)>2;return`<button data-add="${k}" class="${no?'used':''}" ${no?'disabled':''} aria-label="${BASE[k].n} : faire glisser sur la grille">${icon(k)}</button>`}).join('');
+  $('inv').innerHTML=['R','J','B','W','w','T','N','Q','r','j','b','h'].map(k=>{const no=full()||cnt(k)>2;return`<button data-add="${k}" class="${no?'used':''}" ${no?'disabled':''} aria-label="${BASE[k].n} : faire glisser sur la grille">${icon(k)}</button>`}).join('');
   board();const er=makeErr();$('ans').innerHTML=`<p class="w">${er||R.msg||(R.prop.length?'Touche une gemme pour la sélectionner, puis encore pour la tourner. Sors-la de la grille pour la retirer.':'Fais glisser les gemmes de ton choix sur la grille.')}</p>`;
   $('act').innerHTML=`<button class="b" data-a="hide" ${R.prop.length&&!er?'':'disabled'}>Cacher la mine</button>${tools()}<button class="g" data-a="clr" ${R.prop.length?'':'disabled'}>Tout retirer</button>`;$('log').innerHTML='';return}
  $('ttl').textContent=R.lv===-4?'Impossible':R.lv===-3?'Défi':R.lv===-2?'Création':R.lv<0?'Mode libre':'Niveau '+(R.lv+1);$('qn').textContent=R.q+' q.';$('qn').setAttribute('aria-label',R.q+' questions');$('pause').hidden=false;$('pause').innerHTML=R.end?'Bilan':'<span class="pz"></span>';

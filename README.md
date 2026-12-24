@@ -39,3 +39,4 @@ Site : https://titouanlrdn.github.io/filon/ (GitHub Pages, branche `main`, racin
 26. Trajets en fin de partie : l'onde change de couleur à chaque gemme touchée
 27. Mode Impossible : grille 12 x 14, seize pierres, deux erreurs au plus
 28. Impossible : pierres spéciales au choix (transparentes, noires, tourniquets)
+29. Quatre nouvelles tailles (trapèze, équerre, chevron, hexagone) ; niveaux 41 à 100 refaits, 1 à 40 inchangés

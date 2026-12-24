@@ -5,7 +5,7 @@ const M = new Function(h.slice(h.indexOf('/*ENGINE*/'), h.indexOf('/*END*/')) + 
 test('100 mines valides et inchangées', () => {
   assert.equal(M.FIX.length, 100);
   M.FIX.forEach((d, i) => { assert.ok(d, 'niveau ' + (i + 1)); assert.deepEqual(d.g, M.LV[i].g); assert.equal(d.mine.map(x => x.k).sort().join(''), [...M.LV[i].k].sort().join('')); });
-  assert.equal(crypto.createHash('sha1').update(M.FIX.map(d => M.enc(d.mine, d.g)).join()).digest('hex'), 'ba1ee3016fb7e97ad90bb87b85559994824191af');
+  assert.equal(crypto.createHash('sha1').update(M.FIX.map(d => M.enc(d.mine, d.g)).join()).digest('hex'), '3a6b94dbf14af6d1353410a5aeb98818a1d2ddca');
 });
 test('codes : aller-retour, et fautes de frappe refusées', () => {
   let faux = 0, n = 0;

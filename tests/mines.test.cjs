@@ -20,9 +20,19 @@ test('libre géante : mine valide, 52 entrées distinctes, code aller-retour', (
 });
 test('150 problèmes : pièces valides, rayons exacts, repères tous différents', () => {
   assert.equal(M.PB.length, 150); assert.equal(M.CP.length, 15);
-  assert.equal(crypto.createHash('sha1').update(JSON.stringify(M.PB.slice(0, 80))).digest('hex'), '9a1d057f6b1c3ae71291fb09ec0107be92078c99', 'problèmes 1 à 80 inchangés');
   M.PB.forEach((p, i) => { M.setSize(p.g); const E = 2 * (p.g[0] + p.g[1]);
     assert.equal(M.conflicts(p.mine).size, 0, 'problème ' + (i + 1)); assert.equal(M.hiddenGems(p.mine).length, 0, 'problème ' + (i + 1));
     assert.equal(new Set([...Array(E)].map((_, e) => M.LAB(e))).size, E); assert.ok(p.log.length < E);
     for (const l of p.log) { const a = M.shoot(p.mine, l.e); assert.equal(a.x, l.x); assert.equal(a.m, l.m); } });
+});
+test('problèmes : une nouvelle règle par série, seule puis mélangée, et des grilles qui ne rétrécissent jamais', () => {
+  const debut = { j: 4, b: 5, h: 6, r: 7, T: 9, N: 10, Q: 11 }, base = 'RJBWw'; let taille = 0; const vus = new Set();
+  M.PB.forEach((p, i) => { const c = Math.floor(i / 10) + 1, j = i % 10, k = p.kinds.join(''), n = 'problème ' + (i + 1) + ' : ' + k, fois = x => p.kinds.filter(y => y === x).length;
+    const a = p.g[0] * p.g[1]; assert.ok(a >= taille, n); taille = a; const cle = JSON.stringify([p.g, p.mine]); assert.ok(!vus.has(cle), n); vus.add(cle);
+    for (const [x, d] of Object.entries(debut)) { if (c < d) assert.ok(!k.includes(x), n); if (c === d) assert.ok(k.includes(x), n); if (j < 4 && c < 15 && c !== d && !(c === 8 && 'rjbh'.includes(x))) assert.ok(!k.includes(x), n + ' : règle seule'); }
+    const max = Math.max(...p.kinds.map(fois)), jumeaux = [['r', 'R'], ['j', 'J'], ['b', 'B'], ['h', 'W'], ['h', 'w']].some(([x, y]) => k.includes(x) && k.includes(y));
+    if (c < 3) assert.equal(max, 1, n); if (c === 3) assert.equal(max, 2, n); if (c > 3 && c < 13 && j < 4) assert.equal(max, 1, n); if (c === 14) assert.ok(max >= 3, n); if (c < 14) assert.ok(max < 3, n);
+    if (c < 8) assert.ok(!jumeaux, n); if (c === 8) assert.ok(jumeaux, n); if (c === 13) assert.ok(k.length >= 10, n);
+    if (c === 12) { M.setSize(p.g); assert.ok(Math.max(...p.log.map(l => M.shoot(p.mine, l.e).hits)) >= 8, n); }
+    if (c === 15 && j > 3) for (const x of 'TNQrjbh') assert.ok(k.includes(x), n); });
 });

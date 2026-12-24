@@ -63,7 +63,7 @@ h1,h2,h3,p{margin:0}
 .inv button{cursor:grab}
 #gh{position:fixed;z-index:20;pointer-events:none;left:0;top:0;opacity:.9}
 @media(min-width:900px){.play{max-width:1120px;display:grid;grid-template-columns:minmax(0,1fr) 350px;grid-template-rows:auto auto auto auto auto auto auto auto 1fr;gap:10px 24px;padding:14px 24px}
-.play .top,.play .goal{grid-column:1/-1}.play #bd{grid-column:1;grid-row:4/10;max-width:min(100%,calc((100vh - 150px)*var(--ar,1.166)));margin:0 auto;align-self:start}.play .seg,.play .inv,.play .ans,.play .act,.play .log{grid-column:2}.play .log{align-content:start}}
+.play .top,.play .goal{grid-column:1/-1}.play .bw{grid-column:1;grid-row:4/10;align-self:start}.play #bd{max-width:min(100%,calc((100vh - 150px)*var(--ar,1.166)));margin:0 auto;align-self:start}.play .seg,.play .inv,.play .ans,.play .act,.play .log{grid-column:2}.play .log{align-content:start}}
 #bd{display:block;width:100%;max-width:560px;margin:auto;user-select:none;-webkit-user-select:none}
 .ans{background:var(--deep);border-radius:18px;padding:12px 16px;min-height:88px;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center}
 .ans .sw{width:58px;height:58px;border-radius:16px;border:2px solid #fff6}
@@ -88,8 +88,6 @@ h1,h2,h3,p{margin:0}
 .ci{display:flex;gap:8px}.ci input{flex:1;font:inherit;font-size:17px;color:#2b1830;background:#fff4ea;border:0;border-radius:12px;padding:10px 12px;min-height:46px}
 .sg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sg div{background:var(--deep);border-radius:16px;padding:16px 12px;text-align:center;font-size:14px;color:var(--soft)}.sg b{display:block;font-size:30px;line-height:1.1;font-weight:900;color:var(--hot);margin-bottom:4px}
 .sl div{display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px solid #ffffff1f}
-@media(max-width:700px){.bar div{flex-wrap:wrap}.bar #cont{flex-basis:100%}.bar .g{font-size:14px;padding-inline:5px}}
-.bar #imp{background:#8c2338}
 .inv [data-n]{position:relative;padding:3px 3px 15px;min-height:46px}.inv [data-n]::after{content:attr(data-n);position:absolute;right:1px;bottom:1px;background:#1d1022;border-radius:7px;font-size:13px;font-weight:700;line-height:1;padding:2px 4px}
 .pz{display:flex;gap:4px;justify-content:center}.pz::before,.pz::after{content:'';width:5px;height:16px;border-radius:2px;background:currentColor}
 #game::before{content:'';position:fixed;left:0;right:0;top:-80px;height:calc(80px + env(safe-area-inset-top,0px));background:var(--bg);z-index:8;pointer-events:none}
@@ -97,6 +95,21 @@ h1,h2,h3,p{margin:0}
 .tg button[aria-pressed=true]{background:#fff4ea;color:#2b1830;font-weight:700}.tg button[aria-pressed=true] svg{background:#4b2f52;border-radius:6px}.tg button[aria-pressed=true] b{background:#8c2338;color:#fff}
 .cb{display:flex;align-items:center;gap:10px;margin-bottom:-2px}.cb button{min-height:36px;max-width:min(100%,290px);padding:5px 12px;background:var(--deep);border:1px solid var(--line);border-radius:10px;font-size:14px;font-weight:500;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cb span{font-size:14px;color:var(--hot);font-weight:700}
 @media(min-width:900px){.play .cb{grid-column:1/-1}}
+/* accueil : deux chemins */
+#home{min-height:100%;display:flex;flex-direction:column}
+.hub{flex:1;width:100%;max-width:760px;margin:auto;padding:16px;display:flex;flex-direction:column;gap:14px;margin-top:-34px;position:relative}
+.duo{display:grid;gap:14px}@media(min-width:620px){.duo{grid-template-columns:1fr 1fr}}
+.way{position:relative;overflow:hidden;border-radius:24px;padding:18px;min-height:168px;text-align:left;display:grid;align-content:start;gap:4px;box-shadow:0 6px 0 #0005}.way:active{transform:translateY(3px);box-shadow:0 3px 0 #0005}
+.way svg{position:absolute;inset:0;width:100%;height:100%}.way>:not(svg){position:relative;max-width:56%}
+.way b{font-size:28px;font-weight:900;line-height:1.05;max-width:none!important}.way span{font-size:15px;line-height:1.3}.way em{font-style:normal;font-weight:700;font-size:15px;margin-top:8px;background:#0004;border-radius:99px;padding:4px 12px;justify-self:start;max-width:none!important}
+#cc{background:linear-gradient(120deg,#a84a4d,#76355a)}#pp{background:linear-gradient(120deg,#155e6b,#1b2f5c)}
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.mini button{padding:8px 4px;font-size:15px}
+#way .bar div{align-items:center;flex-wrap:nowrap}#way .bar b{flex:1;text-align:center;font-size:17px;line-height:1.15}#way .bar b small{display:block;font-size:13px;font-weight:400;color:#ffd9c9}#way .bar button{flex:none;font-size:15px;padding-inline:14px}
+#way.pv .bar{background:#0f2f3d}
+/* grille agrandie */
+.bw{position:relative}.bz.on{overflow:auto;max-height:68vh;border-radius:12px;background:#0002}.bz.on #bd{width:210%;max-width:none!important}
+#zm{position:absolute;right:0;top:0;min-height:38px;width:38px;border-radius:12px;background:#472a4c;display:grid;place-items:center;padding:0}#zm[aria-pressed=true]{background:var(--hot);color:#2b1830}
+.log>div[data-r]{cursor:pointer}.log>div.on{outline:2px solid var(--hot)}
 /* feuilles */
 dialog{border:0;padding:0;background:#3a2140;color:var(--ink);border-radius:22px;width:min(560px,calc(100% - 24px));max-height:calc(100% - 32px);overflow:auto}
 dialog::backdrop{background:#150a19d9}
@@ -112,7 +125,7 @@ dialog::backdrop{background:#150a19d9}
 .rowp{display:grid;grid-template-columns:62px 1fr 44px 24px 44px;gap:6px;align-items:center;text-align:center}
 .rowp span:nth-child(2){text-align:left}
 .rowp button{background:#5a3860;border-radius:12px;font-size:22px;font-weight:700}
-.seg{display:flex;gap:6px}.seg button{flex:1;background:#5a3860;border-radius:12px;padding:6px}
+.seg{display:flex;gap:6px}.sh .seg button{font-size:15px;padding:6px 3px;line-height:1.2}.seg button{flex:1;background:#5a3860;border-radius:12px;padding:6px}
 .seg button[aria-pressed=true]{background:#fff4ea;color:#2b1830;font-weight:700}
 </style></head><body>
 <main id="home">
@@ -129,7 +142,17 @@ dialog::backdrop{background:#150a19d9}
   </svg>
   <div class="t"><h1>ORAPA</h1><p>La mine est cachée. À toi de la retrouver.</p><div class="r" id="tot"></div></div>
  </header>
- <nav class="bar"><div><button class="b" id="cont">Jouer</button><button class="g" id="libre">Libre</button><button class="g" id="crea">Création</button><button class="g" id="imp">Impossible</button><button class="g" id="stats">Stats</button><button class="g" id="regles">Règles</button></div></nav>
+ <div class="hub">
+  <div class="duo">
+   <button class="way cl" id="cc"><svg viewBox="0 0 300 170" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path d="M0 120Q80 92 160 112T300 96V170H0Z" fill="#0002"/><path d="M172 176L204 128L262 104L232 58L286 18" fill="none" stroke="#0003" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/><path d="M172 176L204 128L262 104L232 58L286 18" fill="none" stroke="#fff4ea" stroke-width="2.5" stroke-dasharray="1 8" stroke-linecap="round"/><g fill="#fff4ea"><rect x="189" y="113" width="30" height="30" rx="9"/><rect x="247" y="89" width="30" height="30" rx="9" fill="#ffd34d"/><rect x="217" y="43" width="30" height="30" rx="9" opacity=".45"/><rect x="271" y="3" width="30" height="30" rx="9" opacity=".45"/></g><path d="M204 119l9 9l-9 9l-9 -9Z" fill="#e5444a"/><path d="M253 111h18l-9 -9Z" fill="#3a78f2"/></svg><b>Classique</b><span>Envoie tes ondes et retrouve la mine.</span><em id="cs"></em></button>
+   <button class="way pr" id="pp"><svg viewBox="0 0 300 170" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path d="M160 10h140M160 40h140M160 70h140M160 100h140M160 130h140M160 160h140M170 0v170M200 0v170M230 0v170M260 0v170M290 0v170" stroke="#fff" stroke-opacity=".1"/><path d="M200 100h60v-60Z" fill="#f6c63c"/><path d="M260 100l30 30h-60Z" fill="#3a78f2" transform="translate(-30 30)"/><path d="M245 0V55" stroke="#fff4ea" stroke-width="4" stroke-linecap="round"/><path d="M245 55H188" stroke="#f6c63c" stroke-width="4" stroke-linecap="round"/><path d="M185 170V145" stroke="#fff4ea" stroke-width="4" stroke-linecap="round"/><path d="M300 145H245" stroke="#3a78f2" stroke-width="4" stroke-linecap="round"/></svg><b>Problèmes</b><span>Les rayons sont donnés. Une seule solution : déduis-la.</span><em id="ps"></em></button>
+  </div>
+  <button class="b" id="cont">Jouer</button>
+  <nav class="mini"><button class="g" id="libre">Libre</button><button class="g" id="crea">Création</button><button class="g" id="stats">Stats</button><button class="g" id="regles">Règles</button></nav>
+ </div>
+</main>
+<main id="way" hidden>
+ <nav class="bar"><div><button class="g" id="back">Accueil</button><b id="wt"></b><button class="b" id="wgo"></button></div></nav>
  <div id="route"></div>
 </main>
 <main id="game" class="play" hidden>
@@ -138,7 +161,7 @@ dialog::backdrop{background:#150a19d9}
  <div class="goal" id="goal"></div>
  <div class="seg" id="mod" role="group" aria-label="Façon de poser les gemmes"></div>
  <div class="inv" id="inv"></div>
- <svg id="bd" viewBox="0 0 140 120" role="group" aria-label="Mine de 10 colonnes et 8 lignes"></svg>
+ <div class="bw"><div class="bz" id="bz"><svg id="bd" viewBox="0 0 140 120" role="group" aria-label="Mine de 10 colonnes et 8 lignes"></svg></div><button id="zm" aria-pressed="false" aria-label="Agrandir la grille"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M14 14L19.5 19.5M9 6V12M6 9H12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="9" cy="9" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button></div>
  <button class="mx" id="mx" aria-label="Rappel des mélanges de couleurs, toucher pour voir les noms"></button>
  <div class="ans" id="ans" aria-live="polite"></div>
  <div class="act" id="act"></div>
@@ -181,7 +204,8 @@ function conflicts(gs){const bad=new Set(),G=Array(W*H).fill(null);
 function hiddenGems(gs){const G=gridOf(gs),see=new Set();for(let e=0;e<E;e++){let[r,c,d]=start(e);while(r>=0&&c>=0&&r<H&&c<W){const x=G[r*W+c];if(x){see.add(x.i);break}r+=DR[d];c+=DC[d]}}return gs.map((_,i)=>i).filter(i=>!see.has(i))}
 // bords dans l'ordre : haut puis droite (chiffres), gauche puis bas (lettres)
 const DR=[-1,0,1,0],DC=[0,1,0,-1];
-const LAB=e=>e<W+H?String(e+1):String.fromCharCode(65+e-W-H);
+const LET=n=>n<26?String.fromCharCode(65+n):'A'+String.fromCharCode(39+n); // A à Z, puis AA, AB…
+const LAB=e=>e<W+H?String(e+1):LET(e-W-H);
 const start=e=>e<W?[0,e,2]:e<W+H?[e-W,W-1,3]:e<W+2*H?[e-W-H,0,1]:[H-1,e-W-2*H,0];
 const exitOf=(r,c)=>r<0?c:c>=W?W+r:c<0?W+H+r:W+2*H+c;
 function shoot(gs,e,G=gridOf(gs)){let[r,c,d]=start(e),m=0,hits=0;const path=[[r-DR[d]*.5,c-DC[d]*.5,0]];
@@ -209,10 +233,8 @@ function makeMine(kinds,p,N=40){const L=[];for(let i=0;i<N;i++){const gs=randomM
  L.sort((a,b)=>a[0]-b[0]);return L[Math.round(p*(L.length-1))][1]}
 const QT=[0,5,8,10,12,14,17,19,21,23],MT=[0,3,5,7,10,14,18,22,26,30];
 // le tourniquet demande de tirer dans les deux sens : objectifs d'une gemme de plus
-// mode impossible : 168 cases, deux exemplaires de chaque pierre
-const BIG=[12,14],BIGK=[...'RRJJBBWWwwTTNNQQ'];
-// objectifs : 28 questions et 60 minutes avec les couleurs seules, plus 4 questions et 10 minutes par pierre spéciale ajoutée
-const target=(ks,p,g=[10,8])=>{if(g[1]===14){const x=['T','N','Q','r'].filter(k=>ks.includes(k)).length;return{q:28+4*x,t:(60+10*x)*60}}const n=Math.min(9,ks.length+(ks.includes('Q')?1:0)),z=((g[0]+g[1])/18)**.6;return{q:Math.round(QT[n]*(1.08-.2*p)*z),t:Math.round(MT[n]*(1.1-.25*p)*z)*60}};
+const BIG=[12,14]; // grille géante du mode libre
+const target=(ks,p,g=[10,8])=>{const n=ks.length+(ks.includes('Q')?1:0),z=((g[0]+g[1])/18)**.6,Q=n>9?23+2*(n-9):QT[n],T=n>9?30+5*(n-9):MT[n];p=Math.min(p,1);return{q:Math.round(Q*(1.08-.2*p)*z),t:Math.round(T*(1.1-.25*p)*z)*60}};
 // 140 niveaux : « gemmes@largeur x hauteur », 10x8 si rien n'est précisé
 const CH=[
  ['La surface','Quatre gemmes : il manque une des deux blanches.','#a84a4d','RJBW RJBw RJBW RJBw RJBW RJBw RJBW RJBw RJBw@9x7 RJBW@8x6'],
@@ -261,11 +283,97 @@ H2CRZ2FJ5XNY9MQDZK7E H1F16PHPPR5W1MP5NPHG ZH11VH0NGT84G64AG661AMJA7E8 ZH051GGWH0
 H34RYT9YKYHDTF13X0 H228S8E64ZHD2FA0X0 H1G1RCH24QXJ1F7S60 H2CS1TGXP3XY1KRDFSD21YG H34SR8G163NXXNZ5WBFCKBG ZH1520GNRJ48DJ081N51GMP624G ZH09B0JN0H609M480P65JNJ0KH8 ZQ00AG6HG9C4C3481770D541AW8 B0C0J4B92VX75DA3RD0W ZX08D0PJ8T2MG66AHH61BN09TGGCW0
 H1296PKYP69X4P4DM7NNEAG ZH11BHG41060MKJC00712MG52JC44M 61D910FD6SXW3TEPN99Y H259GTGZ6J5WVKAD29DGDFPBG ZQ0490ME0G4CDM281054D32RSR0H0575M ZX0A1GJR8J64DM883S55BK0P1R6N9KMCT H17962GYNX5XMM2NY5MKDCD4C B25HQGHEQ39W4NX5PHMSDDW34 X24GN87GJ80YX7ZBKYY7XJG20 X0SH78KE5X9WMMM5QXMKX512M
 ZH0C40J40H8RC3280K8C2MJ1TK4XC6702 ZH0DC0G10G4RC00AKH803MPD2G81C6BBP ZH04KGJA8J24G62C918DAMJ02J0NC393R ZH01JGJM0JAMCG282370W465T86N806P4 ZQ04SGJ20JEMN50CBK702M6R2A2D9557A ZQ04WGGT0K80DJ6ABG60GMJC2HASC1AAE ZQ0940J9RKA4CH08016233GYJ0EX959T8 ZX08HGPT0J0GC2AAW971546PT9EHC2174 ZX0CBGPR0HD0NQCC2370XM68J8059MJP85VH ZX70S3GPJ0CH074JSS9605452H81C0J0J`.split(/\s+/).map(dec);
+// problèmes : taille, minutes, pièces (sorte, sens, ligne, colonne), rayons donnés. Une seule solution pour chacun, prouvée à la fabrication
+const PB=`5x5 6 J303R110 0.1.4
+5x6 6 J303B111 0.1.4
+6x6 6 R312B303 2.4
+6x6 8 J000R124B112 0.2.4
+6x7 9 J000B304B220 0.15.16
+7x7 9 J054R204B213 6.8.9.11
+7x7 9 J313B105w020 1.4.14
+7x8 9 R330W101w015 0.1.2
+8x8 11 J206R336B310W123 1.2.3.4.5
+8x8 12 J314R301B102w016 1.2.3.7
+6x6 10 J331J040R212 0.8.13.22
+7x8 10 J325B133b301 2.3.4.6
+8x8 10 R225R001B323 1.4.7.9.12
+8x9 10 J301B271j010 1.2.4.15.25
+7x7 11 J155R316r003 5.6.10.12
+9x9 15 J323R211B130W270w017 0.3.4.9.11.13.17.25
+8x8 11 W254w050h110 1.8.12.13.19
+9x10 13 J057B200W031b306 1.4.7.8.12.21.24
+10x10 15 J284R160B254W327w040 0.3.16.17.25.29.31.37
+8x10 16 J363R123B110r357j331 0.3.4.5.6.7.16.35
+7x7 12 r201j324b011 4.7.25
+9x9 14 B060w020r013j205 0.3.5.12.27
+10x10 16 R200W214w052j061b344 2.3.7.12.13.20.22.26
+8x8 14 r201j000b254h124 4.8.20.22.25
+10x12 19 J112R389B091W130w048b270 0.9.12.17.20.23.29.30.37
+11x11 17 J300W359r093r12ab137 1.5.9.10.11.12.16.28.30
+9x9 17 J050R111w032b255h026 0.1.3.5.13.14
+12x12 19 J185R332B161r0b4j174b053 0.1.2.10.21.22.29.32.35.37.38.39.40
+10x10 17 J276B137j358b243h023 5.6.7.8.15.19.24.28.35
+12x14 21 J277R111B201W0b5w080r0c9j166 0.5.6.9.10.11.13.14.16.21.26.33.35
+7x7 12 J242T303 3.15.18
+8x9 14 J355R127T275 5.13.15.21
+9x9 16 J322B243T082T361 2.6.13.17.23.25.26
+10x10 18 J234R287B141w081T247 1.8.9.14.17.19.23.38
+11x12 18 J368R342B303W0a6T206 2.4.8.9.11.12.34.44
+9x10 17 T112r370j076b147 11.15.16.18.20.28
+12x12 21 J1a9R206B246W088w093T130 3.4.8.11.16.23.24.28.29.36
+10x10 19 R086B265T236j125h161 1.2.4.6.8.10.12.13.14.18.23
+12x14 23 J140R1a9B126W0a5w051T077T200 2.5.6.8.9.11.12.16.17.18.21.24.26.29.31.32.38.40
+12x15 25 J381R298B278W020T13aT274r259b1b1 0.2.6.7.8.9.10.12.13.16.17.18.19.22.23.24.25.26.32.34.35.39.42.50.52
+8x8 16 J363R136N016 3.11.12.15.17.31
+9x9 18 J231B243w063N105 4.5.6.15.16.18.22
+10x10 18 J177R050B213N110 1.12.15.17.21.25.28.34
+9x9 18 N147r033j243b153 5.13.14.15.16.17.32.34
+11x12 20 J292R348B123W204N040 1.2.3.12.17.24.27.33.35
+12x12 23 J144R156B216W113w089N083 6.9.10.14.15.16.28.30.31.32.33.39.40
+10x10 23 J001R092w022N075N149b151 1.5.6.9.15.16.18.19.22.24.29
+12x14 23 R0d7B020W054N159j325b213 0.2.4.6.7.8.9.13.14.17.27.31.39.46
+13x14 25 J059R18cB140W317w098N13aN0c1 0.1.2.6.7.8.9.10.12.15.16.17.20.25.30.35.37.42.50
+12x12 23 J223R31bB117w051T0b0N099 1.7.13.16.21.23.25.26.45.46
+7x7 18 J252B330Q000 11.12.18.23
+9x9 20 J112R127B140Q032 2.27.28.29.34
+10x10 22 J050R349B366W111Q016 0.2.7.27.29
+9x10 20 Q060r075j081b152 1.3.14.16.29.31.32
+11x12 24 J224R379B215W174w003Q056 3.4.9.12.13.16.19.39.40
+10x10 24 J126R006B357w053Q028Q095 12.29.34.36.37
+12x14 25 R337B2c8W389Q0d8j0a8b221 3.8.9.14.20.21.30.34.36.43.47.48
+12x12 25 J292R395B063W101T198Q006 8.13.14.19.23.31.35.37.38.44
+13x14 27 J3cbR35cB339W0a7w017Q0abQ0ac 2.9.12.13.15.19.20.28.39
+12x14 27 J3c9R288B336W021w0a9N090Q044 3.6.9.17.21.22.28.34.35.36.37.38.39.41.42.44.47.50
+14x14 27 J265J009R0a7R092B38aB250w0ca 0.2.4.6.7.9.11.20.33.34.37.40.44.46
+14x16 32 J181J098R057R029B15bB306W2c6W1a1w0b3 3.4.6.7.9.12.14.15.17.21.22.24.26.33.37.42.43.47
+10x10 28 J260J126R310R280B073B128w032 0.1.5.6.15.16.24.27.28.37
+15x16 30 J28cR205B069W20aw0ear19aj227b024 4.6.8.9.10.15.16.17.21.26.31.39.46.52.60
+14x18 32 J36aJ148R355R2c2B018B388W023W0g2T0f5 2.3.4.7.9.10.19.20.23.25.26.28.29.30.31.36.43.44.47.48.55.60.61
+16x16 32 J316J073R2ecB045B28aW3a6w021N10dN188 1.2.3.4.5.7.8.11.12.13.14.18.20.24.25.26.27.28.29.42.44.56.59
+16x18 35 J107J0aaR0c0R39cB169B131W126W2e2w0dew0d8 2.3.4.5.6.10.11.12.16.17.20.24.25.26.27.28.30.31.34.36.37.43.53.57.61.63
+11x11 29 J018R248R312B123w068j052b081 1.2.3.8.16.18.20.24.26.27
+16x18 35 J26eR0ddB0g3W26aw055Q053Q039r057j064b0g9 4.5.7.8.10.11.12.13.14.15.17.18.21.22.23.29.32.33.34.37.39.40.47.48.51.53.55.56.58.59.60.61.63.64.65.67
+16x20 37 J335J0i8R02dR10aB3b3B38bW239W2h0w0h9w0e7T1af 1.2.3.5.6.8.9.10.13.15.17.18.19.20.31.33.36.46.50.51.53.61.64.68.70
+18x18 35 J164J37dR089R034B04bB1b4W11bW31ew0a0N107 0.1.4.5.6.7.9.10.11.12.13.16.18.19.20.21.23.24.26.29.32.37.38.40.43.68
+12x12 31 J298J369R2b9R0a3B142B150W221w028 0.1.8.15.17.20.26.33.35.39.47
+18x20 38 J1b0J182R25eR2h8B043B1b2W096W3e6w08cr3ddj091 3.4.5.6.8.10.11.12.13.14.16.20.27.29.31.32.33.34.37.50.51.52.53.54.55.59.62.63.66.67.68.71.73.74
+18x20 35 J30bR2i9B1cdW0b7w0e3T0d4T245N1hfN0adQ05f 2.3.4.5.7.8.9.10.11.12.13.14.18.19.23.24.25.26.28.29.30.31.32.33.34.35.36.38.39.41.42.43.45.48.49.50.51.52.53.54.55.56.58.59.61.62.65.66.67.68.69.70.71.72.73.75
+18x22 39 J258J19fR2k9R173B12cB2j2W3faW1f7w0bfw0fdr3bej393 2.3.4.5.7.8.9.10.12.13.14.15.16.22.23.24.26.27.28.30.31.32.33.34.35.36.37.38.39.42.44.46.48.50.52.56.57.58.59.60.66.70.72.73.75.77
+20x20 38 J152J1cdR0ahR331B3a8B3a1W2icw0g9N088Q0fbQ07b 1.2.3.8.9.10.12.13.14.15.17.18.19.23.24.25.26.28.29.30.32.33.35.36.37.38.39.43.44.45.46.48.50.51.52.53.56.57.58.59.61.62.63.67.68.69.70.71.72.73.74.75.77.78.79
+13x13 34 J203J330R245R088B157B2a9W308w03bT0b7 0.3.4.7.9.10.12.15.17.20.21.23.26.27.33.36.40.44.45.49
+20x22 41 J014J1i5J31hR07fR2geR28fB0g7B2k6B266W0ggW1f3w035 2.3.4.5.6.7.9.11.14.15.16.19.20.21.24.26.27.29.34.36.38.39.40.41.43.44.46.48.49.50.57.58.60.61.62.63.67.74.79.80.81.82.83
+20x24 41 J192J3iaR1ahR0h4B27cB3bbW05gW062w02gw01cr216j3h6b2k5 2.3.4.5.6.7.8.10.11.12.13.14.15.16.17.18.23.24.27.28.29.30.31.32.33.34.37.38.39.40.41.45.46.52.53.54.57.58.61.62.64.65.70.72.78.79.84.85.86.87
+20x24 45 J1jdJ0mcR220R387B267B152W2j8W3fdw0d9w0bcT045T298N1c2Q0ig 0.1.2.3.4.6.7.8.9.10.11.12.13.14.15.16.17.18.19.20.21.22.24.25.26.27.28.29.30.31.32.33.34.35.36.37.38.39.40.41.42.43.44.46.47.48.49.50.51.52.53.54.55.56.57.58.59.60.61.62.63.64.65.66.67.68.69.70.71.72.73.74.75.76.77.78.79.80.81.82.83.84.85.86.87`.split('\n').map(l=>{const[g,t,m,c]=l.split(' '),n=x=>parseInt(x,36),o={g:g.split('x').map(Number),t:t*60,mine:m.match(/..../g).map(x=>({k:x[0],o:n(x[1]),r:n(x[2]),c:n(x[3])}))};
+ setSize(o.g);o.kinds=o.mine.map(x=>x.k);o.log=c.split('.').map(e=>{const a=shoot(o.mine,+e);return{e:+e,x:a.x,m:a.m}});return o});setSize([10,8]);
+const CP=[
+ ['Premiers rayons','Peu de pièces, peu de rayons.','#1f7480'],['Doubles et cousines','Des pièces de même couleur ou de même forme.','#1a6779'],['Nouvelles tailles','Trapèze, équerre, chevron, hexagone.','#175a72'],['Le verre','La transparente dévie sans colorer.','#164e6a'],
+ ['La nuit','La noire absorbe les rayons.','#164262'],['Les tourbillons','Le tourniquet : aller et retour ne se ressemblent plus.','#173859'],['Les grands espaces','Grandes grilles, beaucoup de pièces.','#182f50'],['Les titans',"Jusqu'à 20 × 24 cases et 14 pièces.",'#182747']
+].map(([n,d,c],i)=>({n,d,c,l:PB.slice(i*10,i*10+10)})).filter(c=>c.l.length);
 /*END*/
 </script>
 <script>
 {
-const VERSION = 31, DATE='24 décembre 2026';
+const VERSION = 32, DATE='24 décembre 2026';
 const $=i=>document.getElementById(i),esc=s=>String(s);
 const COL=['','#e5444a','#f6c63c','#f08a2c','#3a78f2','#8a4fd0','#35a557','#17101b','#f8f4ee','#ff9fb9','#fbf09c','#ffc794','#90d2ff','#cbaaf2','#abe5a2','#9b959d'];
 const NOM=['transparent','rouge','jaune','orange','bleu','violet','vert','noir','blanc','rose','jaune clair','orange clair','bleu clair','violet clair','vert clair','gris'];
@@ -277,17 +385,22 @@ const stars=n=>`<span class="st" role="img" aria-label="${n} étoile${n>1?'s':''
 const icon=(k,u=9,o=0)=>{if(k==='Q'&&u<16)u*=1.7;const s=OR[k][o];return`<svg width="${s.w*u+4}" height="${s.h*u+4}" viewBox="${-2/u} ${-2/u} ${s.w+4/u} ${s.h+4/u}" role="img" aria-label="${BASE[k].n}"><polygon points="${s.p.join(' ')}" fill="${FILL[k]}" stroke="${k==='T'||k==='N'?'#fff':'#0004'}" stroke-width=".13" stroke-linejoin="round"/>${GL(k,0,0,1)}</svg>`};
 
 // sauvegarde : dans l'appareil, et sur le compte quand c'est possible
-let S={t:0,route:0,libre:0,crea:0,defi:0,imp:0,q:0}; // statistiques : temps passé (ms), mines résolues par mode, questions posées
-let Z=null,P={},A={},R=null, // A : parties commencées sur la route, une par niveau
+let S={t:0,route:0,libre:0,crea:0,defi:0,pb:0,imp:0,q:0}; // statistiques : temps passé (ms), mines résolues par mode, questions posées
+let Z=null,P={},PS={},A={},R=null, // P et PS : scores Classique et Problèmes ; A : parties commencées, une par niveau (« p3 » = problème 4)
  FREE={n:{R:1,J:1,B:1,W:1,w:1,T:0,N:0},p:.5},cloud=null;
 const clean=o=>{const x={};for(const[k,v]of Object.entries(o||{}))if(LV[k]&&v)x[k]={s:Math.min(3,v.s|0),t:+v.t||0,q:+v.q||0};return x};
+const cleanP=o=>{const x={};for(const[k,v]of Object.entries(o||{}))if(PB[k]&&v)x[k]={s:Math.min(3,v.s|0),t:+v.t||0,e:v.e|0};return x};
 const upg=o=>o?.v===5?clean(o.lv):{}; // les scores d'avant la version 23 (mines au hasard) sont effacés
 const merge=(a,b)=>{for(const k in b)a[k]=a[k]?{s:Math.max(a[k].s,b[k].s),t:Math.min(a[k].t,b[k].t),q:Math.min(a[k].q,b[k].q)}:b[k];return a};
-try{P=upg(JSON.parse(localStorage.filonP||'{}'));R=JSON.parse(localStorage.filonR||'null');if(JSON.parse(localStorage.filonP||'{}').v===5)A=JSON.parse(localStorage.filonA||'{}')||{};else if(R?.lv>=0)R=null;S={...S,...JSON.parse(localStorage.filonS||'{}')};Z=JSON.parse(localStorage.filonZ||'null');FREE=JSON.parse(localStorage.filonF||'null')||FREE}catch(e){}
-FREE.n={Q:0,r:0,j:0,b:0,h:0,...FREE.n};FREE.g=FREE.g||'10x8';FREE.imp=FREE.imp||{T:false,N:false,Q:false};if(R)setSize(R.g);
-const big=()=>R?.g?.[1]===14; // règles du mode impossible, aussi pour un défi reçu
-const off=()=>R&&(R.lv<0&&R.lv!==-4||R.re===2);
-const keep=()=>{if(off())Z=R.end?null:{...R,el:el(),at:0};if(R&&R.lv===-4&&R.re!==2)R.end?delete A.x:A.x={...R,el:el(),at:0};if(R&&R.lv>=0&&!R.end&&R.re!==2)A[R.lv]={...R,el:el(),at:0};try{localStorage.filonA=JSON.stringify(A);localStorage.filonZ=JSON.stringify(Z);localStorage.filonP=JSON.stringify({v:5,lv:P});localStorage.filonF=JSON.stringify(FREE);if(R)localStorage.filonR=JSON.stringify({...R,el:el(),at:0});else localStorage.removeItem('filonR')}catch(e){}};
+try{P=upg(JSON.parse(localStorage.filonP||'{}'));R=JSON.parse(localStorage.filonR||'null');if(JSON.parse(localStorage.filonP||'{}').v===5)A=JSON.parse(localStorage.filonA||'{}')||{};else if(R?.lv>=0)R=null;S={...S,...JSON.parse(localStorage.filonS||'{}')};Z=JSON.parse(localStorage.filonZ||'null');PS=cleanP(JSON.parse(localStorage.filonI||'{}').lv);FREE=JSON.parse(localStorage.filonF||'null')||FREE}catch(e){}
+FREE.n={Q:0,r:0,j:0,b:0,h:0,...FREE.n};FREE.g=FREE.g||'10x8';delete FREE.imp;
+// l'ancien mode Impossible est devenu un réglage du mode libre : sa partie en attente y passe
+if(A.x){if(!Z||A.x.q>=Z.q)Z={...A.x,lv:-1,p:2};delete A.x}for(const z of[R,Z])if(z?.lv===-4){z.lv=-1;z.p=2}S.libre+=S.imp;S.imp=0;
+if(R)setSize(R.g);
+const isP=()=>R?.lv===-5,ix=()=>isP()?R.pz:R.lv,sc=()=>isP()?PS:P,slot=()=>isP()?'p'+R.pz:R.lv;
+const road=()=>!!R&&(R.lv>=0||isP())&&R.re!==2; // partie qui compte pour un des deux chemins
+const off=()=>!!R&&!road();
+const keep=()=>{if(off())Z=R.end?null:{...R,el:el(),at:0};if(road()&&!R.end)A[slot()]={...R,el:el(),at:0};try{localStorage.filonA=JSON.stringify(A);localStorage.filonZ=JSON.stringify(Z);localStorage.filonP=JSON.stringify({v:5,lv:P});localStorage.filonI=JSON.stringify({lv:PS});localStorage.filonF=JSON.stringify(FREE);if(R)localStorage.filonR=JSON.stringify({...R,el:el(),at:0});else localStorage.removeItem('filonR')}catch(e){}};
 const push=()=>{cloud?.set({v:5,lv:P}).catch(()=>{})};
 (async()=>{try{const db=await window.claude?.use?.('db'),u=await window.claude?.use?.('user');if(!db||!u)return;const id=await u.id();if(!id)return;
  const doc=db.doc('data/users/'+id+'/progress'),s=await doc.get();if(s.metadata?.fromCache)return;
@@ -302,35 +415,32 @@ document.addEventListener('visibilitychange',()=>{clock();saveS();seen=document.
 const dur=ms=>{const m=Math.floor(ms/60000),h=Math.floor(m/60);return h?`${h} h ${String(m%60).padStart(2,'0')}`:m?`${m} min`:'&lt; 1 min'};
 const el=()=>R?R.el+(R.at?Date.now()-R.at:0):0;
 const run=on=>{if(!R||R.end||R.make)return;if(on){if(!R.at)R.at=Date.now()}else{R.el=el();R.at=0}keep()};
-const nextLv=()=>{let i=0;while(i<LV.length-1&&P[i])i++;return i};
+const nextLv=()=>{let i=0;while(i<LV.length-1&&P[i])i++;return i},nextPb=()=>{let i=0;while(i<PB.length-1&&PS[i])i++;return i};
 
 /* accueil */
 const px=i=>50+27*Math.sin(i*1.25+.6);
-function home(){
- $('home').hidden=false;$('game').hidden=true;
- const nx=nextLv();
- $('tot').textContent=Object.values(P).reduce((a,v)=>a+v.s,0)+' ★ sur '+LV.length*3;
- $('cont').textContent=R&&!R.end?'Reprendre : '+(R.lv>=0&&R.re!==2?'niveau '+(R.lv+1):nameOf(R)[0].toLowerCase()+nameOf(R).slice(1)):'Niveau '+(nx+1);
- let off=0;$('route').innerHTML=CH.map((c,ci)=>{const n=c.l.length,a=off,ht=104+82*n,y=j=>150+j*82;off+=n;let d=`M${ci?px(a-1):50} ${ci?-36:-10}`;
-  for(let j=0;j<n;j++)d+=`L${px(a+j)} ${y(j)}`;if(ci<CH.length-1)d+=`L${px(a+n)} ${ht+150}`;
+let VIEW=''; // '' accueil, 'c' Classique, 'p' Problèmes
+const sum=o=>Object.values(o).reduce((a,v)=>a+v.s,0),done=o=>Object.keys(o).length;
+function route(prob){const ch=prob?CP:CH,sco=prob?PS:P,nx=prob?nextPb():nextLv();
+ let off=0;$('route').innerHTML=ch.map((c,ci)=>{const n=c.l.length,a=off,ht=104+82*n,y=j=>150+j*82;off+=n;let d=`M${ci?px(a-1):50} ${ci?-36:-10}`;
+  for(let j=0;j<n;j++)d+=`L${px(a+j)} ${y(j)}`;if(ci<ch.length-1)d+=`L${px(a+n)} ${ht+150}`;
   let rocks='';for(let j=0;j<=n;j++){const x=(j*37+ci*23)%79,yy=30+j*82,z=9+(j*7+ci*5)%12;rocks+=`<polygon points="${x},${yy} ${x+z*.5},${yy-z*1.1} ${x+z},${yy+z*.6} ${x+z*.4},${yy+z*1.7}" fill="#fff" opacity=".055"/>`}
-  return`<section class="layer" style="background:${c.c}"><div class="in" style="height:${ht}px"><svg viewBox="0 0 100 ${ht}" preserveAspectRatio="none" aria-hidden="true">${rocks}<path d="${d}" fill="none" stroke="#0003" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="${d}" fill="none" stroke="#fff4ea" stroke-opacity=".55" stroke-width="3" stroke-dasharray="2 11" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><h2>${c.n}<small>${c.d}</small></h2>${c.l.map((L,j)=>{const i=a+j,o=i<=nx||P[i],z=L.g[0]*L.g[1];return`<button class="nd ${z<80?'sm':z>80?'lg':''} ${o?i===nx&&!P[i]?'go':'':'no'}" data-lv="${i}" ${o?'':'disabled'} style="left:${px(i)}%;top:${y(j)}px" aria-label="Niveau ${i+1}, grille ${L.g.join(' sur ')}${o?'':', verrouillé'}">${i+1}${P[i]?`<span>${stars(P[i].s)}</span>`:''}</button>`}).join('')}</div></section>`}).join('');
-}
-$('route').onclick=e=>{const b=e.target.closest('[data-lv]');if(b)ask(+b.dataset.lv)};
+  return`<section class="layer" style="background:${c.c}"><div class="in" style="height:${ht}px"><svg viewBox="0 0 100 ${ht}" preserveAspectRatio="none" aria-hidden="true">${rocks}<path d="${d}" fill="none" stroke="#0003" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="${d}" fill="none" stroke="#fff4ea" stroke-opacity=".55" stroke-width="3" stroke-dasharray="2 11" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><h2>${c.n}<small>${c.d}</small></h2>${c.l.map((L,j)=>{const i=a+j,o=i<=nx||sco[i],z=L.g[0]*L.g[1];return`<button class="nd ${prob?(z<90?'sm':z>190?'lg':''):z<80?'sm':z>80?'lg':''} ${o?i===nx&&!sco[i]?'go':'':'no'}" data-${prob?'pb':'lv'}="${i}" ${o?'':'disabled'} style="left:${px(i)}%;top:${y(j)}px" aria-label="${prob?'Problème':'Niveau'} ${i+1}, grille ${L.g.join(' sur ')}${o?'':', verrouillé'}">${i+1}${sco[i]?`<span>${stars(sco[i].s)}</span>`:''}</button>`}).join('')}</div></section>`}).join('');
+ $('way').className=prob?'pv':'';$('wt').innerHTML=`${prob?'Problèmes':'Classique'}<small>${sum(sco)} ★ sur ${(prob?PB:LV).length*3}</small>`;$('wgo').textContent=(prob?'Problème ':'Niveau ')+(nx+1)}
+function home(v=''){VIEW=v;const land=!v;$('home').hidden=!land;$('way').hidden=land;$('game').hidden=true;
+ $('tot').textContent=sum(P)+sum(PS)+' ★';$('cs').textContent=`${done(P)} sur ${LV.length}`;$('ps').textContent=`${done(PS)} sur ${PB.length}`;
+ $('cont').textContent=R&&!R.end?'Reprendre : '+nameOf(R):'Continuer : niveau '+(nextLv()+1);
+ route(v==='p');if(land)scrollTo(0,0);else(document.querySelector('#route .go')||document.querySelector('#route .nd')).scrollIntoView({block:'center'})}
+const whence=()=>!R?'':R.lv>=0?'c':isP()?'p':'';
+$('cc').onclick=()=>home('c');$('pp').onclick=()=>home('p');$('back').onclick=()=>home();
+$('wgo').onclick=()=>VIEW==='p'?askP(nextPb()):ask(nextLv());
+$('route').onclick=e=>{const b=e.target.closest('[data-lv]'),q=e.target.closest('[data-pb]');if(b)ask(+b.dataset.lv);if(q)askP(+q.dataset.pb)};
 $('cont').onclick=()=>R&&!R.end?play():ask(nextLv());
 $('libre').onclick=()=>free();
 $('regles').onclick=()=>rules();
-const impK=()=>[...BIGK.filter(k=>!'TNQ'.includes(k)||FREE.imp[k]),...(FREE.imp.r?'rjbh':'')];
-const impossible=()=>{const ks=impK(),t=target(ks,1,BIG),x=ks.length,cr=['T','N','Q','r'].filter(k=>FREE.imp[k]).length;open(`<h2>Impossible</h2><p>La plus grande grille : ${BIG[0]*BIG[1]} cases (${BIG.join(' × ')}) et 52 points d'entrée.</p>
- <h3>Choisis ta difficulté</h3><p>Les couleurs sont toujours là, en double. Ajoute le reste quand tu veux.</p>
- <div class="tg">${[['T','Transparentes'],['N','Noires'],['Q','Tourniquets'],['r','Nouvelles tailles']].map(([k,n])=>`<button data-do="impt" data-k="${k}" aria-pressed="${!!FREE.imp[k]}">${icon(k,13)}<span>${n}</span><b>${FREE.imp[k]?'Avec':'Sans'}</b></button>`).join('')}</div>
- <ul><li><b>${x} pierres</b> : ${['couleurs seules','un cran au-dessus','très dur','presque impossible','impossible'][cr]}</li><li><b>Deux solutions fausses et c'est perdu</b></li><li>Trois étoiles : trouver, en ${t.q} questions, en ${t.t/60} minutes</li></ul>
- ${A.x?`<div class="cd"><small>Partie en attente, ${A.x.kinds.length} pierres</small><b style="letter-spacing:0">${A.x.q} question${A.x.q>1?'s':''}, ${fmt(A.x.el/1000)}</b><button class="b" data-do="impr">Reprendre</button></div>`:''}
- <button class="${A.x?'g':'b'}" data-do="impn">${A.x?'Abandonner et prendre une nouvelle mine':'Descendre'}</button><button class="g" data-do="x">Retour</button>`)};
-$('imp').onclick=impossible;
-$('stats').onclick=()=>{clock();const n=S.route+S.libre+S.crea+S.defi+S.imp,v=Object.values(P),et=v.reduce((a,x)=>a+x.s,0);
+$('stats').onclick=()=>{clock();const m=S.route+S.libre+S.crea+S.defi,n=m+S.pb;
  open(`<h2>Stats</h2><div class="sg"><div><b>${n}</b>mine${n>1?'s':''} résolue${n>1?'s':''}</div><div><b>${dur(S.t)}</b>sur l'appli</div></div>
- <div class="sl">${[['Route',`${S.route} mine${S.route>1?'s':''} sur ${LV.length}`],['Étoiles',`${et} sur ${LV.length*3}`],['Libre',S.libre],['Création',S.crea],['Défis relevés',S.defi],['Impossible',S.imp],['Questions par mine',n?String(Math.round(S.q/n*10)/10).replace('.',','):'aucune']].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
+ <div class="sl">${[['Classique',`${S.route} sur ${LV.length}, ${sum(P)} ★`],['Problèmes',`${S.pb} sur ${PB.length}, ${sum(PS)} ★`],['Libre',S.libre],['Création',S.crea],['Défis relevés',S.defi],['Questions par mine',m?String(Math.round(S.q/m*10)/10).replace('.',','):'aucune']].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
  <p>Une mine rejouée ne compte qu'une fois.</p><button class="b" data-do="x">Fermer</button>`)};
 const creer=()=>open(`<h2 id="crh">Création</h2><p>Compose une mine pour quelqu'un d'autre.</p><ul><li>Fais glisser les gemmes de ton choix sur la grille, 9 au plus et 3 de chaque sorte au plus.</li><li>Quand c'est prêt, la mine se cache.</li><li>Passe l'appareil : l'autre joueur doit la retrouver.</li></ul>${sizes()}
  ${wait()}<button class="b" data-do="crea">Créer une mine</button><button class="g" data-do="x">Retour</button>`);
@@ -350,26 +460,36 @@ function ask(i){const L=LV[i],t=target(L.k,L.p,L.g),v=P[i];
  <button class="b" data-do="go" data-i="${i}">${A[i]?'Reprendre':v?'Rejouer la mine':'Descendre'}</button><button class="g" data-do="x">Retour</button>`)}
 
 const fresh=o=>({asked:[],log:[],x:[],sup:[],pen:0,ss:0,q:0,el:0,at:Date.now(),prop:[],last:null,pick:null,sel:-1,msg:'',end:0,err:0,lost:0,win:0,chk:null,...o});
-function begin(kinds,p,lv,g){setSize(g);const mine=makeMine(kinds,p,g[1]===14?200:40);if(!mine){setSize(R?.g);return false}
+function begin(kinds,p,lv,g){setSize(g);const mine=makeMine(kinds,Math.min(p,1),p>1?200:40);if(!mine){setSize(R?.g);return false}
  R=fresh({lv,kinds,p,g,mine,tg:target(kinds,p,g)});keep();play();return true}
 // route : mine fixe. Une partie commencée reprend ; un niveau déjà joué se rejoue sans toucher au score
 function level(i){keep();const L=LV[i],v=P[i];setSize(L.g);
  R=A[i]||fresh({lv:i,kinds:L.k,p:L.p,g:L.g,mine:FIX[i].mine,tg:target(L.k,L.p,L.g),...(v?{re:2,bat:v.s?{q:v.q,t:v.t}:null}:{})});keep();play()}
+// problème : les rayons sont donnés d'avance, aucune question possible, une seule solution (prouvée à la fabrication)
+const given=()=>isP()?PB[R.pz].log.map(l=>({...l})):[];
+function askP(i){const L=PB[i],v=PS[i],a=A['p'+i];
+ open(`<h2>Problème ${i+1}</h2><p>Grille : ${L.g.join(' × ')}, ${L.kinds.length} pièces, ${L.log.length} rayons donnés</p><div class="inv">${L.kinds.map(k=>`<span>${icon(k)}</span>`).join('')}</div>
+ <ul><li>Placer toutes les pièces : <span class="st">★</span></li><li>Du premier coup : <span class="st">★</span></li><li>Et en ${L.t/60} minutes au plus : <span class="st">★</span></li></ul>
+ <p>${v?v.s?`Ton score : ${stars(v.s)} en ${fmt(v.t)}. Tu peux le refaire, il ne changera pas.`:'Tu as regardé la solution : ce problème reste sans étoile.':a?`Partie commencée : ${fmt(a.el/1000)}.`:'Pas de question à poser : tout se déduit des rayons. Une seule disposition est possible.'}</p>
+ <button class="b" data-do="gop" data-i="${i}">${a?'Reprendre':v?'Refaire':'Commencer'}</button><button class="g" data-do="x">Retour</button>`)}
+function problem(i){keep();const L=PB[i],v=PS[i];setSize(L.g);
+ R=A['p'+i]||fresh({lv:-5,pz:i,kinds:L.kinds,p:1,g:L.g,mine:L.mine,log:L.log.map(l=>({...l})),tg:{q:0,t:L.t},...(v?{re:2,bat:v.s?{q:0,t:v.t}:null}:{})});keep();play()}
 // défi : mine reçue par code (lv -3)
 function duel(d){setSize(d.g);const kinds=KINDS.flatMap(k=>d.mine.filter(g=>g.k===k).map(()=>k));R=fresh({lv:-3,kinds,p:.5,g:d.g,mine:d.mine,tg:target(kinds,.5,d.g)});keep();play()}
 const pretty=c=>c.match(/.{1,4}/g).join('-'),myCode=()=>pretty(enc(R.mine,R.g||[10,8]));
 const codeBox=()=>`<div class="cd"><small>Code de la mine</small><b id="cdv">${myCode()}</b><button class="g" data-do="cop">Copier pour un pote</button><p id="cdm" role="status"></p></div>`;
 
-const sizes=()=>`<h3>Grille</h3><div class="seg">${[['Petite','8x6'],['Normale','10x8'],['Grande','12x10']].map(([t,g])=>`<button data-do="siz" data-g="${g}" aria-pressed="${FREE.g===g}">${t}<br><small>${g.replace('x',' × ')}</small></button>`).join('')}</div>`;
-const nameOf=z=>z.lv>=0?'Niveau '+(z.lv+1)+' rejoué':z.lv===-4?'Impossible':z.lv===-3?'Défi':z.lv===-2?'Création':'Mode libre';
-const wait=()=>Z?`<div class="cd"><small>Partie en attente</small><b style="letter-spacing:0">${nameOf(Z)}</b><small>${Z.make?`${Z.prop.length} gemme${Z.prop.length>1?'s':''} posée${Z.prop.length>1?'s':''}`:`${Z.q} question${Z.q>1?'s':''}, ${fmt(Z.el/1000)}`}</small><button class="g" data-do="back">Reprendre cette partie</button><small>Une nouvelle partie la remplacera.</small></div>`:'';
+const sizes=()=>`<h3>Grille</h3><div class="seg">${[['Petite','8x6'],['Normale','10x8'],['Grande','12x10'],['Géante','12x14']].map(([t,g])=>`<button data-do="siz" data-g="${g}" aria-pressed="${FREE.g===g}">${t}<br><small>${g.replace('x',' × ')}</small></button>`).join('')}</div>`;
+const nameOf=z=>z.lv>=0||z.lv===-5?(z.lv===-5?'Problème '+(z.pz+1):'Niveau '+(z.lv+1))+(z.re===2?' rejoué':''):z.lv===-3?'Défi':z.lv===-2?'Création':'Mode libre';
+const wait=()=>Z?`<div class="cd"><small>Partie en attente</small><b style="letter-spacing:0">${nameOf(Z)}</b><small>${Z.make?`${Z.prop.length} gemme${Z.prop.length>1?'s':''} posée${Z.prop.length>1?'s':''}`:`${Z.lv===-5?'':`${Z.q} question${Z.q>1?'s':''}, `}${fmt(Z.el/1000)}`}</small><button class="g" data-do="back">Reprendre cette partie</button><small>Une nouvelle partie la remplacera.</small></div>`:'';
 const codeIn=()=>`<h3>Relever un défi</h3><div class="ci"><input id="cin" placeholder="Code reçu" aria-label="Code de la mine" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"><button class="b" data-do="duel">Jouer</button></div><p id="cer" role="status"></p>`;
+const lim=()=>FREE.g==='12x14'?20:9;
 function free(){const n=FREE.n,tot=KINDS.reduce((a,k)=>a+n[k],0);
- open(`<h2>Mode libre</h2>${wait()}${codeIn()}<h3>Composer une mine</h3><p>9 gemmes au plus.</p><div style="display:grid;gap:8px">${['R','J','B','W','w','T','N','Q'].map(k=>`<div class="rowp"><span>${icon(k,11)}</span><span>${BASE[k].n}</span><button data-do="dec" data-k="${k}" aria-label="Moins, ${BASE[k].n}" ${n[k]?'':'disabled'}>−</button><b>${n[k]}</b><button data-do="inc" data-k="${k}" aria-label="Plus, ${BASE[k].n}" ${n[k]<3&&tot<9?'':'disabled'}>+</button></div>`).join('')}</div><h3>Nouvelles tailles</h3><div style="display:grid;gap:8px">${['r','j','b','h'].map(k=>`<div class="rowp"><span>${icon(k,11)}</span><span>${BASE[k].n}</span><button data-do="dec" data-k="${k}" aria-label="Moins, ${BASE[k].n}" ${n[k]?'':'disabled'}>−</button><b>${n[k]}</b><button data-do="inc" data-k="${k}" aria-label="Plus, ${BASE[k].n}" ${n[k]<3&&tot<9?'':'disabled'}>+</button></div>`).join('')}</div>
+ open(`<h2>Mode libre</h2>${wait()}${codeIn()}<h3>Composer une mine</h3><p>${lim()} gemmes au plus${lim()<20?', ou 20 sur la grille géante':''}. Ici : ${tot}.</p><div style="display:grid;gap:8px">${['R','J','B','W','w','T','N','Q'].map(k=>`<div class="rowp"><span>${icon(k,11)}</span><span>${BASE[k].n}</span><button data-do="dec" data-k="${k}" aria-label="Moins, ${BASE[k].n}" ${n[k]?'':'disabled'}>−</button><b>${n[k]}</b><button data-do="inc" data-k="${k}" aria-label="Plus, ${BASE[k].n}" ${n[k]<3&&tot<lim()?'':'disabled'}>+</button></div>`).join('')}</div><h3>Nouvelles tailles</h3><div style="display:grid;gap:8px">${['r','j','b','h'].map(k=>`<div class="rowp"><span>${icon(k,11)}</span><span>${BASE[k].n}</span><button data-do="dec" data-k="${k}" aria-label="Moins, ${BASE[k].n}" ${n[k]?'':'disabled'}>−</button><b>${n[k]}</b><button data-do="inc" data-k="${k}" aria-label="Plus, ${BASE[k].n}" ${n[k]<3&&tot<lim()?'':'disabled'}>+</button></div>`).join('')}</div>
  ${sizes()}
- <h3>Disposition</h3><div class="seg">${[['Simple',.05],['Normale',.5],['Tordue',1]].map(([t,p])=>`<button data-do="dif" data-p="${p}" aria-pressed="${FREE.p===p}">${t}</button>`).join('')}</div>
+ <h3>Disposition</h3><div class="seg">${[['Simple',.05],['Normale',.5],['Tordue',1],['Très difficile',2]].map(([t,p])=>`<button data-do="dif" data-p="${p}" aria-pressed="${FREE.p===p}">${t}</button>`).join('')}</div>
  <p id="ferr" hidden>Ces gemmes ne tiennent pas ensemble. Enlèves-en une ou choisis une grille plus grande.</p>
- <button class="b" data-do="fgo" ${tot?'':'disabled'}>Descendre</button><button class="g" data-do="x">Retour</button>`)}
+ <button class="b" data-do="fgo" ${tot&&tot<=lim()?'':'disabled'}>${tot>lim()?'Trop de gemmes pour cette grille':'Descendre'}</button><button class="g" data-do="x">Retour</button>`)}
 
 const mixes=()=>`<div class="mix">${[1,2,4,8,3,5,6,9,10,12,7,11,13,14,15].map(m=>`<div><i style="background:${COL[m]}"></i><span>${NOM[m][0].toUpperCase()+NOM[m].slice(1)}${[1,2,4,8].includes(m)?'':`<small>${[[1,'rouge'],[2,'jaune'],[4,'bleu'],[8,'blanc']].filter(x=>m&x[0]).map(x=>x[1]).join(' + ')}</small>`}</span></div>`).join('')}</div>`;
 function rules(){open(`<h2>Règles</h2>
@@ -380,36 +500,33 @@ function rules(){open(`<h2>Règles</h2>
  <li>Deux gemmes peuvent se toucher par un coin ou par un bord droit, vertical ou horizontal, mais jamais par un bord en biais. Chaque gemme est visible depuis au moins un bord.</li>
  <li>La <b>transparente</b> dévie sans colorer. La <b>noire</b> absorbe l'onde.</li>
  <li>Le <b>tourniquet</b> occupe une seule case et ne colore pas. L'onde y tourne toujours à sa droite : si elle descend, elle part vers la gauche de la grille. L'aller et le retour peuvent donc être différents, et un même point du bord peut porter deux flèches.</li></ul>
- <h3>Raisonner sur la grille</h3><ul><li>Fais glisser une gemme sur la grille quand tu veux. Touche-la une fois pour la sélectionner, puis encore pour la tourner d'un quart de tour. Sors-la de la grille pour la retirer.</li><li>La rouge peut aussi être retournée, comme dans un miroir : ses angles changent. Les autres gemmes sont symétriques, les tourner suffit.</li><li>À partir du niveau 41, chaque couleur a une deuxième taille : trapèze rouge, équerre jaune, chevron bleu et hexagone blanc. Elles colorent l'onde comme les autres, seuls les rebonds changent.</li><li>Tu hésites ? Passe sur <b>Supposition</b> : la gemme se pose en transparence, autant de fois que tu veux. « Confirmer » la pose pour de bon. Les suppositions ne comptent pas dans ta solution.</li><li>Touche une case vide pour la barrer, ou glisse sur plusieurs. Après une onde, un bouton barre toute sa ligne ou sa colonne.</li><li>Quand toutes les gemmes sont posées, le bouton pour vérifier ta solution apparaît.</li><li>Une flèche noire avec une croix veut dire que l'onde partie de là a été absorbée.</li></ul>
+ <h3>Raisonner sur la grille</h3><ul><li>Fais glisser une gemme sur la grille quand tu veux. Touche-la une fois pour la sélectionner, puis encore pour la tourner d'un quart de tour. Sors-la de la grille pour la retirer.</li><li>La rouge peut aussi être retournée, comme dans un miroir : ses angles changent. Les autres gemmes sont symétriques, les tourner suffit.</li><li>Plus loin, chaque couleur a une deuxième taille : trapèze rouge, équerre jaune, chevron bleu et hexagone blanc. Elles colorent l'onde comme les autres, seuls les rebonds changent.</li><li>Tu hésites ? Passe sur <b>Supposition</b> : la gemme se pose en transparence, autant de fois que tu veux. « Confirmer » la pose pour de bon. Les suppositions ne comptent pas dans ta solution.</li><li>Touche une case vide pour la barrer, ou glisse sur plusieurs. Après une onde, un bouton barre toute sa ligne ou sa colonne.</li><li>Quand toutes les gemmes sont posées, tu peux proposer ta grille.</li><li>Une flèche noire avec une croix veut dire que l'onde partie de là a été absorbée.</li></ul>
  <h3>Les gemmes</h3><div class="inv">${KINDS.map(k=>`<span>${icon(k,13)}</span>`).join('')}</div>
  <h3>Les mélanges</h3>${mixes()}
  <h3>Création et défis</h3><p>Le code de la mine est toujours en haut à gauche de la partie : touche-le pour le copier. Un joueur compose la mine, la cache, puis passe l'appareil à l'autre ou lui envoie le code. En fin de partie libre, un code permet aussi de faire jouer ta mine à un pote : il le tape dans Libre.</p>
- <h3>Impossible</h3><p>Une grille de 12 × 14 avec toutes les couleurs en double, et les pierres spéciales que tu choisis. Deux solutions fausses et la partie est perdue.</p>
- <h3>La route</h3><p>Chaque niveau a la même mine pour tout le monde. Ton premier score est définitif : rejouer ne le change pas.</p>
- <h3>Compter</h3><ul><li>Reposer une question déjà posée est gratuit.</li><li>Une proposition fausse coûte 2 questions.</li><li>Dans les parties difficiles (grande grille, ou six pierres et plus), tu peux vérifier les pièces déjà posées pour 3 questions. L'appli dit lesquelles sont justes, pas où vont les autres.</li></ul>
+ <h3>Problèmes</h3><p>Les rayons sont donnés, tu ne peux pas en envoyer d'autres. Un point du bord sans flèche ne veut rien dire : son rayon ne t'est pas donné. Chaque problème a une seule solution, et on peut la trouver par déduction. Des coins de pièces peuvent se toucher, comme d'habitude.</p>
+ <h3>Les deux chemins</h3><p>Chaque niveau et chaque problème est le même pour tout le monde. Ton premier score est définitif : rejouer ne le change pas.</p>
+ <h3>Compter</h3><ul><li>Reposer une question déjà posée est gratuit.</li><li>Quand tu proposes ta grille, c'est gagné ou perdu. Si c'est perdu, tu vois quelles pièces sont mal placées et tu peux corriger, mais il ne reste qu'une étoile à gagner.</li></ul>
  <h3>Mise à jour</h3><p>Version ${VERSION} · ${DATE}</p><button class="g" data-do="maj">Mettre à jour</button><p id="majm" role="status"></p>
  <button class="b" data-do="x">Compris</button>`)}
 
 // recommencer : la même mine à zéro, ou une nouvelle avec les mêmes réglages
-// parties difficiles : grande grille, ou six pierres et plus
-const hard=()=>!R.make&&(R.kinds.length>5||(R.g||[10,8])[0]*(R.g||[10,8])[1]>80),COST=3,keyOf=g=>[g.k,g.o,g.r,g.c].join();
-// juste = même pierre, même sens, même place que dans la mine ; le résultat reste attaché à cette position
-function verify(){const N=R.prop.filter(g=>R.chk?.[keyOf(g)]==null);if(!N.length)return;const M=new Set(R.mine.map(keyOf));R.chk={...R.chk};for(const g of R.prop)R.chk[keyOf(g)]=M.has(keyOf(g));
- const ok=R.prop.filter(g=>R.chk[keyOf(g)]).length,no=R.prop.length-ok;R.q+=COST;R.sel=-1;R.log.push({v:[ok,no]});R.msg=`${ok} bien posée${ok>1?'s':''}, ${no} mal posée${no>1?'s':''}. ${COST} questions de plus au compteur.`}
+const keyOf=g=>[g.k,g.o,g.r,g.c].join();
+// après une proposition perdue : juste = même pièce, même sens, même place ; la marque reste attachée à cette position
+function lose(){const M=new Set(R.mine.map(keyOf));R.chk={...R.chk};for(const g of R.prop)R.chk[keyOf(g)]=M.has(keyOf(g));const no=R.prop.filter(g=>!R.chk[keyOf(g)]).length,ok=R.prop.length-no;
+ R.err=(R.err||0)+1;R.sel=-1;R.pick=null;R.log.push({g:R.prop.map(g=>({...g}))});R.msg=`${no} pièce${no>1?'s':''} mal placée${no>1?'s':''}, marquée${no>1?'s':''} d'une croix rouge.`;run(false);keep();draw();onClose=()=>run(true);
+ open(`<h2>Perdu</h2><p><b>${ok} pièce${ok>1?'s':''} bien placée${ok>1?'s':''}, ${no} mal placée${no>1?'s':''}.</b> Elles sont marquées sur la grille.</p><p>Tu peux corriger et proposer à nouveau, mais il ne reste qu'une étoile à gagner.</p><button class="b" data-do="x">Corriger ma grille</button><button class="g" data-do="sol">Voir la solution</button><button class="g" data-do="quit">Quitter la partie</button>`)}
 const badge=g=>{const v=R.chk?.[keyOf(g)];if(v==null)return'';const s=OR[g.k][g.o],f=s.c.find(c=>!c[2]||c[2]===5);let x,y;
  if(f){x=f[1]+.5;y=f[0]+.5}else if(g.k==='b'){x=(s.p[0][0]+s.p[3][0])/2;y=(s.p[0][1]+s.p[3][1])/2}else{x=s.p.reduce((a,p)=>a+p[0],0)/s.p.length;y=s.p.reduce((a,p)=>a+p[1],0)/s.p.length}
  x=O+(x+g.c)*C;y=O+(y+g.r)*C;return`<g pointer-events="none" role="img" aria-label="${BASE[g.k].n} ${v?'bien':'mal'} posée"><circle cx="${x}" cy="${y}" r="3.3" fill="${v?'#15803d':'#b3122f'}" stroke="#fff" stroke-width=".7"/><path d="${v?`M${x-1.5} ${y+.1}l1.1 1.2l2 -2.5`:`M${x-1.2} ${y-1.2}l2.4 2.4m0 -2.4l-2.4 2.4`}" fill="none" stroke="#fff" stroke-width=".95" stroke-linecap="round" stroke-linejoin="round"/></g>`};
-const askSol=()=>open('<h2>Voir la solution ?</h2><p>La mine sera dévoilée et la partie se terminera sans étoile.</p>'+(road()&&!P[R.lv]?'<p><b>Ce niveau restera définitivement sans étoile</b>, mais le suivant se débloque.</p>':'')+'<button class="b" data-do="x">Continuer à chercher</button><button class="g" data-do="give" data-ok="1">Voir la solution</button>');
-const road=()=>R.lv>=0&&R.re!==2;
-const restart=()=>open(road()?`<h2>Recommencer ?</h2><p>La grille, les croix et l'historique sont vidés. La mine reste la même.</p><p>Tes ${R.q} question${R.q>1?'s':''} et ton chrono continuent, pour que les scores restent comparables. Reposer une question déjà posée est gratuit.</p><button class="b" data-do="same">Vider et recommencer</button><button class="g" data-do="x">Continuer la partie</button>`
- :`<h2>Recommencer ?</h2><p>Tes questions, tes gemmes posées, tes croix et le chrono repartent à zéro.</p><button class="b" data-do="same">La même mine</button>${R.lv===-1||R.lv===-4?'<button class="g" data-do="again">Une autre mine</button>':''}<button class="g" data-do="x">Continuer la partie</button>`);
-const DO={x(){dlg.close()},impr(){shut();keep();R=A.x;play()},
- impn(b){b.disabled=true;b.textContent='Je creuse la mine…';setTimeout(()=>{shut();keep();begin(impK(),1,-4,BIG)},60)},
- impt(b){const k=b.dataset.k,y=dlg.scrollTop;FREE.imp[k]=!FREE.imp[k];keep();impossible();dlg.scrollTop=y;$('sh').querySelector(`[data-do=impt][data-k=${k}]`).focus()},back(){shut();keep();R=Z;play()},sol(){askSol()},ren(){restart()},
+const askSol=()=>open('<h2>Voir la solution ?</h2><p>La mine sera dévoilée et la partie se terminera sans étoile.</p>'+(road()&&!sc()[ix()]?'<p><b>Il restera définitivement sans étoile</b>, mais le suivant se débloque.</p>':'')+'<button class="b" data-do="x">Continuer à chercher</button><button class="g" data-do="give" data-ok="1">Voir la solution</button>');
+const restart=()=>open(road()&&isP()?`<h2>Recommencer ?</h2><p>La grille et les croix sont vidées, les rayons restent. Ton chrono continue.</p><button class="b" data-do="same">Vider et recommencer</button><button class="g" data-do="x">Continuer la partie</button>`:road()?`<h2>Recommencer ?</h2><p>La grille, les croix et l'historique sont vidés. La mine reste la même.</p><p>Tes ${R.q} question${R.q>1?'s':''} et ton chrono continuent, pour que les scores restent comparables. Reposer une question déjà posée est gratuit.</p><button class="b" data-do="same">Vider et recommencer</button><button class="g" data-do="x">Continuer la partie</button>`
+ :`<h2>Recommencer ?</h2><p>Tes questions, tes gemmes posées, tes croix et le chrono repartent à zéro.</p><button class="b" data-do="same">La même mine</button>${R.lv===-1?'<button class="g" data-do="again">Une autre mine</button>':''}<button class="g" data-do="x">Continuer la partie</button>`);
+const DO={x(){dlg.close()},back(){shut();keep();R=Z;play()},sol(){askSol()},ren(){restart()},
  // après la fin : la même mine pour quelqu'un d'autre, sans toucher aux étoiles de la route
- pass(){const b=R.win?{q:R.q,t:Math.floor(R.el/1000)}:R.bat;shut();R={...R,re:2,bat:b,win:0,asked:[],log:[],x:[],sup:[],prop:[],q:0,el:0,at:0,last:null,pick:null,sel:-1,ss:0,pen:0,msg:'',end:0,err:0,lost:0,chk:null};keep();draw();scrollTo(0,0);onClose=()=>run(true);
-  open(`<h2>À toi de jouer</h2><p>Passe l'appareil : la mine est cachée à nouveau, au même endroit.</p>${b?`<p><b>À battre :</b> ${b.q} question${b.q>1?'s':''} en ${fmt(b.t)}.</p>`:''}${R.lv>=0?'<p>Cette partie ne change pas le score du niveau.</p>':''}<p>Le chrono démarre quand tu appuies.</p><button class="b" data-do="x">Je suis prêt</button>`)},
- same(){shut();const o=road()?{asked:R.asked,q:R.q,el:el(),chk:R.chk}:{};R={...R,...fresh(o)};keep();play()},
+ pass(){const b=R.win?{q:R.q,t:Math.floor(R.el/1000)}:R.bat;shut();R={...R,re:2,bat:b,win:0,asked:[],log:given(),x:[],sup:[],prop:[],q:0,el:0,at:0,last:null,pick:null,sel:-1,ss:0,pen:0,msg:'',end:0,err:0,lost:0,chk:null};keep();draw();scrollTo(0,0);onClose=()=>run(true);
+  open(`<h2>À toi de jouer</h2><p>Passe l'appareil : la mine est cachée à nouveau, au même endroit.</p>${b?`<p><b>À battre :</b> ${isP()?'':`${b.q} question${b.q>1?'s':''} en `}${fmt(b.t)}.</p>`:''}${R.lv>=0||isP()?'<p>Cette partie ne change pas le score du niveau.</p>':''}<p>Le chrono démarre quand tu appuies.</p><button class="b" data-do="x">Je suis prêt</button>`)},
+ same(){shut();const o=road()?{asked:R.asked,q:R.q,el:el(),err:R.err}:{};o.log=given();R={...R,...fresh(o)};keep();play()},
  async maj(b){const dire=m=>{const e=$('majm');if(e)e.textContent=m};if(b.disabled)return;b.disabled=true;dire('Je regarde…');
   try{const frais=f=>fetch(f+'?maj='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(r.status);return r});
    const v=await(await frais('version.json')).json();if(v.version<=VERSION){b.disabled=false;return dire('Tu as déjà la dernière version.')}
@@ -417,32 +534,36 @@ const DO={x(){dlg.close()},impr(){shut();keep();R=A.x;play()},
    if(window.caches)for(const k of(await caches.keys()).filter(k=>k.startsWith('filon-'))){const c=await caches.open(k);await c.put('index.html',await frais('index.html'))}
    try{const g=await navigator.serviceWorker?.getRegistration();if(g)await g.update()}catch(e){}
    location.replace('./?maj='+v.version)
-  }catch(e){b.disabled=false;dire('Mise à jour impossible : vérifie ta connexion internet.')}},go(b){shut();level(+b.dataset.i)},
+  }catch(e){b.disabled=false;dire('Mise à jour impossible : vérifie ta connexion internet.')}},go(b){shut();level(+b.dataset.i)},gop(b){shut();problem(+b.dataset.i)},
  async cop(){const s=R.win?` Mon score : ${R.q} question${R.q>1?'s':''} en ${fmt(R.el/1000)}.`:'',t=`Défi ORAPA. Code : ${myCode()}.${s} Dans l'appli : Libre, puis colle le code. https://titouanlrdn.github.io/filon/`;
   try{await navigator.clipboard.writeText(t);$('cdm').textContent='Copié, tu peux le coller dans un message.'}catch(e){$('cdm').textContent='Copie impossible : recopie le code à la main.'}},
- duel(){const d=dec($('cin').value);if(d){shut();duel(d)}else $('cer').textContent='Ce code ne correspond à aucune mine. Vérifie-le.'},
+ duel(){const pm=$('cin').value.match(/probl[eè]me[\s-]*(\d+)/i);if(pm){const i=pm[1]-1;if(!PB[i])$('cer').textContent='Ce problème n\'existe pas.';else if(i>nextPb()&&!PS[i])$('cer').textContent='Tu n\'as pas encore débloqué ce problème.';else{shut();askP(i)}return}
+  const d=dec($('cin').value);if(d){shut();duel(d)}else $('cer').textContent='Ce code ne correspond à aucune mine. Vérifie-le.'},
  crea(){shut();const g=FREE.g.split('x').map(Number);setSize(g);R={make:1,g,lv:-2,kinds:[],asked:[],log:[],x:[],sup:[],pen:0,ss:0,q:0,el:0,at:0,prop:[],last:null,pick:null,sel:-1,end:0,msg:''};keep();play()},
  inc(b){FREE.n[b.dataset.k]++;keep();free()},dec(b){FREE.n[b.dataset.k]--;keep();free()},siz(b){FREE.g=b.dataset.g;keep();$('crh')?creer():free()},dif(b){FREE.p=+b.dataset.p;keep();free()},
  fgo(){const k=KINDS.flatMap(k=>Array(FREE.n[k]).fill(k));if(begin(k,FREE.p,-1,FREE.g.split('x').map(Number)))shut();else $('ferr').hidden=false},
- quit(){shut();run(false);home()},
+ quit(){shut();run(false);home(whence())},
  give(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Sûr ? La partie sera perdue';return}shut();finish(false)},
  rl(){onClose=()=>run(true)&&0;rules()},
- next(){shut();const i=R.lv+1;R=null;keep();home();ask(i)},again(){const{kinds,p,lv,g}=R;shut();begin(kinds,p,lv,g||[10,8])},
- home(){shut();if(off())Z=null;R=null;keep();home();scrollTo(0,0)},crn(){shut();R=null;keep();home();creer()},comp(){shut();R=null;keep();home();free()},see(){shut()}};
+ next(){shut();const i=ix()+1,p=isP();R=null;keep();home(p?'p':'c');p?askP(i):ask(i)},again(){const{kinds,p,lv,g}=R;shut();begin(kinds,p,lv,g||[10,8])},
+ home(){shut();const v=whence();if(off())Z=null;R=null;keep();home(v)},crn(){shut();R=null;keep();home();creer()},comp(){shut();R=null;keep();home();free()},see(){shut()}};
 
 // création : R.make tant que le créateur pose ses gemmes, puis une partie ordinaire (lv -2) avec sa mine
 const full=()=>R.prop.length>=9,cnt=k=>R.prop.filter(g=>g.k===k).length;
 const makeErr=()=>conflicts(R.prop).size?'Deux gemmes se gênent : elles ne peuvent ni se superposer ni se toucher par un bord en biais.':hiddenGems(R.prop).length?"Une gemme n'est visible d'aucun bord. Déplace-la.":'';
 function hide(){const mine=R.prop.map(({k,o,r,c})=>({k,o,r,c})),kinds=KINDS.flatMap(k=>Array(cnt(k)).fill(k));
  R={lv:-2,kinds,p:.5,g:R.g,mine,tg:target(kinds,.5,R.g),asked:[],log:[],x:[],sup:[],pen:0,ss:0,q:0,el:0,at:0,prop:[],last:null,pick:null,sel:-1,end:0};keep();draw();scrollTo(0,0);onClose=()=>run(true);
- open(`<h2>Mine cachée</h2><p>Passe l'appareil à l'autre joueur. Il doit retrouver ${kinds.length>1?'ces '+kinds.length+' gemmes':'cette gemme'} :</p><div class="inv">${kinds.map(k=>`<span>${icon(k)}</span>`).join('')}</div><p>Le chrono démarre quand il appuie.</p><button class="b" data-do="x">Je suis prêt</button><p>Ou envoie-lui le code pour qu'il joue sur son téléphone :</p>${codeBox()}<button class="g" data-do="home">Retour à la route</button>`)}
+ open(`<h2>Mine cachée</h2><p>Passe l'appareil à l'autre joueur. Il doit retrouver ${kinds.length>1?'ces '+kinds.length+' gemmes':'cette gemme'} :</p><div class="inv">${kinds.map(k=>`<span>${icon(k)}</span>`).join('')}</div><p>Le chrono démarre quand il appuie.</p><button class="b" data-do="x">Je suis prêt</button><p>Ou envoie-lui le code pour qu'il joue sur son téléphone :</p>${codeBox()}<button class="g" data-do="home">Accueil</button>`)}
 /* partie */
-function play(){setSize(R.g);$('home').hidden=true;$('game').hidden=false;scrollTo(0,0);run(true);draw()}
+function play(){setSize(R.g);zoom(false);$('home').hidden=$('way').hidden=true;$('game').hidden=false;scrollTo(0,0);run(true);draw()}
 // quitter : la partie est gardée, on revient à l'accueil et on peut aller n'importe où
-$('quit').onclick=()=>{if(R.end)R=null;else run(false);keep();home();scrollTo(0,0)};
+$('quit').onclick=()=>{const v=whence();if(R.end)R=null;else run(false);keep();home(v)};
+function zoom(on){$('bz').classList.toggle('on',on);$('zm').setAttribute('aria-pressed',on)}
+const zoomed=()=>$('bz').classList.contains('on');
+$('zm').onclick=()=>{zoom(!zoomed());if(zoomed()){const b=$('bz');b.scrollTo((b.scrollWidth-b.clientWidth)/2,(b.scrollHeight-b.clientHeight)/2)}};
 $('pause').onclick=()=>{if(R.end){result();return}run(false);onClose=()=>run(true);
- open(`<h2>Pause</h2><p>Le chrono est arrêté : ${fmt(el()/1000)}, ${R.q} question${R.q>1?'s':''}.</p><button class="b" data-do="x">Reprendre</button><button class="g" data-do="ren">Recommencer</button><button class="g" data-do="rl">Règles et mélanges</button><button class="g" data-do="quit">Quitter la partie</button><button class="g" data-do="sol">Voir la solution</button>`)};
-const tick=()=>{if(!R||R.make||$('game').hidden)return;const s=el()/1000;$('tm').textContent=fmt(s);const g=$('g3');if(g)g.className=s>R.tg.t?'off':''};
+ open(`<h2>Pause</h2><p>Le chrono est arrêté : ${fmt(el()/1000)}${isP()?'':`, ${R.q} question${R.q>1?'s':''}`}.</p><button class="b" data-do="x">Reprendre</button><button class="g" data-do="ren">Recommencer</button><button class="g" data-do="rl">Règles et mélanges</button><button class="g" data-do="quit">Quitter la partie</button><button class="g" data-do="sol">Voir la solution</button>`)};
+const tick=()=>{if(!R||R.make||$('game').hidden)return;const s=el()/1000;$('tm').textContent=fmt(s);const g=$('g3');if(g)g.className=s>R.tg.t?'off':g.dataset.x};
 setInterval(tick,500);setInterval(()=>R&&R.at&&keep(),5000);
 addEventListener('pagehide',keep);document.addEventListener('visibilitychange',keep);
 
@@ -470,7 +591,8 @@ function board(){
  let h=`<rect x="${O}" y="${O}" width="${W*10}" height="${H*10}" rx="1.5" fill="#4b2f52"/><path d="${[...Array(W-1)].map((_,i)=>`M${O+10*i+10} ${O}v${H*10}`).join('')}${[...Array(H-1)].map((_,i)=>`M${O} ${O+10*i+10}h${W*10}`).join('')}" stroke="#7d5a80" stroke-width=".35"/>`;
  const prop=!R.end,bad=prop?conflicts(R.prop):0;
  if(R.end)h+=R.mine.map(g=>poly(g)).join('');
- if(prop)for(let q=0;q<W*H;q++){const x=O+q%W*C,y=O+Math.floor(q/W)*C,on=R.x.includes(q);h+=`<rect data-q="${q}" x="${x}" y="${y}" width="10" height="10" fill="${on?'#2b1830':'transparent'}" style="cursor:crosshair"/>`;if(on)h+=`<path d="M${x+2.8} ${y+2.8}l4.4 4.4m0 -4.4l-4.4 4.4" stroke="#d9bfc9" stroke-width=".9" stroke-linecap="round" pointer-events="none"/>`}
+ const one=W*H>170,X=new Set(R.x);if(prop&&one)h+=`<rect data-q="-1" x="${O}" y="${O}" width="${W*10}" height="${H*10}" fill="transparent" style="cursor:crosshair"/>`;
+ if(prop)for(let q=0;q<W*H;q++){const x=O+q%W*C,y=O+Math.floor(q/W)*C,on=X.has(q);if(one&&!on)continue;h+=`<rect data-q="${q}" x="${x}" y="${y}" width="10" height="10" fill="${on?'#2b1830':'transparent'}" style="cursor:crosshair"/>`;if(on)h+=`<path d="M${x+2.8} ${y+2.8}l4.4 4.4m0 -4.4l-4.4 4.4" stroke="#d9bfc9" stroke-width=".9" stroke-linecap="round" pointer-events="none"/>`}
  if(prop&&!R.make)h+=R.sup.map((g,i)=>{const x=OR[g.k][g.o],on=R.ss&&i===R.sel;return`<polygon data-s="${i}" points="${x.p.map(([a,b])=>[O+(a+g.c)*C,O+(b+g.r)*C]).join(' ')}" fill="${FILL[g.k]}" fill-opacity="${g.k==='T'?.5:.28}" stroke="${on?'#ffd34d':g.k==='T'||g.k==='N'?'#fff':FILL[g.k]}" stroke-width="${on?1.1:.7}" stroke-dasharray="1.8 1.3" stroke-linejoin="round" style="cursor:grab"/>${GL(g.k,O+g.c*C,O+g.r*C,C)}`}).join('');
  if(prop)h+=R.prop.map((g,i)=>poly(g,i,bad.has(i)?'bad':!R.ss&&i===R.sel?'sel':'ok')).join('');
  if(R.end&&R.pick!=null)h+=trail(R.pick);
@@ -486,7 +608,7 @@ const MIX=[3,5,6,9,10,12,7,11,13,14,15],BASEC=[1,2,4,8];
 function mixBar(){$('mx').hidden=!!R.make;const l=R.end?(R.pick==null?null:shoot(R.mine,R.pick)):R.last;
  $('mx').innerHTML=MIX.map(m=>`<span class="${l&&l.x>=0&&l.m===m?'on':''}"><i style="background:${COL[m]}"></i><em>${BASEC.filter(c=>m&c).map(c=>`<u style="background:${COL[c]}"></u>`).join('')}</em><b>${NOM[m]}</b></span>`).join('')}
 $('mx').onclick=()=>open(`<h2>Les mélanges</h2>${mixes()}<button class="b" data-do="x">Revenir à la partie</button>`);
-const codeNow=()=>R.make?(R.prop.length&&!makeErr()?pretty(enc(R.prop,R.g||[10,8])):''):myCode();
+const codeNow=()=>isP()?'PROBLEME-'+(R.pz+1):R.make?(R.prop.length&&!makeErr()?pretty(enc(R.prop,R.g||[10,8])):''):myCode();
 const copyText=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok}};
 let cdT=0;$('cdb').onclick=async()=>{const ok=await copyText(codeNow());$('cdc').textContent=ok?'Copié':'Copie impossible';clearTimeout(cdT);cdT=setTimeout(()=>$('cdc').textContent='',1800)};
 function draw(){
@@ -494,30 +616,35 @@ function draw(){
  mixBar();
  $('mod').hidden=!!(R.make||R.end);$('inv').classList.toggle('sup',!!R.pen&&!R.end);$('mod').className='seg pl';
  $('mod').innerHTML=[['Poser pour de bon',0],['Supposition',1]].map(([t,p])=>`<button data-pen="${p}" aria-pressed="${(R.pen||0)===p}">${t}</button>`).join('');
- if(R.make){$('ttl').textContent='Création';$('qn').textContent=$('tm').textContent='';$('pause').hidden=true;
+ if(R.make){$('zm').hidden=W<11&&H<11;$('ttl').textContent='Création';$('qn').textContent=$('tm').textContent='';$('pause').hidden=true;
   $('goal').textContent=`${R.prop.length} gemme${R.prop.length>1?'s':''} sur 9`;
   $('inv').innerHTML=['R','J','B','W','w','T','N','Q','r','j','b','h'].map(k=>{const no=full()||cnt(k)>2;return`<button data-add="${k}" class="${no?'used':''}" ${no?'disabled':''} aria-label="${BASE[k].n} : faire glisser sur la grille">${icon(k)}</button>`}).join('');
   board();const er=makeErr();$('ans').innerHTML=`<p class="w">${er||R.msg||(R.prop.length?'Touche une gemme pour la sélectionner, puis encore pour la tourner. Sors-la de la grille pour la retirer.':'Fais glisser les gemmes de ton choix sur la grille.')}</p>`;
   $('act').innerHTML=`<button class="b" data-a="hide" ${R.prop.length&&!er?'':'disabled'}>Cacher la mine</button>${tools()}<button class="g" data-a="clr" ${R.prop.length?'':'disabled'}>Tout retirer</button>`;$('log').innerHTML='';return}
- $('ttl').textContent=R.lv===-4?'Impossible':R.lv===-3?'Défi':R.lv===-2?'Création':R.lv<0?'Mode libre':'Niveau '+(R.lv+1);$('qn').textContent=R.q+' q.';$('qn').setAttribute('aria-label',R.q+' questions');$('pause').hidden=false;$('pause').innerHTML=R.end?'Bilan':'<span class="pz"></span>';
- $('goal').innerHTML=`<span class="${R.q>R.tg.q?'off':''}">★ ${R.tg.q} questions au plus</span><span id="g3">★ ${R.tg.t/60} minutes au plus</span>${big()?`<span>Erreurs : ${R.err||0} sur 2</span>`:''}`;
+ $('zm').hidden=W<11&&H<11;$('ttl').textContent=isP()?'Problème '+(R.pz+1):R.lv===-3?'Défi':R.lv===-2?'Création':R.lv<0?'Mode libre':'Niveau '+(R.lv+1);$('qn').textContent=isP()?'':R.q+' q.';$('qn').setAttribute('aria-label',R.q+' questions');$('pause').hidden=false;$('pause').innerHTML=R.end?'Bilan':'<span class="pz"></span>';
+ const one1=R.err?'off':'';$('goal').innerHTML=isP()?`<span class="${one1}">★ du premier coup</span><span id="g3" data-x="${one1}">★ en ${R.tg.t/60} minutes au plus</span>`:`<span class="${R.err||R.q>R.tg.q?'off':''}">★ ${R.tg.q} questions au plus</span><span id="g3" data-x="${one1}">★ ${R.tg.t/60} minutes au plus</span>`;
  const prop=!R.end,left={},ln=R.pick??R.last?.e;R.prop.forEach(g=>left[g.k]=(left[g.k]||0)+1);
- $('inv').innerHTML=big()?KINDS.filter(k=>R.kinds.includes(k)).map(k=>{const n=R.kinds.filter(x=>x===k).length,u=n-(left[k]||0);return prop?`<button data-add="${k}" data-n="×${R.pen?n:u}" class="${!R.pen&&!u?'used':''}" ${!R.pen&&!u?'disabled':''} aria-label="${BASE[k].n}, ${u} à poser : faire glisser sur la grille">${icon(k)}</button>`:`<span data-n="×${n}">${icon(k)}</span>`}).join(''):R.kinds.map(k=>{if(!prop)return`<span>${icon(k)}</span>`;const u=!R.pen&&left[k]>0;if(u)left[k]--;return`<button data-add="${k}" class="${u?'used':''}" ${u?'disabled':''} aria-label="${BASE[k].n} : faire glisser sur la grille">${icon(k)}</button>`}).join('');
+ $('inv').innerHTML=R.kinds.length>9?KINDS.filter(k=>R.kinds.includes(k)).map(k=>{const n=R.kinds.filter(x=>x===k).length,u=n-(left[k]||0);return prop?`<button data-add="${k}" data-n="×${R.pen?n:u}" class="${!R.pen&&!u?'used':''}" ${!R.pen&&!u?'disabled':''} aria-label="${BASE[k].n}, ${u} à poser : faire glisser sur la grille">${icon(k)}</button>`:`<span data-n="×${n}">${icon(k)}</span>`}).join(''):R.kinds.map(k=>{if(!prop)return`<span>${icon(k)}</span>`;const u=!R.pen&&left[k]>0;if(u)left[k]--;return`<button data-add="${k}" class="${u?'used':''}" ${u?'disabled':''} aria-label="${BASE[k].n} : faire glisser sur la grille">${icon(k)}</button>`}).join('');
  board();answer();
  $('act').innerHTML=R.end?'<button class="b" data-a="bilan">Bilan de la partie</button>':
- `<button class="b" data-a="fire" ${R.pick==null?'disabled':''}>${R.pick==null?'Choisis une entrée':"Envoyer l'onde en "+LAB(R.pick)}</button>${tools()}${ln==null?'':`<button class="g" style="flex-basis:100%" data-a="line">${lineOf(ln).every(q=>R.x.includes(q))?'Débarrer':'Barrer'} ${lineName(ln)}</button>`}${R.prop.length===R.kinds.length&&!conflicts(R.prop).size?'<button class="b" data-a="ok">Vérifier ma solution</button>':''}${hard()?`<button class="g" style="flex-basis:100%" data-a="chk" ${R.prop.some(g=>R.chk?.[keyOf(g)]==null)?'':'disabled'}>Vérifier les pièces posées (+${COST} q.)</button>`:''}<div class="cl">Effacer<button class="g" data-a="clr" ${R.prop.length?'':'disabled'}>Gemmes</button><button class="g" data-a="cls" ${R.sup.length?'':'disabled'}>Suppositions</button><button class="g" data-a="clx" ${R.x.length?'':'disabled'}>Croix</button></div><button class="g" data-a="ren">Recommencer</button><button class="g" data-a="sol">Voir la solution</button>`;
+ `${isP()?'':`<button class="b" data-a="fire" ${R.pick==null?'disabled':''}>${R.pick==null?'Choisis une entrée':"Envoyer l'onde en "+LAB(R.pick)}</button>`}${tools()}${okBtn()}${ln==null?'':`<button class="g" style="flex-basis:100%" data-a="line">${lineOf(ln).every(q=>R.x.includes(q))?'Débarrer':'Barrer'} ${lineName(ln)}</button>`}${isP()&&voids().some(q=>!R.x.includes(q))?'<button class="g" style="flex-basis:100%" data-a="void">Barrer les lignes traversées tout droit</button>':''}<div class="cl">Effacer<button class="g" data-a="clr" ${R.prop.length?'':'disabled'}>Pièces</button><button class="g" data-a="cls" ${R.sup.length?'':'disabled'}>Suppositions</button><button class="g" data-a="clx" ${R.x.length?'':'disabled'}>Croix</button></div><button class="g" data-a="ren">Recommencer</button><button class="g" data-a="sol">Voir la solution</button>`;
  logs();tick()}
+const okBtn=()=>{const n=R.kinds.length-R.prop.length,bad=conflicts(R.prop).size;return!n&&!bad?'<button class="b" data-a="ok">Proposer ma grille</button>':isP()?`<button class="b" disabled>${n?`Encore ${n} pièce${n>1?'s':''} à placer`:'Deux pièces se gênent'}</button>`:''};
+// rayon transparent ressorti juste en face : sa ligne est vide, sauf si une pièce sans couleur a pu le dévier
+const voids=()=>R.kinds.some(k=>k==='T'||k==='Q')?[]:[...new Set(R.log.flatMap(l=>{if(l.g||l.v||l.x<0||l.m||l.x===l.e)return[];const a=lineOf(l.e);return a.join()===lineOf(l.x).join()?a:[]}))];
 // historique : chaque onde posée, et chaque proposition fausse, que l'on peut rouvrir
-function logs(){let n=0;$('log').innerHTML=R.log.length?'<h2>Historique</h2>'+R.log.map((l,i)=>l.v?`<div class="vl"><span><b>Pièces vérifiées</b>${l.v[0]} bien posée${l.v[0]>1?'s':''}, ${l.v[1]} mal posée${l.v[1]>1?'s':''}</span></div>`:l.g?`<button data-l="${i}" ${R.end?'disabled':''}><b>Proposition ${++n} : fausse</b><span>Revoir</span></button>`:`<div><i class="${l.m||l.x<0?'':'trans'}" style="${l.x<0?'background:#000':l.m?'background:'+COL[l.m]:''}"></i><span><b>${LAB(l.e)} → ${l.x<0?'rien':LAB(l.x)}</b>${l.x<0?'signal absorbé':NOM[l.m]}</span></div>`).join(''):''}
-$('log').onclick=e=>{const b=e.target.closest('[data-l]');if(!b||R.end)return;R.prop=R.log[+b.dataset.l].g.map(g=>({...g}));R.ss=0;R.sel=-1;R.msg='Proposition déjà essayée : elle est fausse.';keep();draw();scrollTo(0,0)};
+function logs(){let n=0;$('log').innerHTML=R.log.length?`<h2>${isP()?`Rayons donnés : ${R.log.filter(l=>!l.g).length}`:'Historique'}</h2>`+R.log.map((l,i)=>l.v?`<div class="vl"><span><b>Pièces vérifiées</b>${l.v[0]} bien posée${l.v[0]>1?'s':''}, ${l.v[1]} mal posée${l.v[1]>1?'s':''}</span></div>`:l.g?`<button data-l="${i}" ${R.end?'disabled':''}><b>Proposition ${++n} : perdue</b><span>Revoir</span></button>`:`<div ${isP()?`data-r="${l.e}" class="${R.pick===l.e||R.pick!=null&&R.pick===l.x?'on':''}"`:''}><i class="${l.m||l.x<0?'':'trans'}" style="${l.x<0?'background:#000':l.m?'background:'+COL[l.m]:''}"></i><span><b>${LAB(l.e)} → ${l.x<0?'rien':LAB(l.x)}</b>${l.x<0?'signal absorbé':NOM[l.m]}</span></div>`).join(''):''}
+$('log').onclick=e=>{const y=e.target.closest('[data-r]');if(y){choose(+y.dataset.r);scrollTo({top:0,behavior:'smooth'});return}const b=e.target.closest('[data-l]');if(!b||R.end)return;R.prop=R.log[+b.dataset.l].g.map(g=>({...g}));R.ss=0;R.sel=-1;R.msg='Proposition déjà essayée et perdue.';keep();draw();scrollTo(0,0)};
 const say=(a)=>a.x<0?`<div class="sw" style="background:#000"></div><div><strong>${LAB(a.e)} → rien</strong>signal absorbé${a.free?' (déjà posée, gratuite)':''}</div>`:`<div class="sw ${a.m?'':'trans'}" style="${a.m?'background:'+COL[a.m]:''}"></div><div><strong>${LAB(a.e)} → ${LAB(a.x)}</strong>${NOM[a.m]}${a.free?' (déjà posée, gratuite)':''}</div>`;
 function answer(){let h;
  if(R.end)h=R.pick==null?'<p class="w">Touche une entrée pour voir le trajet de son onde. Il change de couleur à chaque gemme touchée.</p>':say({e:R.pick,...shoot(R.mine,R.pick)});
+ else if(isP()&&!R.msg){const L=R.pick==null?[]:R.log.filter(l=>!l.g&&(l.e===R.pick||l.x===R.pick));h=R.pick==null?'<p class="w">Les flèches autour de la grille sont tous les rayons donnés. Une seule disposition les explique tous. Touche une flèche pour la lire.</p>':L.length?L.map(say).join(''):`<p class="w">Aucun rayon donné en ${LAB(R.pick)}.</p>`}
  else h=R.msg?`<p class="w">${R.msg}</p>`:R.last?say(R.last):'<p class="w">Choisis un point du bord et envoie une onde. Fais glisser les gemmes sur la grille pour raisonner.</p>';
  $('ans').innerHTML=h}
 
-$('bd').addEventListener('click',e=>{const g=e.target.closest('[data-e]');if(!g||R.make)return;R.pick=+g.dataset.e;draw()});
-$('bd').addEventListener('keydown',e=>{const g=e.target.closest?.('[data-e]');if(g&&!R.make&&(e.key==='Enter'||e.key===' ')){e.preventDefault();R.pick=+g.dataset.e;draw()}});
+const choose=e=>{if(isP()&&!R.end){R.pick=R.pick===e?null:e;R.msg='';R.last=R.pick==null?null:R.log.find(l=>!l.g&&(l.e===e||l.x===e))||null}else R.pick=e;draw()};
+$('bd').addEventListener('click',e=>{const g=e.target.closest('[data-e]');if(!g||R.make)return;choose(+g.dataset.e)});
+$('bd').addEventListener('keydown',e=>{const g=e.target.closest?.('[data-e]');if(g&&!R.make&&(e.key==='Enter'||e.key===' ')){e.preventDefault();choose(+g.dataset.e)}});
 const autoPlace=k=>{let best=null;
  for(let o=0;o<OR[k].length&&!best;o++){const s=OR[k][o];for(let r=0;r<=H-s.h&&!best;r++)for(let c=0;c<=W-s.w;c++){const g={k,o,r,c};if(!conflicts([...R.prop,g]).size){best=g;break}}}
  const L=R.pen?R.sup:R.prop;L.push(best||{k,o:0,r:0,c:0});R.sel=L.length-1;R.ss=R.pen;R.msg='';keep();draw()};
@@ -530,23 +657,24 @@ const tools=()=>{const g=cur();return g?`<div class="tl"><button data-a="rot">To
 let drag=null,paint=null;
 // barrer : un appui barre ou débarre une case, un glissé en traite plusieurs
 const mark=(q,on)=>{const i=R.x.indexOf(q);if(on&&i<0)R.x.push(q);if(!on&&i>=0)R.x.splice(i,1)};
-addEventListener('pointermove',e=>{if(!paint||e.pointerId!==paint.id)return;const[x,y]=at(e),c=Math.floor(x),r=Math.floor(y);if(c<0||r<0||c>=W||r>=H||r*W+c===paint.q&&paint.done)return;
+addEventListener('pointermove',e=>{if(!paint||e.pointerId!==paint.id||zoomed()&&e.pointerType!=='mouse')return;const[x,y]=at(e),c=Math.floor(x),r=Math.floor(y);if(c<0||r<0||c>=W||r>=H||r*W+c===paint.q&&paint.done)return;
  const r0=Math.floor(paint.q/W),c0=paint.q%W,n=Math.max(Math.abs(r-r0),Math.abs(c-c0),1);for(let i=0;i<=n;i++)mark(Math.round(r0+(r-r0)*i/n)*W+Math.round(c0+(c-c0)*i/n),paint.on);paint.q=r*W+c;paint.done=true;board()});
 const unpaint=e=>{if(!paint||e.pointerId!==paint.id)return;const p=paint;paint=null;if(!R)return;if(!p.done&&e.type==='pointerup')mark(p.q,p.on);keep();draw()};
 addEventListener('pointerup',unpaint);addEventListener('pointercancel',unpaint);
 // toute la ligne ou la colonne d'une entrée
 const lineOf=e=>{const[r,c,d]=start(e);return d%2?[...Array(W)].map((_,i)=>r*W+i):[...Array(H)].map((_,i)=>i*W+c)};
-const lineName=e=>{const[r,c,d]=start(e);return d%2?'la ligne '+String.fromCharCode(65+r):'la colonne '+(c+1)};
+const lineName=e=>{const[r,c,d]=start(e);return d%2?'la ligne '+LET(r):'la colonne '+(c+1)};
 const at=e=>{const b=$('bd').getBoundingClientRect(),v=pad(),u=b.width/(W*10+40+2*v);return[((e.clientX-b.left)/u-v-O)/C,((e.clientY-b.top)/u-v-O)/C,u*C]};
 const grab=(e,g,gx,gy,fresh,l)=>{drag={g,l,gx,gy,fresh,x0:e.clientX,y0:e.clientY,mv:false,id:e.pointerId}};
-$('bd').addEventListener('pointerdown',e=>{if(!R||R.end||e.button)return;const t=e.target.closest('[data-g],[data-s]'),q=e.target.closest('[data-q]');if(q){if(R.make)return;const n=+q.dataset.q;paint={on:!R.x.includes(n),id:e.pointerId,q:n,done:false};return}if(!t)return;const l=t.dataset.s?R.sup:R.prop,g=l[+(t.dataset.s||t.dataset.g)],[x,y]=at(e);grab(e,g,x-g.c,y-g.r,false,l)});
+$('bd').addEventListener('pointerdown',e=>{if(!R||R.end||e.button)return;const t=e.target.closest('[data-g],[data-s]'),q=e.target.closest('[data-q]');if(q){if(R.make)return;let n=+q.dataset.q;if(n<0){const[x,y]=at(e);n=Math.min(H-1,Math.max(0,Math.floor(y)))*W+Math.min(W-1,Math.max(0,Math.floor(x)))}paint={on:!R.x.includes(n),id:e.pointerId,q:n,done:false};return}if(!t)return;const l=t.dataset.s?R.sup:R.prop,g=l[+(t.dataset.s||t.dataset.g)],[x,y]=at(e);grab(e,g,x-g.c,y-g.r,false,l)});
 $('inv').addEventListener('pointerdown',e=>{if(!R||R.end||e.button)return;const b=e.target.closest('[data-add]');if(!b||b.disabled)return;const k=b.dataset.add,s=OR[k][0];grab(e,{k,o:0,r:0,c:0},s.w/2,s.h/2,true,R.pen?R.sup:R.prop)});
-for(const i of['bd','inv'])$(i).addEventListener('touchstart',e=>{if(R&&!R.end&&e.target.closest('[data-g],[data-s],[data-add],[data-q]')&&e.cancelable)e.preventDefault()},{passive:false});
+for(const i of['bd','inv'])$(i).addEventListener('touchstart',e=>{if(R&&!R.end&&e.target.closest(zoomed()?'[data-g],[data-s],[data-add]':'[data-g],[data-s],[data-add],[data-q]')&&e.cancelable)e.preventDefault()},{passive:false});
 addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const D=drag,g=D.g;
  if(!D.mv){if(Math.hypot(e.clientX-D.x0,e.clientY-D.y0)<6)return;D.mv=true;R.msg=''}
  e.preventDefault();const[x,y,u]=at(e),s=OR[g.k][g.o],inside=x>-.8&&y>-.8&&x<W+.8&&y<H+.8,i=D.l.indexOf(g);
  if(inside){g.r=Math.max(0,Math.min(H-s.h,Math.round(y-D.gy)));g.c=Math.max(0,Math.min(W-s.w,Math.round(x-D.gx)));if(i<0)D.l.push(g);R.sel=D.l.indexOf(g);R.ss=D.l===R.sup?1:0;$('gh').hidden=true}
  else{if(i>=0)D.l.splice(i,1);R.sel=-1;const G=$('gh');if(G.hidden||!G.firstChild)G.innerHTML=icon(g.k,u,g.o);G.hidden=false;G.style.transform=`translate(${e.clientX-D.gx*u-2}px,${e.clientY-D.gy*u-2}px)`}
+ if(zoomed()){const b=$('bz'),q=b.getBoundingClientRect(),m=34;if(e.clientY>q.top-20&&e.clientY<q.bottom+20)b.scrollBy(e.clientX<q.left+m?-9:e.clientX>q.right-m?9:0,e.clientY<q.top+m?-9:e.clientY>q.bottom-m?9:0)}
  board()});
 const drop=e=>{if(!drag||e.pointerId!==drag.id)return;const D=drag;drag=null;$('gh').hidden=true;$('gh').innerHTML='';if(!R)return;
  if(!D.mv&&e.type==='pointerup'){if(D.fresh){R.msg='Garde le doigt ou la souris appuyé et fais glisser la gemme jusqu\'à sa place.';draw()}else{const was=cur()===D.g;R.sel=D.l.indexOf(D.g);R.ss=D.l===R.sup?1:0;if(was)turn();else{R.msg='';keep();draw()}}}else{keep();draw()}};
@@ -567,28 +695,28 @@ $('act').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)retur
  if(a==='clr'){R.prop=[];R.sel=-1;R.msg=''}
  if(a==='hide')return hide();
  if(a==='ren')return restart();
- if(a==='chk')verify();
+ if(a==='void')voids().forEach(q=>mark(q,true));
  if(a==='sol')return askSol();
  if(a==='bilan')return result();
  if(a==='ok'){if(hiddenGems(R.prop).length)R.msg="Impossible : une gemme n'est visible d'aucun bord.";
-  else if(sig(R.prop)===sig(R.mine))return finish(true);
-  else{R.q+=2;R.log.push({g:R.prop.map(g=>({...g}))});R.msg="Ce n'est pas ça. 2 questions de plus au compteur.";
-   if(big()){R.err=(R.err||0)+1;if(R.err>1){R.lost=1;finish(false);return result()}R.msg="Ce n'est pas ça. Encore une erreur et c'est perdu."}}}
+  else if(isP()?given().every(l=>{const a=shoot(R.prop,l.e);return a.x===l.x&&(l.x<0||a.m===l.m)}):sig(R.prop)===sig(R.mine))return finish(true);
+  else return lose()}
  keep();draw()};
 
-function finish(win){run(false);const s=Math.floor(R.el/1000);R.end=1;R.win=win;R.pick=null;R.s=win?1+(R.q<=R.tg.q)+(s<=R.tg.t):0;
- if(road()){const v=P[R.lv];delete A[R.lv];if(!v){P[R.lv]=win?{s:R.s,t:s,q:R.q}:{s:0,t:0,q:0};push()}}
- if(win&&R.re!==2){const k=['route','libre','crea','defi','imp'][R.lv>=0?0:-R.lv];S[k]++;S.q+=R.q;saveS()}
+function finish(win){run(false);const s=Math.floor(R.el/1000);R.end=1;R.win=win;R.pick=null;R.s=win?1+(R.err?0:(R.q<=R.tg.q)+(s<=R.tg.t)):0;
+ if(road()){const o=sc(),i=ix();delete A[slot()];if(!o[i]){o[i]=win?{s:R.s,t:s,...(isP()?{e:R.err}:{q:R.q})}:{s:0,t:0,...(isP()?{e:0}:{q:0})};push()}}
+ if(win&&R.re!==2){const k=['route','libre','crea','defi','','pb'][R.lv>=0?0:-R.lv];S[k]++;S.q+=R.q;saveS()}
  keep();draw();if(win)result()}
 function result(){const s=Math.floor(R.el/1000);
- open(`<h2>${R.win?(big()?'Impossible ? Non.':'Filon trouvé'):R.lost?'Perdu':'Solution dévoilée'}</h2>${R.win?`<div class="big">${stars(R.s)}</div>`:''}
- <ul><li>${R.q} question${R.q>1?'s':''} pour un objectif de ${R.tg.q}</li><li>${fmt(s)} pour un objectif de ${fmt(R.tg.t)}</li>${R.bat?`<li>Score à battre : ${R.bat.q} question${R.bat.q>1?'s':''} en ${fmt(R.bat.t)}</li>`:''}</ul>${R.re===2&&R.lv>=0?'<p>Mine rejouée : le score du niveau ne change pas.</p>':''}
- ${R.lv<0?codeBox():''}
- ${R.lv>=0?(R.lv<LV.length-1&&P[R.lv]?'<button class="b" data-do="next">Niveau suivant</button>':''):R.lv===-2?'<button class="b" data-do="crn">Créer une autre mine</button>':R.lv===-3?'<button class="b" data-do="comp">Mode libre</button>':'<button class="b" data-do="again">Une autre mine</button>'+(R.lv===-4?'':'<button class="g" data-do="comp">Changer les gemmes</button>')}
- <button class="g" data-do="pass">Recommencer la même mine</button><button class="g" data-do="see">Voir la mine et les trajets</button><button class="g" data-do="home">Retour à la route</button>`)}
+ open(`<h2>${R.win?(isP()?'Problème résolu':'Gagné'):'Solution dévoilée'}</h2>${R.win?`<div class="big">${stars(R.s)}</div>`:''}
+ <ul>${isP()?'':`<li>${R.q} question${R.q>1?'s':''} pour un objectif de ${R.tg.q}</li>`}${R.win?`<li>${R.err?`Après ${R.err} proposition${R.err>1?'s':''} perdue${R.err>1?'s':''}`:'Du premier coup'}</li>`:''}<li>${fmt(s)} pour un objectif de ${fmt(R.tg.t)}</li>${R.bat?`<li>Score à battre : ${isP()?'':`${R.bat.q} question${R.bat.q>1?'s':''} en `}${fmt(R.bat.t)}</li>`:''}</ul>${R.re===2&&(R.lv>=0||isP())?'<p>Mine rejouée : le score du niveau ne change pas.</p>':''}
+ ${R.lv<0&&!isP()?codeBox():''}
+ ${R.lv>=0||isP()?(ix()<(isP()?PB:LV).length-1&&sc()[ix()]?`<button class="b" data-do="next">${isP()?'Problème':'Niveau'} suivant</button>`:''):R.lv===-2?'<button class="b" data-do="crn">Créer une autre mine</button>':R.lv===-3?'<button class="b" data-do="comp">Mode libre</button>':'<button class="b" data-do="again">Une autre mine</button>'+'<button class="g" data-do="comp">Changer les gemmes</button>'}
+ <button class="g" data-do="pass">Recommencer la même mine</button><button class="g" data-do="see">Voir la mine et les trajets</button><button class="g" data-do="home">${whence()?'Retour au chemin':'Accueil'}</button>`)}
 const okA=(x,i)=>x?.mine&&FIX[i]&&enc(x.mine,x.g||[10,8])===enc(FIX[i].mine,FIX[i].g);
-for(const i in A)if(i!=='x'&&(!okA(A[i],i)||P[i]))delete A[i];
-if(R&&(!R.mine&&!R.make||R.end||R.lv>=0&&!okA(R,R.lv)||R.lv>=0&&(LV[R.lv]?.k.join()!==R.kinds.join()||LV[R.lv].g.join()!==(R.g||[10,8]).join())))R=null;
+const okP=x=>PB[x?.pz]&&JSON.stringify(x.mine)===JSON.stringify(PB[x.pz].mine);
+for(const i in A)if(i[0]==='p'?!okP(A[i])||PS[A[i].pz]:!okA(A[i],i)||P[i])delete A[i];
+if(R&&(!R.mine&&!R.make||R.end||isP()&&!okP(R)||R.lv>=0&&!okA(R,R.lv)||R.lv>=0&&(LV[R.lv]?.k.join()!==R.kinds.join()||LV[R.lv].g.join()!==(R.g||[10,8]).join())))R=null;
 if(R&&!R.log)R.log=R.asked.map(e=>{const a=shoot(R.mine,e);return{e,x:a.x,m:a.m}});
 if(R){R.x=R.x||[];R.sup=R.sup||[];R.log=R.log.filter(l=>l.q==null);R.asked=R.asked.filter(p=>p<100);if(R.last?.q!=null)R.last=null;if(R.pick>99)R.pick=null}
 home();

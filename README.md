@@ -42,3 +42,4 @@ Site : https://titouanlrdn.github.io/filon/ (GitHub Pages, branche `main`, racin
 29. Quatre nouvelles tailles (trapèze, équerre, chevron, hexagone) ; niveaux 41 à 100 refaits, 1 à 40 inchangés
 30. 140 niveaux : nouvelles tailles introduites une par une dès le 41, puis combinées ; 1 à 40 inchangés
 31. Code de la mine en haut à gauche, copié d'un appui ; vérification des pièces posées dans les parties difficiles
+32. Accueil à deux chemins : Classique et Problèmes (80 problèmes à solution unique, rayons donnés) ; proposer sa grille : gagné ou perdu, avec les pièces mal placées ; Impossible passe dans Libre (grille géante, très difficile)

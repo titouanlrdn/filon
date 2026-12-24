@@ -38,3 +38,4 @@ Site : https://titouanlrdn.github.io/filon/ (GitHub Pages, branche `main`, racin
 25. Flèche à deux pointes réservée aux ondes qui reviennent au même point ; l'heure du téléphone ne recouvre plus le jeu
 26. Trajets en fin de partie : l'onde change de couleur à chaque gemme touchée
 27. Mode Impossible : grille 12 x 14, seize pierres, deux erreurs au plus
+28. Impossible : pierres spéciales au choix (transparentes, noires, tourniquets)

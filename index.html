@@ -93,6 +93,8 @@ h1,h2,h3,p{margin:0}
 .inv [data-n]{position:relative;padding:3px 3px 15px;min-height:46px}.inv [data-n]::after{content:attr(data-n);position:absolute;right:1px;bottom:1px;background:#1d1022;border-radius:7px;font-size:13px;font-weight:700;line-height:1;padding:2px 4px}
 .pz{display:flex;gap:4px;justify-content:center}.pz::before,.pz::after{content:'';width:5px;height:16px;border-radius:2px;background:currentColor}
 #game::before{content:'';position:fixed;left:0;right:0;top:-80px;height:calc(80px + env(safe-area-inset-top,0px));background:var(--bg);z-index:8;pointer-events:none}
+.tg{display:grid;gap:8px}.tg button{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;text-align:left;background:#5a3860;border-radius:14px;padding:8px 14px;min-height:52px}.tg svg{justify-self:center}.tg b{font-size:14px;background:#0003;border-radius:99px;padding:4px 12px}
+.tg button[aria-pressed=true]{background:#fff4ea;color:#2b1830;font-weight:700}.tg button[aria-pressed=true] svg{background:#4b2f52;border-radius:6px}.tg button[aria-pressed=true] b{background:#8c2338;color:#fff}
 /* feuilles */
 dialog{border:0;padding:0;background:#3a2140;color:var(--ink);border-radius:22px;width:min(560px,calc(100% - 24px));max-height:calc(100% - 32px);overflow:auto}
 dialog::backdrop{background:#150a19d9}
@@ -201,7 +203,8 @@ const QT=[0,5,8,10,12,14,17,19,21,23],MT=[0,3,5,7,10,14,18,22,26,30];
 // le tourniquet demande de tirer dans les deux sens : objectifs d'une gemme de plus
 // mode impossible : 168 cases, deux exemplaires de chaque pierre
 const BIG=[12,14],BIGK=[...'RRJJBBWWwwTTNNQQ'];
-const target=(ks,p,g=[10,8])=>{if(g[1]===14)return{q:40,t:5400};const n=Math.min(9,ks.length+(ks.includes('Q')?1:0)),z=((g[0]+g[1])/18)**.6;return{q:Math.round(QT[n]*(1.08-.2*p)*z),t:Math.round(MT[n]*(1.1-.25*p)*z)*60}};
+// objectifs : 28 questions et 60 minutes avec les couleurs seules, plus 4 questions et 10 minutes par pierre spéciale ajoutée
+const target=(ks,p,g=[10,8])=>{if(g[1]===14){const x=['T','N','Q'].filter(k=>ks.includes(k)).length;return{q:28+4*x,t:(60+10*x)*60}}const n=Math.min(9,ks.length+(ks.includes('Q')?1:0)),z=((g[0]+g[1])/18)**.6;return{q:Math.round(QT[n]*(1.08-.2*p)*z),t:Math.round(MT[n]*(1.1-.25*p)*z)*60}};
 // 100 niveaux : « gemmes@largeur x hauteur », 10x8 si rien n'est précisé
 const CH=[
  ['La surface','Quatre gemmes : il manque une des deux blanches.','#a84a4d','RJBW RJBw RJBW RJBw RJBW RJBw RJBW RJBw RJBw@9x7 RJBW@8x6'],
@@ -244,7 +247,7 @@ H2EGYRNF63HX5MYNXKNW020 B2VH6RKAPT1WGJVNW9NNX8G 62Y982K4PSHXPTMYPP1G H0ZS1YJS781
 </script>
 <script>
 {
-const VERSION = 27, DATE='24 décembre 2026';
+const VERSION = 28, DATE='24 décembre 2026';
 const $=i=>document.getElementById(i),esc=s=>String(s);
 const COL=['','#e5444a','#f6c63c','#f08a2c','#3a78f2','#8a4fd0','#35a557','#17101b','#f8f4ee','#ff9fb9','#fbf09c','#ffc794','#90d2ff','#cbaaf2','#abe5a2','#9b959d'];
 const NOM=['transparent','rouge','jaune','orange','bleu','violet','vert','noir','blanc','rose','jaune clair','orange clair','bleu clair','violet clair','vert clair','gris'];
@@ -263,7 +266,7 @@ const clean=o=>{const x={};for(const[k,v]of Object.entries(o||{}))if(LV[k]&&v)x[
 const upg=o=>o?.v===5?clean(o.lv):{}; // les scores d'avant la version 23 (mines au hasard) sont effacés
 const merge=(a,b)=>{for(const k in b)a[k]=a[k]?{s:Math.max(a[k].s,b[k].s),t:Math.min(a[k].t,b[k].t),q:Math.min(a[k].q,b[k].q)}:b[k];return a};
 try{P=upg(JSON.parse(localStorage.filonP||'{}'));R=JSON.parse(localStorage.filonR||'null');if(JSON.parse(localStorage.filonP||'{}').v===5)A=JSON.parse(localStorage.filonA||'{}')||{};else if(R?.lv>=0)R=null;S={...S,...JSON.parse(localStorage.filonS||'{}')};Z=JSON.parse(localStorage.filonZ||'null');FREE=JSON.parse(localStorage.filonF||'null')||FREE}catch(e){}
-FREE.n={Q:0,...FREE.n};FREE.g=FREE.g||'10x8';if(R)setSize(R.g);
+FREE.n={Q:0,...FREE.n};FREE.g=FREE.g||'10x8';FREE.imp=FREE.imp||{T:false,N:false,Q:false};if(R)setSize(R.g);
 const big=()=>R?.g?.[1]===14; // règles du mode impossible, aussi pour un défi reçu
 const off=()=>R&&(R.lv<0&&R.lv!==-4||R.re===2);
 const keep=()=>{if(off())Z=R.end?null:{...R,el:el(),at:0};if(R&&R.lv===-4&&R.re!==2)R.end?delete A.x:A.x={...R,el:el(),at:0};if(R&&R.lv>=0&&!R.end&&R.re!==2)A[R.lv]={...R,el:el(),at:0};try{localStorage.filonA=JSON.stringify(A);localStorage.filonZ=JSON.stringify(Z);localStorage.filonP=JSON.stringify({v:5,lv:P});localStorage.filonF=JSON.stringify(FREE);if(R)localStorage.filonR=JSON.stringify({...R,el:el(),at:0});else localStorage.removeItem('filonR')}catch(e){}};
@@ -299,11 +302,14 @@ $('route').onclick=e=>{const b=e.target.closest('[data-lv]');if(b)ask(+b.dataset
 $('cont').onclick=()=>R&&!R.end?play():ask(nextLv());
 $('libre').onclick=()=>free();
 $('regles').onclick=()=>rules();
-$('imp').onclick=()=>open(`<h2>Impossible</h2><p>La plus grande grille et toutes les pierres en double. Bonne chance.</p>
- <ul><li><b>${BIG[0]*BIG[1]} cases</b> (${BIG.join(' × ')}) et 52 points d'entrée</li><li><b>${BIGK.length} pierres</b>, dans la disposition la plus tordue sur 200 essais</li><li><b>Deux solutions fausses et c'est perdu</b></li><li>Trois étoiles : trouver, en 40 questions, en 90 minutes</li></ul>
- <div class="inv">${KINDS.map(k=>`<span data-n="×2">${icon(k)}</span>`).join('')}</div>
- ${A.x?`<div class="cd"><small>Partie en attente</small><b style="letter-spacing:0">${A.x.q} question${A.x.q>1?'s':''}, ${fmt(A.x.el/1000)}</b><button class="b" data-do="impr">Reprendre</button></div>`:''}
- <button class="${A.x?'g':'b'}" data-do="impn">${A.x?'Abandonner et prendre une nouvelle mine':'Descendre'}</button><button class="g" data-do="x">Retour</button>`);
+const impK=()=>BIGK.filter(k=>!'TNQ'.includes(k)||FREE.imp[k]);
+const impossible=()=>{const ks=impK(),t=target(ks,1,BIG),x=ks.length;open(`<h2>Impossible</h2><p>La plus grande grille : ${BIG[0]*BIG[1]} cases (${BIG.join(' × ')}) et 52 points d'entrée.</p>
+ <h3>Pierres spéciales</h3><p>Les couleurs sont toujours là, en double. Ajoute le reste quand tu veux.</p>
+ <div class="tg">${[['T','Transparentes'],['N','Noires'],['Q','Tourniquets']].map(([k,n])=>`<button data-do="impt" data-k="${k}" aria-pressed="${!!FREE.imp[k]}">${icon(k,13)}<span>${n}</span><b>${FREE.imp[k]?'Avec':'Sans'}</b></button>`).join('')}</div>
+ <ul><li><b>${x} pierres</b> : ${['couleurs seules','un cran au-dessus','presque impossible','impossible'][(x-10)/2]}</li><li><b>Deux solutions fausses et c'est perdu</b></li><li>Trois étoiles : trouver, en ${t.q} questions, en ${t.t/60} minutes</li></ul>
+ ${A.x?`<div class="cd"><small>Partie en attente, ${A.x.kinds.length} pierres</small><b style="letter-spacing:0">${A.x.q} question${A.x.q>1?'s':''}, ${fmt(A.x.el/1000)}</b><button class="b" data-do="impr">Reprendre</button></div>`:''}
+ <button class="${A.x?'g':'b'}" data-do="impn">${A.x?'Abandonner et prendre une nouvelle mine':'Descendre'}</button><button class="g" data-do="x">Retour</button>`)};
+$('imp').onclick=impossible;
 $('stats').onclick=()=>{clock();const n=S.route+S.libre+S.crea+S.defi+S.imp,v=Object.values(P),et=v.reduce((a,x)=>a+x.s,0);
  open(`<h2>Stats</h2><div class="sg"><div><b>${n}</b>mine${n>1?'s':''} résolue${n>1?'s':''}</div><div><b>${dur(S.t)}</b>sur l'appli</div></div>
  <div class="sl">${[['Route',`${S.route} mine${S.route>1?'s':''} sur ${LV.length}`],['Étoiles',`${et} sur ${LV.length*3}`],['Libre',S.libre],['Création',S.crea],['Défis relevés',S.defi],['Impossible',S.imp],['Questions par mine',n?String(Math.round(S.q/n*10)/10).replace('.',','):'aucune']].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
@@ -360,7 +366,7 @@ function rules(){open(`<h2>Règles</h2>
  <h3>Les gemmes</h3><div class="inv">${KINDS.map(k=>`<span>${icon(k,13)}</span>`).join('')}</div>
  <h3>Les mélanges</h3>${mixes()}
  <h3>Création et défis</h3><p>Un joueur compose la mine, la cache, puis passe l'appareil à l'autre ou lui envoie le code. En fin de partie libre, un code permet aussi de faire jouer ta mine à un pote : il le tape dans Libre.</p>
- <h3>Impossible</h3><p>Une grille de 12 × 14 avec seize pierres. Deux solutions fausses et la partie est perdue.</p>
+ <h3>Impossible</h3><p>Une grille de 12 × 14 avec toutes les couleurs en double, et les pierres spéciales que tu choisis. Deux solutions fausses et la partie est perdue.</p>
  <h3>La route</h3><p>Chaque niveau a la même mine pour tout le monde. Ton premier score est définitif : rejouer ne le change pas.</p>
  <h3>Compter</h3><ul><li>Reposer une question déjà posée est gratuit.</li><li>Une proposition fausse coûte 2 questions.</li></ul>
  <h3>Mise à jour</h3><p>Version ${VERSION} · ${DATE}</p><button class="g" data-do="maj">Mettre à jour</button><p id="majm" role="status"></p>
@@ -372,7 +378,8 @@ const road=()=>R.lv>=0&&R.re!==2;
 const restart=()=>open(road()?`<h2>Recommencer ?</h2><p>La grille, les croix et l'historique sont vidés. La mine reste la même.</p><p>Tes ${R.q} question${R.q>1?'s':''} et ton chrono continuent, pour que les scores restent comparables. Reposer une question déjà posée est gratuit.</p><button class="b" data-do="same">Vider et recommencer</button><button class="g" data-do="x">Continuer la partie</button>`
  :`<h2>Recommencer ?</h2><p>Tes questions, tes gemmes posées, tes croix et le chrono repartent à zéro.</p><button class="b" data-do="same">La même mine</button>${R.lv===-1||R.lv===-4?'<button class="g" data-do="again">Une autre mine</button>':''}<button class="g" data-do="x">Continuer la partie</button>`);
 const DO={x(){dlg.close()},impr(){shut();keep();R=A.x;play()},
- impn(b){b.disabled=true;b.textContent='Je creuse la mine…';setTimeout(()=>{shut();keep();begin(BIGK,1,-4,BIG)},60)},back(){shut();keep();R=Z;play()},sol(){askSol()},ren(){restart()},
+ impn(b){b.disabled=true;b.textContent='Je creuse la mine…';setTimeout(()=>{shut();keep();begin(impK(),1,-4,BIG)},60)},
+ impt(b){const k=b.dataset.k,y=dlg.scrollTop;FREE.imp[k]=!FREE.imp[k];keep();impossible();dlg.scrollTop=y;$('sh').querySelector(`[data-do=impt][data-k=${k}]`).focus()},back(){shut();keep();R=Z;play()},sol(){askSol()},ren(){restart()},
  // après la fin : la même mine pour quelqu'un d'autre, sans toucher aux étoiles de la route
  pass(){const b=R.win?{q:R.q,t:Math.floor(R.el/1000)}:R.bat;shut();R={...R,re:2,bat:b,win:0,asked:[],log:[],x:[],sup:[],prop:[],q:0,el:0,at:0,last:null,pick:null,sel:-1,ss:0,pen:0,msg:'',end:0,err:0,lost:0};keep();draw();scrollTo(0,0);onClose=()=>run(true);
   open(`<h2>À toi de jouer</h2><p>Passe l'appareil : la mine est cachée à nouveau, au même endroit.</p>${b?`<p><b>À battre :</b> ${b.q} question${b.q>1?'s':''} en ${fmt(b.t)}.</p>`:''}${R.lv>=0?'<p>Cette partie ne change pas le score du niveau.</p>':''}<p>Le chrono démarre quand tu appuies.</p><button class="b" data-do="x">Je suis prêt</button>`)},

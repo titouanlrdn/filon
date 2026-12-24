@@ -90,6 +90,7 @@ h1,h2,h3,p{margin:0}
 .sl div{display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px solid #ffffff1f}
 @media(max-width:480px){.bar div{flex-wrap:wrap}.bar #cont{flex-basis:100%}}
 .pz{display:flex;gap:4px;justify-content:center}.pz::before,.pz::after{content:'';width:5px;height:16px;border-radius:2px;background:currentColor}
+#game::before{content:'';position:fixed;left:0;right:0;top:-80px;height:calc(80px + env(safe-area-inset-top,0px));background:var(--bg);z-index:8;pointer-events:none}
 /* feuilles */
 dialog{border:0;padding:0;background:#3a2140;color:var(--ink);border-radius:22px;width:min(560px,calc(100% - 24px));max-height:calc(100% - 32px);overflow:auto}
 dialog::backdrop{background:#150a19d9}
@@ -239,7 +240,7 @@ H2EGYRNF63HX5MYNXKNW020 B2VH6RKAPT1WGJVNW9NNX8G 62Y982K4PSHXPTMYPP1G H0ZS1YJS781
 </script>
 <script>
 {
-const VERSION = 24, DATE='23 décembre 2026';
+const VERSION = 25, DATE='24 décembre 2026';
 const $=i=>document.getElementById(i),esc=s=>String(s);
 const COL=['','#e5444a','#f6c63c','#f08a2c','#3a78f2','#8a4fd0','#35a557','#17101b','#f8f4ee','#ff9fb9','#fbf09c','#ffc794','#90d2ff','#cbaaf2','#abe5a2','#9b959d'];
 const NOM=['transparent','rouge','jaune','orange','bleu','violet','vert','noir','blanc','rose','jaune clair','orange clair','bleu clair','violet clair','vert clair','gris'];
@@ -339,7 +340,7 @@ function free(){const n=FREE.n,tot=KINDS.reduce((a,k)=>a+n[k],0);
 const mixes=()=>`<div class="mix">${[1,2,4,8,3,5,6,9,10,12,7,11,13,14,15].map(m=>`<div><i style="background:${COL[m]}"></i><span>${NOM[m][0].toUpperCase()+NOM[m].slice(1)}${[1,2,4,8].includes(m)?'':`<small>${[[1,'rouge'],[2,'jaune'],[4,'bleu'],[8,'blanc']].filter(x=>m&x[0]).map(x=>x[1]).join(' + ')}</small>`}</span></div>`).join('')}</div>`;
 function rules(){open(`<h2>Règles</h2>
  <ul><li>Des gemmes sont cachées dans une grille, le plus souvent de 10 colonnes et 8 lignes. Certains niveaux ont une grille plus petite ou plus grande.</li>
- <li>Choisis un point du bord et envoie une onde. Tu reçois seulement sa <b>sortie</b> et sa <b>couleur</b>. Deux flèches de cette couleur gardent la trace : à l'entrée, elle pointe vers la mine et indique la sortie ; à la sortie, elle pointe vers l'extérieur et indique le départ. Une flèche à deux pointes : l'onde est revenue au même point, ou tu as tiré dans les deux sens.</li>
+ <li>Choisis un point du bord et envoie une onde. Tu reçois seulement sa <b>sortie</b> et sa <b>couleur</b>. Deux flèches de cette couleur gardent la trace : à l'entrée, elle pointe vers la mine et indique la sortie ; à la sortie, elle pointe vers l'extérieur et indique le départ. Une flèche à deux pointes : l'onde est revenue à son point de départ.</li>
  <li>Sur un bord en biais, l'onde tourne à angle droit. Sur un bord plat, elle repart d'où elle vient.</li>
  <li>L'onde prend la couleur de chaque gemme touchée. Toucher deux fois la même ne change rien.</li>
  <li>Deux gemmes peuvent se toucher par un coin ou par un bord droit, vertical ou horizontal, mais jamais par un bord en biais. Chaque gemme est visible depuis au moins un bord.</li>
@@ -403,13 +404,13 @@ addEventListener('pagehide',keep);document.addEventListener('visibilitychange',k
 const O=20,C=10,pad=()=>R.kinds.includes('Q')?10:0;
 const epos=e=>{const[r,c,d]=start(e);return[O+c*C+5-DC[d]*10.2,O+r*C+5-DR[d]*10.2,d]};
 // flèches au bord, de la couleur de sortie : vers la mine à l'entrée (avec la sortie écrite), vers l'extérieur à la sortie (avec le départ),
-// à deux pointes si l'onde revient au même point ou si les deux sens ont été demandés ; croix si elle a été absorbée
+// à deux pointes seulement si l'onde revient au même point (aller et retour identiques : on garde les flèches de la première question) ; croix si elle a été absorbée
 const DARK=[2,3,6,8,9,10,11,12,13,14,15];
 const SHAPE={in:['0,0 4.7,-3.6 4.7,-9.4 -4.7,-9.4 -4.7,-3.6',6.2],out:['-4.7,0 4.7,0 4.7,-5.6 0,-9.4 -4.7,-5.6',3.4],both:['0,0 4.7,-2.8 4.7,-6.6 0,-9.4 -4.7,-6.6 -4.7,-2.8',4.7]};
-function flags(){const M={};for(const l of R.log){if(l.g)continue;(M[l.e]=M[l.e]||{}).in={t:l.x<0?-1:l.x,m:l.m};if(l.x>=0)(M[l.x]=M[l.x]||{}).out={t:l.e,m:l.m}}
+function flags(){const M={};R.log.forEach((l,n)=>{if(l.g)return;(M[l.e]=M[l.e]||{}).in={t:l.x<0?-1:l.x,m:l.m,n};if(l.x>=0)(M[l.x]=M[l.x]||{}).out={t:l.e,m:l.m,n}})
  const tag=(e,w,f,off)=>{const[x,y,d]=epos(e),ox=x-DC[d]*(5+off),oy=y-DR[d]*(5+off),abs=f.t<0,[pts,k]=SHAPE[w],to=abs?'×':LAB(f.t);
  return`<g role="img" aria-label="${abs?`${LAB(e)} : signal absorbé`:w==='in'?`Entrée ${LAB(e)}, sortie ${to}, ${NOM[f.m]}`:w==='out'?`Sortie ${LAB(e)}, partie de ${to}, ${NOM[f.m]}`:`${LAB(e)} et ${to} reliés, ${NOM[f.m]}`}"><polygon transform="translate(${ox} ${oy}) rotate(${d*90+180})" points="${pts}" fill="${abs?'#000':f.m?COL[f.m]:'#4b2f52'}" stroke="#fff4ea" stroke-width=".55" stroke-linejoin="round"/><text x="${ox-DC[d]*k}" y="${oy-DR[d]*k+1.7}" text-anchor="middle" font-size="4.9" font-weight="700" fill="${!abs&&DARK.includes(f.m)?'#1d1022':'#fff'}">${to}</text></g>`};
- return Object.entries(M).map(([e,{in:a,out:b}])=>{e=+e;if(a&&b)return a.t===b.t&&a.m===b.m?tag(e,'both',a,0):tag(e,'in',a,0)+tag(e,'out',b,9.8);return a?tag(e,'in',a,0):tag(e,'out',b,0)}).join('')}
+ return Object.entries(M).map(([e,{in:a,out:b}])=>{e=+e;if(a&&b)return a.t===e&&b.t===e?tag(e,'both',a,0):a.t===b.t&&a.m===b.m?(a.n<b.n?tag(e,'in',a,0):tag(e,'out',b,0)):tag(e,'in',a,0)+tag(e,'out',b,9.8);return a?tag(e,'in',a,0):tag(e,'out',b,0)}).join('')}
 const poly=(g,i,cls)=>{const s=OR[g.k][g.o];return`<polygon ${cls?`data-g="${i}"`:''} points="${s.p.map(([x,y])=>[O+(x+g.c)*C,O+(y+g.r)*C]).join(' ')}" fill="${FILL[g.k]}" stroke="${cls==='bad'?'#ff5bd0':cls==='sel'?'#ffd34d':g.k==='T'||g.k==='N'?'#fff':'#0005'}" stroke-width="${cls==='bad'||cls==='sel'?1.3:.6}" ${cls==='bad'?'stroke-dasharray="2 1.5"':''} stroke-linejoin="round" ${cls?'style="cursor:grab"':''}/>${GL(g.k,O+g.c*C,O+g.r*C,C)}`};
 function board(){
  let h=`<rect x="${O}" y="${O}" width="${W*10}" height="${H*10}" rx="1.5" fill="#4b2f52"/><path d="${[...Array(W-1)].map((_,i)=>`M${O+10*i+10} ${O}v${H*10}`).join('')}${[...Array(H-1)].map((_,i)=>`M${O} ${O+10*i+10}h${W*10}`).join('')}" stroke="#7d5a80" stroke-width=".35"/>`;

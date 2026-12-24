@@ -1,5 +1,5 @@
 const PREFIXE = 'filon-';
-const VERSION = PREFIXE + '24';
+const VERSION = PREFIXE + '25';
 const FICHIERS = ['./', 'index.html', 'rubik.woff2', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FICHIERS.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 // Chrono et Entre-Deux partagent la même adresse : ne supprimer que nos propres caches

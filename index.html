@@ -88,7 +88,9 @@ h1,h2,h3,p{margin:0}
 .ci{display:flex;gap:8px}.ci input{flex:1;font:inherit;font-size:17px;color:#2b1830;background:#fff4ea;border:0;border-radius:12px;padding:10px 12px;min-height:46px}
 .sg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sg div{background:var(--deep);border-radius:16px;padding:16px 12px;text-align:center;font-size:14px;color:var(--soft)}.sg b{display:block;font-size:30px;line-height:1.1;font-weight:900;color:var(--hot);margin-bottom:4px}
 .sl div{display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px solid #ffffff1f}
-@media(max-width:480px){.bar div{flex-wrap:wrap}.bar #cont{flex-basis:100%}}
+@media(max-width:700px){.bar div{flex-wrap:wrap}.bar #cont{flex-basis:100%}.bar .g{font-size:14px;padding-inline:5px}}
+.bar #imp{background:#8c2338}
+.inv [data-n]{position:relative;padding:3px 3px 15px;min-height:46px}.inv [data-n]::after{content:attr(data-n);position:absolute;right:1px;bottom:1px;background:#1d1022;border-radius:7px;font-size:13px;font-weight:700;line-height:1;padding:2px 4px}
 .pz{display:flex;gap:4px;justify-content:center}.pz::before,.pz::after{content:'';width:5px;height:16px;border-radius:2px;background:currentColor}
 #game::before{content:'';position:fixed;left:0;right:0;top:-80px;height:calc(80px + env(safe-area-inset-top,0px));background:var(--bg);z-index:8;pointer-events:none}
 /* feuilles */
@@ -123,7 +125,7 @@ dialog::backdrop{background:#150a19d9}
   </svg>
   <div class="t"><h1>ORAPA</h1><p>La mine est cachée. À toi de la retrouver.</p><div class="r" id="tot"></div></div>
  </header>
- <nav class="bar"><div><button class="b" id="cont">Jouer</button><button class="g" id="libre">Libre</button><button class="g" id="crea">Création</button><button class="g" id="stats">Stats</button><button class="g" id="regles">Règles</button></div></nav>
+ <nav class="bar"><div><button class="b" id="cont">Jouer</button><button class="g" id="libre">Libre</button><button class="g" id="crea">Création</button><button class="g" id="imp">Impossible</button><button class="g" id="stats">Stats</button><button class="g" id="regles">Règles</button></div></nav>
  <div id="route"></div>
 </main>
 <main id="game" class="play" hidden>
@@ -192,12 +194,14 @@ function randomMine(kinds){const big=[...kinds].sort((a,b)=>BASE[b].c.length-BAS
   if(ok&&!hiddenGems(gs).length)return gs}
  return null}
 // parmi 40 mines, garde celle dont la complexité correspond au rang p (0 simple, 1 tordue)
-function makeMine(kinds,p){const L=[];for(let i=0;i<40;i++){const gs=randomMine(kinds);if(!gs){if(i>2&&!L.length)return null;continue}
+function makeMine(kinds,p,N=40){const L=[];for(let i=0;i<N;i++){const gs=randomMine(kinds);if(!gs){if(i>2&&!L.length)return null;continue}
   const G=gridOf(gs);let s=0;for(let e=0;e<E;e++){const a=shoot(gs,e,G);s+=a.hits+(a.x!==e&&a.hits>1?1:0)}L.push([s,gs])}
  L.sort((a,b)=>a[0]-b[0]);return L[Math.round(p*(L.length-1))][1]}
 const QT=[0,5,8,10,12,14,17,19,21,23],MT=[0,3,5,7,10,14,18,22,26,30];
 // le tourniquet demande de tirer dans les deux sens : objectifs d'une gemme de plus
-const target=(ks,p,g=[10,8])=>{const n=Math.min(9,ks.length+(ks.includes('Q')?1:0)),z=((g[0]+g[1])/18)**.6;return{q:Math.round(QT[n]*(1.08-.2*p)*z),t:Math.round(MT[n]*(1.1-.25*p)*z)*60}};
+// mode impossible : 168 cases, deux exemplaires de chaque pierre
+const BIG=[12,14],BIGK=[...'RRJJBBWWwwTTNNQQ'];
+const target=(ks,p,g=[10,8])=>{if(g[1]===14)return{q:40,t:5400};const n=Math.min(9,ks.length+(ks.includes('Q')?1:0)),z=((g[0]+g[1])/18)**.6;return{q:Math.round(QT[n]*(1.08-.2*p)*z),t:Math.round(MT[n]*(1.1-.25*p)*z)*60}};
 // 100 niveaux : « gemmes@largeur x hauteur », 10x8 si rien n'est précisé
 const CH=[
  ['La surface','Quatre gemmes : il manque une des deux blanches.','#a84a4d','RJBW RJBw RJBW RJBw RJBW RJBw RJBW RJBw RJBw@9x7 RJBW@8x6'],
@@ -215,15 +219,15 @@ const LV=CH.flatMap((c,i)=>c.l.map((x,j)=>({...x,p:i?.08+.9*j/9:.02+.6*j/9})));
 // code d'une mine : taille (5 bits), 12 bits par gemme, contrôle (10 bits), en base 32 sans I, L, O ni U
 const B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const check=b=>{let h=7;for(const c of b)h=(h*33+(c==='1'?5:2))%1021;return h.toString(2).padStart(10,'0')};
-function enc(m,g){const n=(v,l)=>v.toString(2).padStart(l,'0');let b=n((g[0]-7)*5+g[1]-6,5);
- for(const x of[...m].sort((a,b)=>KINDS.indexOf(a.k)-KINDS.indexOf(b.k)||a.r-b.r||a.c-b.c))b+=n(((KINDS.indexOf(x.k)*4+x.o)*10+x.r)*12+x.c,12);
+function enc(m,g){const n=(v,l)=>v.toString(2).padStart(l,'0');const X=g[1]===14,q=X?14:10;let b=n(X?30:(g[0]-7)*5+g[1]-6,5);
+ for(const x of[...m].sort((a,b)=>KINDS.indexOf(a.k)-KINDS.indexOf(b.k)||a.r-b.r||a.c-b.c))b+=n(((KINDS.indexOf(x.k)*4+x.o)*q+x.r)*12+x.c,X?13:12);
  b+=check(b);b=b.padEnd(Math.ceil(b.length/5)*5,'0');return b.match(/.{5}/g).map(x=>B32[parseInt(x,2)]).join('')}
 function dec(t){const c=(t.match(/code\s*:\s*([0-9a-z-]+)/i)?.[1]||t).toUpperCase().replace(/O/g,'0').replace(/[IL]/g,'1').replace(/[^0-9A-Z]/g,'');
- if(c.length<6||c.length>25||[...c].some(x=>!B32.includes(x)))return null;
- const b=[...c].map(x=>B32.indexOf(x).toString(2).padStart(5,'0')).join(''),n=Math.floor((b.length-15)/12),e=5+12*n;
+ if(c.length<6||c.length>48||[...c].some(x=>!B32.includes(x)))return null;
+ const b=[...c].map(x=>B32.indexOf(x).toString(2).padStart(5,'0')).join(''),z=parseInt(b.slice(0,5),2),X=z===30,B=X?13:12,q=X?14:10,n=Math.floor((b.length-15)/B),e=5+B*n;
  if(n<1||b.slice(e,e+10)!==check(b.slice(0,e))||/1/.test(b.slice(e+10)))return null;
- const z=parseInt(b.slice(0,5),2),g=[7+Math.floor(z/5),6+z%5],mine=[];
- for(let i=0;i<n;i++){let v=parseInt(b.substr(5+12*i,12),2);const c=v%12;v=(v-c)/12;const r=v%10;v=(v-r)/10;const o=v%4,k=KINDS[(v-o)/4];if(!k||!OR[k][o])return null;mine.push({k,o,r,c})}
+ if(z>30)return null;const g=X?BIG:[7+Math.floor(z/5),6+z%5],mine=[];
+ for(let i=0;i<n;i++){let v=parseInt(b.substr(5+B*i,B),2);const c=v%12;v=(v-c)/12;const r=v%q;v=(v-r)/q;const o=v%4,k=KINDS[(v-o)/4];if(!k||!OR[k][o])return null;mine.push({k,o,r,c})}
  const old=[W,H];setSize(g);const bad=conflicts(mine).size||hiddenGems(mine).length;setSize(old);return bad?null:{g,mine}}
 // la mine de chaque niveau est la même pour tout le monde : ne jamais changer cette liste
 const FIX=`H1D11CGZ71CDW H1E172KCQGWCW H0GH12KW5S5XW H1B16RKWQMGS8 H2TH2TFC5TENW H22188KG7QZWM H3A9HYKG74X2R H1D10MJZ7SW94 B0FS8YF8QN0Q4 50YS7TFKNMGHM
@@ -240,7 +244,7 @@ H2EGYRNF63HX5MYNXKNW020 B2VH6RKAPT1WGJVNW9NNX8G 62Y982K4PSHXPTMYPP1G H0ZS1YJS781
 </script>
 <script>
 {
-const VERSION = 26, DATE='24 décembre 2026';
+const VERSION = 27, DATE='24 décembre 2026';
 const $=i=>document.getElementById(i),esc=s=>String(s);
 const COL=['','#e5444a','#f6c63c','#f08a2c','#3a78f2','#8a4fd0','#35a557','#17101b','#f8f4ee','#ff9fb9','#fbf09c','#ffc794','#90d2ff','#cbaaf2','#abe5a2','#9b959d'];
 const NOM=['transparent','rouge','jaune','orange','bleu','violet','vert','noir','blanc','rose','jaune clair','orange clair','bleu clair','violet clair','vert clair','gris'];
@@ -252,7 +256,7 @@ const stars=n=>`<span class="st" role="img" aria-label="${n} étoile${n>1?'s':''
 const icon=(k,u=9,o=0)=>{if(k==='Q'&&u<16)u*=1.7;const s=OR[k][o];return`<svg width="${s.w*u+4}" height="${s.h*u+4}" viewBox="${-2/u} ${-2/u} ${s.w+4/u} ${s.h+4/u}" role="img" aria-label="${BASE[k].n}"><polygon points="${s.p.join(' ')}" fill="${FILL[k]}" stroke="${k==='T'||k==='N'?'#fff':'#0004'}" stroke-width=".13" stroke-linejoin="round"/>${GL(k,0,0,1)}</svg>`};
 
 // sauvegarde : dans l'appareil, et sur le compte quand c'est possible
-let S={t:0,route:0,libre:0,crea:0,defi:0,q:0}; // statistiques : temps passé (ms), mines résolues par mode, questions posées
+let S={t:0,route:0,libre:0,crea:0,defi:0,imp:0,q:0}; // statistiques : temps passé (ms), mines résolues par mode, questions posées
 let Z=null,P={},A={},R=null, // A : parties commencées sur la route, une par niveau
  FREE={n:{R:1,J:1,B:1,W:1,w:1,T:0,N:0},p:.5},cloud=null;
 const clean=o=>{const x={};for(const[k,v]of Object.entries(o||{}))if(LV[k]&&v)x[k]={s:Math.min(3,v.s|0),t:+v.t||0,q:+v.q||0};return x};
@@ -260,8 +264,9 @@ const upg=o=>o?.v===5?clean(o.lv):{}; // les scores d'avant la version 23 (mines
 const merge=(a,b)=>{for(const k in b)a[k]=a[k]?{s:Math.max(a[k].s,b[k].s),t:Math.min(a[k].t,b[k].t),q:Math.min(a[k].q,b[k].q)}:b[k];return a};
 try{P=upg(JSON.parse(localStorage.filonP||'{}'));R=JSON.parse(localStorage.filonR||'null');if(JSON.parse(localStorage.filonP||'{}').v===5)A=JSON.parse(localStorage.filonA||'{}')||{};else if(R?.lv>=0)R=null;S={...S,...JSON.parse(localStorage.filonS||'{}')};Z=JSON.parse(localStorage.filonZ||'null');FREE=JSON.parse(localStorage.filonF||'null')||FREE}catch(e){}
 FREE.n={Q:0,...FREE.n};FREE.g=FREE.g||'10x8';if(R)setSize(R.g);
-const off=()=>R&&(R.lv<0||R.re===2);
-const keep=()=>{if(off())Z=R.end?null:{...R,el:el(),at:0};if(R&&R.lv>=0&&!R.end&&R.re!==2)A[R.lv]={...R,el:el(),at:0};try{localStorage.filonA=JSON.stringify(A);localStorage.filonZ=JSON.stringify(Z);localStorage.filonP=JSON.stringify({v:5,lv:P});localStorage.filonF=JSON.stringify(FREE);if(R)localStorage.filonR=JSON.stringify({...R,el:el(),at:0});else localStorage.removeItem('filonR')}catch(e){}};
+const big=()=>R?.g?.[1]===14; // règles du mode impossible, aussi pour un défi reçu
+const off=()=>R&&(R.lv<0&&R.lv!==-4||R.re===2);
+const keep=()=>{if(off())Z=R.end?null:{...R,el:el(),at:0};if(R&&R.lv===-4&&R.re!==2)R.end?delete A.x:A.x={...R,el:el(),at:0};if(R&&R.lv>=0&&!R.end&&R.re!==2)A[R.lv]={...R,el:el(),at:0};try{localStorage.filonA=JSON.stringify(A);localStorage.filonZ=JSON.stringify(Z);localStorage.filonP=JSON.stringify({v:5,lv:P});localStorage.filonF=JSON.stringify(FREE);if(R)localStorage.filonR=JSON.stringify({...R,el:el(),at:0});else localStorage.removeItem('filonR')}catch(e){}};
 const push=()=>{cloud?.set({v:5,lv:P}).catch(()=>{})};
 (async()=>{try{const db=await window.claude?.use?.('db'),u=await window.claude?.use?.('user');if(!db||!u)return;const id=await u.id();if(!id)return;
  const doc=db.doc('data/users/'+id+'/progress'),s=await doc.get();if(s.metadata?.fromCache)return;
@@ -294,9 +299,14 @@ $('route').onclick=e=>{const b=e.target.closest('[data-lv]');if(b)ask(+b.dataset
 $('cont').onclick=()=>R&&!R.end?play():ask(nextLv());
 $('libre').onclick=()=>free();
 $('regles').onclick=()=>rules();
-$('stats').onclick=()=>{clock();const n=S.route+S.libre+S.crea+S.defi,v=Object.values(P),et=v.reduce((a,x)=>a+x.s,0);
+$('imp').onclick=()=>open(`<h2>Impossible</h2><p>La plus grande grille et toutes les pierres en double. Bonne chance.</p>
+ <ul><li><b>${BIG[0]*BIG[1]} cases</b> (${BIG.join(' × ')}) et 52 points d'entrée</li><li><b>${BIGK.length} pierres</b>, dans la disposition la plus tordue sur 200 essais</li><li><b>Deux solutions fausses et c'est perdu</b></li><li>Trois étoiles : trouver, en 40 questions, en 90 minutes</li></ul>
+ <div class="inv">${KINDS.map(k=>`<span data-n="×2">${icon(k)}</span>`).join('')}</div>
+ ${A.x?`<div class="cd"><small>Partie en attente</small><b style="letter-spacing:0">${A.x.q} question${A.x.q>1?'s':''}, ${fmt(A.x.el/1000)}</b><button class="b" data-do="impr">Reprendre</button></div>`:''}
+ <button class="${A.x?'g':'b'}" data-do="impn">${A.x?'Abandonner et prendre une nouvelle mine':'Descendre'}</button><button class="g" data-do="x">Retour</button>`);
+$('stats').onclick=()=>{clock();const n=S.route+S.libre+S.crea+S.defi+S.imp,v=Object.values(P),et=v.reduce((a,x)=>a+x.s,0);
  open(`<h2>Stats</h2><div class="sg"><div><b>${n}</b>mine${n>1?'s':''} résolue${n>1?'s':''}</div><div><b>${dur(S.t)}</b>sur l'appli</div></div>
- <div class="sl">${[['Route',`${S.route} mine${S.route>1?'s':''} sur ${LV.length}`],['Étoiles',`${et} sur ${LV.length*3}`],['Libre',S.libre],['Création',S.crea],['Défis relevés',S.defi],['Questions par mine',n?String(Math.round(S.q/n*10)/10).replace('.',','):'aucune']].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
+ <div class="sl">${[['Route',`${S.route} mine${S.route>1?'s':''} sur ${LV.length}`],['Étoiles',`${et} sur ${LV.length*3}`],['Libre',S.libre],['Création',S.crea],['Défis relevés',S.defi],['Impossible',S.imp],['Questions par mine',n?String(Math.round(S.q/n*10)/10).replace('.',','):'aucune']].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
  <p>Une mine rejouée ne compte qu'une fois.</p><button class="b" data-do="x">Fermer</button>`)};
 const creer=()=>open(`<h2 id="crh">Création</h2><p>Compose une mine pour quelqu'un d'autre.</p><ul><li>Fais glisser les gemmes de ton choix sur la grille, 9 au plus et 3 de chaque sorte au plus.</li><li>Quand c'est prêt, la mine se cache.</li><li>Passe l'appareil : l'autre joueur doit la retrouver.</li></ul>${sizes()}
  ${wait()}<button class="b" data-do="crea">Créer une mine</button><button class="g" data-do="x">Retour</button>`);
@@ -315,8 +325,8 @@ function ask(i){const L=LV[i],t=target(L.k,L.p,L.g),v=P[i];
  <p>${v?v.s?`Ton score : ${stars(v.s)} ${v.q} question${v.q>1?'s':''} en ${fmt(v.t)}. Tu peux rejouer la mine, il ne changera pas.`:'Tu as regardé la solution : ce niveau reste sans étoile. Tu peux rejouer la mine pour le plaisir.':A[i]?`Partie commencée : ${A[i].q} question${A[i].q>1?'s':''}, ${fmt(A[i].el/1000)}.`:'La mine est la même pour tout le monde. Ton premier score est définitif.'}</p>
  <button class="b" data-do="go" data-i="${i}">${A[i]?'Reprendre':v?'Rejouer la mine':'Descendre'}</button><button class="g" data-do="x">Retour</button>`)}
 
-const fresh=o=>({asked:[],log:[],x:[],sup:[],pen:0,ss:0,q:0,el:0,at:Date.now(),prop:[],last:null,pick:null,sel:-1,msg:'',end:0,...o});
-function begin(kinds,p,lv,g){setSize(g);const mine=makeMine(kinds,p);if(!mine){setSize(R?.g);return false}
+const fresh=o=>({asked:[],log:[],x:[],sup:[],pen:0,ss:0,q:0,el:0,at:Date.now(),prop:[],last:null,pick:null,sel:-1,msg:'',end:0,err:0,lost:0,win:0,...o});
+function begin(kinds,p,lv,g){setSize(g);const mine=makeMine(kinds,p,g[1]===14?200:40);if(!mine){setSize(R?.g);return false}
  R=fresh({lv,kinds,p,g,mine,tg:target(kinds,p,g)});keep();play();return true}
 // route : mine fixe. Une partie commencée reprend ; un niveau déjà joué se rejoue sans toucher au score
 function level(i){keep();const L=LV[i],v=P[i];setSize(L.g);
@@ -327,7 +337,7 @@ const pretty=c=>c.match(/.{1,4}/g).join('-'),myCode=()=>pretty(enc(R.mine,R.g||[
 const codeBox=()=>`<div class="cd"><small>Code de la mine</small><b id="cdv">${myCode()}</b><button class="g" data-do="cop">Copier pour un pote</button><p id="cdm" role="status"></p></div>`;
 
 const sizes=()=>`<h3>Grille</h3><div class="seg">${[['Petite','8x6'],['Normale','10x8'],['Grande','12x10']].map(([t,g])=>`<button data-do="siz" data-g="${g}" aria-pressed="${FREE.g===g}">${t}<br><small>${g.replace('x',' × ')}</small></button>`).join('')}</div>`;
-const nameOf=z=>z.lv>=0?'Niveau '+(z.lv+1)+' rejoué':z.lv===-3?'Défi':z.lv===-2?'Création':'Mode libre';
+const nameOf=z=>z.lv>=0?'Niveau '+(z.lv+1)+' rejoué':z.lv===-4?'Impossible':z.lv===-3?'Défi':z.lv===-2?'Création':'Mode libre';
 const wait=()=>Z?`<div class="cd"><small>Partie en attente</small><b style="letter-spacing:0">${nameOf(Z)}</b><small>${Z.make?`${Z.prop.length} gemme${Z.prop.length>1?'s':''} posée${Z.prop.length>1?'s':''}`:`${Z.q} question${Z.q>1?'s':''}, ${fmt(Z.el/1000)}`}</small><button class="g" data-do="back">Reprendre cette partie</button><small>Une nouvelle partie la remplacera.</small></div>`:'';
 const codeIn=()=>`<h3>Relever un défi</h3><div class="ci"><input id="cin" placeholder="Code reçu" aria-label="Code de la mine" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"><button class="b" data-do="duel">Jouer</button></div><p id="cer" role="status"></p>`;
 function free(){const n=FREE.n,tot=KINDS.reduce((a,k)=>a+n[k],0);
@@ -350,6 +360,7 @@ function rules(){open(`<h2>Règles</h2>
  <h3>Les gemmes</h3><div class="inv">${KINDS.map(k=>`<span>${icon(k,13)}</span>`).join('')}</div>
  <h3>Les mélanges</h3>${mixes()}
  <h3>Création et défis</h3><p>Un joueur compose la mine, la cache, puis passe l'appareil à l'autre ou lui envoie le code. En fin de partie libre, un code permet aussi de faire jouer ta mine à un pote : il le tape dans Libre.</p>
+ <h3>Impossible</h3><p>Une grille de 12 × 14 avec seize pierres. Deux solutions fausses et la partie est perdue.</p>
  <h3>La route</h3><p>Chaque niveau a la même mine pour tout le monde. Ton premier score est définitif : rejouer ne le change pas.</p>
  <h3>Compter</h3><ul><li>Reposer une question déjà posée est gratuit.</li><li>Une proposition fausse coûte 2 questions.</li></ul>
  <h3>Mise à jour</h3><p>Version ${VERSION} · ${DATE}</p><button class="g" data-do="maj">Mettre à jour</button><p id="majm" role="status"></p>
@@ -359,10 +370,11 @@ function rules(){open(`<h2>Règles</h2>
 const askSol=()=>open('<h2>Voir la solution ?</h2><p>La mine sera dévoilée et la partie se terminera sans étoile.</p>'+(road()&&!P[R.lv]?'<p><b>Ce niveau restera définitivement sans étoile</b>, mais le suivant se débloque.</p>':'')+'<button class="b" data-do="x">Continuer à chercher</button><button class="g" data-do="give" data-ok="1">Voir la solution</button>');
 const road=()=>R.lv>=0&&R.re!==2;
 const restart=()=>open(road()?`<h2>Recommencer ?</h2><p>La grille, les croix et l'historique sont vidés. La mine reste la même.</p><p>Tes ${R.q} question${R.q>1?'s':''} et ton chrono continuent, pour que les scores restent comparables. Reposer une question déjà posée est gratuit.</p><button class="b" data-do="same">Vider et recommencer</button><button class="g" data-do="x">Continuer la partie</button>`
- :`<h2>Recommencer ?</h2><p>Tes questions, tes gemmes posées, tes croix et le chrono repartent à zéro.</p><button class="b" data-do="same">La même mine</button>${R.lv===-1?'<button class="g" data-do="again">Une autre mine</button>':''}<button class="g" data-do="x">Continuer la partie</button>`);
-const DO={x(){dlg.close()},back(){shut();keep();R=Z;play()},sol(){askSol()},ren(){restart()},
+ :`<h2>Recommencer ?</h2><p>Tes questions, tes gemmes posées, tes croix et le chrono repartent à zéro.</p><button class="b" data-do="same">La même mine</button>${R.lv===-1||R.lv===-4?'<button class="g" data-do="again">Une autre mine</button>':''}<button class="g" data-do="x">Continuer la partie</button>`);
+const DO={x(){dlg.close()},impr(){shut();keep();R=A.x;play()},
+ impn(b){b.disabled=true;b.textContent='Je creuse la mine…';setTimeout(()=>{shut();keep();begin(BIGK,1,-4,BIG)},60)},back(){shut();keep();R=Z;play()},sol(){askSol()},ren(){restart()},
  // après la fin : la même mine pour quelqu'un d'autre, sans toucher aux étoiles de la route
- pass(){const b=R.win?{q:R.q,t:Math.floor(R.el/1000)}:R.bat;shut();R={...R,re:2,bat:b,win:0,asked:[],log:[],x:[],sup:[],prop:[],q:0,el:0,at:0,last:null,pick:null,sel:-1,ss:0,pen:0,msg:'',end:0};keep();draw();scrollTo(0,0);onClose=()=>run(true);
+ pass(){const b=R.win?{q:R.q,t:Math.floor(R.el/1000)}:R.bat;shut();R={...R,re:2,bat:b,win:0,asked:[],log:[],x:[],sup:[],prop:[],q:0,el:0,at:0,last:null,pick:null,sel:-1,ss:0,pen:0,msg:'',end:0,err:0,lost:0};keep();draw();scrollTo(0,0);onClose=()=>run(true);
   open(`<h2>À toi de jouer</h2><p>Passe l'appareil : la mine est cachée à nouveau, au même endroit.</p>${b?`<p><b>À battre :</b> ${b.q} question${b.q>1?'s':''} en ${fmt(b.t)}.</p>`:''}${R.lv>=0?'<p>Cette partie ne change pas le score du niveau.</p>':''}<p>Le chrono démarre quand tu appuies.</p><button class="b" data-do="x">Je suis prêt</button>`)},
  same(){shut();const o=road()?{asked:R.asked,q:R.q,el:el()}:{};R={...R,...fresh(o)};keep();play()},
  async maj(b){const dire=m=>{const e=$('majm');if(e)e.textContent=m};if(b.disabled)return;b.disabled=true;dire('Je regarde…');
@@ -449,10 +461,10 @@ function draw(){
   $('inv').innerHTML=['R','J','B','W','w','T','N','Q'].map(k=>{const no=full()||cnt(k)>2;return`<button data-add="${k}" class="${no?'used':''}" ${no?'disabled':''} aria-label="${BASE[k].n} : faire glisser sur la grille">${icon(k)}</button>`}).join('');
   board();const er=makeErr();$('ans').innerHTML=`<p class="w">${er||R.msg||(R.prop.length?'Touche une gemme pour la sélectionner, puis encore pour la tourner. Sors-la de la grille pour la retirer.':'Fais glisser les gemmes de ton choix sur la grille.')}</p>`;
   $('act').innerHTML=`<button class="b" data-a="hide" ${R.prop.length&&!er?'':'disabled'}>Cacher la mine</button>${tools()}<button class="g" data-a="clr" ${R.prop.length?'':'disabled'}>Tout retirer</button>`;$('log').innerHTML='';return}
- $('ttl').textContent=R.lv===-3?'Défi':R.lv===-2?'Création':R.lv<0?'Mode libre':'Niveau '+(R.lv+1);$('qn').textContent=R.q+' q.';$('qn').setAttribute('aria-label',R.q+' questions');$('pause').hidden=false;$('pause').innerHTML=R.end?'Bilan':'<span class="pz"></span>';
- $('goal').innerHTML=`<span class="${R.q>R.tg.q?'off':''}">★ ${R.tg.q} questions au plus</span><span id="g3">★ ${R.tg.t/60} minutes au plus</span>`;
+ $('ttl').textContent=R.lv===-4?'Impossible':R.lv===-3?'Défi':R.lv===-2?'Création':R.lv<0?'Mode libre':'Niveau '+(R.lv+1);$('qn').textContent=R.q+' q.';$('qn').setAttribute('aria-label',R.q+' questions');$('pause').hidden=false;$('pause').innerHTML=R.end?'Bilan':'<span class="pz"></span>';
+ $('goal').innerHTML=`<span class="${R.q>R.tg.q?'off':''}">★ ${R.tg.q} questions au plus</span><span id="g3">★ ${R.tg.t/60} minutes au plus</span>${big()?`<span>Erreurs : ${R.err||0} sur 2</span>`:''}`;
  const prop=!R.end,left={},ln=R.pick??R.last?.e;R.prop.forEach(g=>left[g.k]=(left[g.k]||0)+1);
- $('inv').innerHTML=R.kinds.map(k=>{if(!prop)return`<span>${icon(k)}</span>`;const u=!R.pen&&left[k]>0;if(u)left[k]--;return`<button data-add="${k}" class="${u?'used':''}" ${u?'disabled':''} aria-label="${BASE[k].n} : faire glisser sur la grille">${icon(k)}</button>`}).join('');
+ $('inv').innerHTML=big()?KINDS.filter(k=>R.kinds.includes(k)).map(k=>{const n=R.kinds.filter(x=>x===k).length,u=n-(left[k]||0);return prop?`<button data-add="${k}" data-n="×${R.pen?n:u}" class="${!R.pen&&!u?'used':''}" ${!R.pen&&!u?'disabled':''} aria-label="${BASE[k].n}, ${u} à poser : faire glisser sur la grille">${icon(k)}</button>`:`<span data-n="×${n}">${icon(k)}</span>`}).join(''):R.kinds.map(k=>{if(!prop)return`<span>${icon(k)}</span>`;const u=!R.pen&&left[k]>0;if(u)left[k]--;return`<button data-add="${k}" class="${u?'used':''}" ${u?'disabled':''} aria-label="${BASE[k].n} : faire glisser sur la grille">${icon(k)}</button>`}).join('');
  board();answer();
  $('act').innerHTML=R.end?'<button class="b" data-a="bilan">Bilan de la partie</button>':
  `<button class="b" data-a="fire" ${R.pick==null?'disabled':''}>${R.pick==null?'Choisis une entrée':"Envoyer l'onde en "+LAB(R.pick)}</button>${tools()}${ln==null?'':`<button class="g" style="flex-basis:100%" data-a="line">${lineOf(ln).every(q=>R.x.includes(q))?'Débarrer':'Barrer'} ${lineName(ln)}</button>`}${R.prop.length===R.kinds.length&&!conflicts(R.prop).size?'<button class="b" data-a="ok">Vérifier ma solution</button>':''}<div class="cl">Effacer<button class="g" data-a="clr" ${R.prop.length?'':'disabled'}>Gemmes</button><button class="g" data-a="cls" ${R.sup.length?'':'disabled'}>Suppositions</button><button class="g" data-a="clx" ${R.x.length?'':'disabled'}>Croix</button></div><button class="g" data-a="ren">Recommencer</button><button class="g" data-a="sol">Voir la solution</button>`;
@@ -521,21 +533,22 @@ $('act').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)retur
  if(a==='bilan')return result();
  if(a==='ok'){if(hiddenGems(R.prop).length)R.msg="Impossible : une gemme n'est visible d'aucun bord.";
   else if(sig(R.prop)===sig(R.mine))return finish(true);
-  else{R.q+=2;R.log.push({g:R.prop.map(g=>({...g}))});R.msg="Ce n'est pas ça. 2 questions de plus au compteur."}}
+  else{R.q+=2;R.log.push({g:R.prop.map(g=>({...g}))});R.msg="Ce n'est pas ça. 2 questions de plus au compteur.";
+   if(big()){R.err=(R.err||0)+1;if(R.err>1){R.lost=1;finish(false);return result()}R.msg="Ce n'est pas ça. Encore une erreur et c'est perdu."}}}
  keep();draw()};
 
 function finish(win){run(false);const s=Math.floor(R.el/1000);R.end=1;R.win=win;R.pick=null;R.s=win?1+(R.q<=R.tg.q)+(s<=R.tg.t):0;
  if(road()){const v=P[R.lv];delete A[R.lv];if(!v){P[R.lv]=win?{s:R.s,t:s,q:R.q}:{s:0,t:0,q:0};push()}}
- if(win&&R.re!==2){const k=['route','libre','crea','defi'][R.lv>=0?0:-R.lv];S[k]++;S.q+=R.q;saveS()}
+ if(win&&R.re!==2){const k=['route','libre','crea','defi','imp'][R.lv>=0?0:-R.lv];S[k]++;S.q+=R.q;saveS()}
  keep();draw();if(win)result()}
 function result(){const s=Math.floor(R.el/1000);
- open(`<h2>${R.win?'Filon trouvé':'Solution dévoilée'}</h2>${R.win?`<div class="big">${stars(R.s)}</div>`:''}
+ open(`<h2>${R.win?(big()?'Impossible ? Non.':'Filon trouvé'):R.lost?'Perdu':'Solution dévoilée'}</h2>${R.win?`<div class="big">${stars(R.s)}</div>`:''}
  <ul><li>${R.q} question${R.q>1?'s':''} pour un objectif de ${R.tg.q}</li><li>${fmt(s)} pour un objectif de ${fmt(R.tg.t)}</li>${R.bat?`<li>Score à battre : ${R.bat.q} question${R.bat.q>1?'s':''} en ${fmt(R.bat.t)}</li>`:''}</ul>${R.re===2&&R.lv>=0?'<p>Mine rejouée : le score du niveau ne change pas.</p>':''}
  ${R.lv<0?codeBox():''}
- ${R.lv>=0?(R.lv<LV.length-1&&P[R.lv]?'<button class="b" data-do="next">Niveau suivant</button>':''):R.lv===-2?'<button class="b" data-do="crn">Créer une autre mine</button>':R.lv===-3?'<button class="b" data-do="comp">Mode libre</button>':'<button class="b" data-do="again">Une autre mine</button><button class="g" data-do="comp">Changer les gemmes</button>'}
+ ${R.lv>=0?(R.lv<LV.length-1&&P[R.lv]?'<button class="b" data-do="next">Niveau suivant</button>':''):R.lv===-2?'<button class="b" data-do="crn">Créer une autre mine</button>':R.lv===-3?'<button class="b" data-do="comp">Mode libre</button>':'<button class="b" data-do="again">Une autre mine</button>'+(R.lv===-4?'':'<button class="g" data-do="comp">Changer les gemmes</button>')}
  <button class="g" data-do="pass">Recommencer la même mine</button><button class="g" data-do="see">Voir la mine et les trajets</button><button class="g" data-do="home">Retour à la route</button>`)}
 const okA=(x,i)=>x?.mine&&FIX[i]&&enc(x.mine,x.g||[10,8])===enc(FIX[i].mine,FIX[i].g);
-for(const i in A)if(!okA(A[i],i)||P[i])delete A[i];
+for(const i in A)if(i!=='x'&&(!okA(A[i],i)||P[i]))delete A[i];
 if(R&&(!R.mine&&!R.make||R.end||R.lv>=0&&!okA(R,R.lv)||R.lv>=0&&(LV[R.lv]?.k.join()!==R.kinds.join()||LV[R.lv].g.join()!==(R.g||[10,8]).join())))R=null;
 if(R&&!R.log)R.log=R.asked.map(e=>{const a=shoot(R.mine,e);return{e,x:a.x,m:a.m}});
 if(R){R.x=R.x||[];R.sup=R.sup||[];R.log=R.log.filter(l=>l.q==null);R.asked=R.asked.filter(p=>p<100);if(R.last?.q!=null)R.last=null;if(R.pick>99)R.pick=null}

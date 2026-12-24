@@ -37,3 +37,4 @@ Site : https://titouanlrdn.github.io/filon/ (GitHub Pages, branche `main`, racin
 24. Bouton Quitter dans toutes les parties, partie hors route gardée en attente
 25. Flèche à deux pointes réservée aux ondes qui reviennent au même point ; l'heure du téléphone ne recouvre plus le jeu
 26. Trajets en fin de partie : l'onde change de couleur à chaque gemme touchée
+27. Mode Impossible : grille 12 x 14, seize pierres, deux erreurs au plus

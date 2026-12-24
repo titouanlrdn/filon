@@ -62,8 +62,8 @@ h1,h2,h3,p{margin:0}
 .inv .used{opacity:.25}
 .inv button{cursor:grab}
 #gh{position:fixed;z-index:20;pointer-events:none;left:0;top:0;opacity:.9}
-@media(min-width:900px){.play{max-width:1120px;display:grid;grid-template-columns:minmax(0,1fr) 350px;grid-template-rows:auto auto auto auto auto auto auto 1fr;gap:10px 24px;padding:14px 24px}
-.play .top,.play .goal{grid-column:1/-1}.play #bd{grid-column:1;grid-row:3/9;max-width:min(100%,calc((100vh - 110px)*var(--ar,1.166)));margin:0 auto;align-self:start}.play .seg,.play .inv,.play .ans,.play .act,.play .log{grid-column:2}.play .log{align-content:start}}
+@media(min-width:900px){.play{max-width:1120px;display:grid;grid-template-columns:minmax(0,1fr) 350px;grid-template-rows:auto auto auto auto auto auto auto auto 1fr;gap:10px 24px;padding:14px 24px}
+.play .top,.play .goal{grid-column:1/-1}.play #bd{grid-column:1;grid-row:4/10;max-width:min(100%,calc((100vh - 150px)*var(--ar,1.166)));margin:0 auto;align-self:start}.play .seg,.play .inv,.play .ans,.play .act,.play .log{grid-column:2}.play .log{align-content:start}}
 #bd{display:block;width:100%;max-width:560px;margin:auto;user-select:none;-webkit-user-select:none}
 .ans{background:var(--deep);border-radius:18px;padding:12px 16px;min-height:88px;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center}
 .ans .sw{width:58px;height:58px;border-radius:16px;border:2px solid #fff6}
@@ -75,7 +75,7 @@ h1,h2,h3,p{margin:0}
 .log h2{grid-column:1/-1;font-size:16px;margin-top:6px}
 .log>div,.log>button{display:grid;grid-template-columns:22px 1fr;gap:9px;align-items:center;text-align:left;background:var(--deep);border-radius:12px;padding:7px 10px;font-size:14px;line-height:1.2}
 .log i{width:22px;height:22px;border-radius:7px;border:1px solid #fff6}.log b{display:block;font-size:16px}
-.log>button{grid-column:1/-1;grid-template-columns:1fr auto;background:#472a4c}
+.log>.vl{grid-column:1/-1;grid-template-columns:1fr;background:#472a4c}.log>button{grid-column:1/-1;grid-template-columns:1fr auto;background:#472a4c}
 .sup .inv>*,.inv.sup>*{outline:1.5px dashed #d9bfc9;outline-offset:-3px;opacity:.75}
 .seg.pl button{font-size:15px}
 .act .cl{flex-basis:100%;display:flex;gap:6px;align-items:center;color:var(--soft);font-size:14px}.act .cl button{flex:1;padding:8px 4px;font-size:14px}
@@ -95,6 +95,8 @@ h1,h2,h3,p{margin:0}
 #game::before{content:'';position:fixed;left:0;right:0;top:-80px;height:calc(80px + env(safe-area-inset-top,0px));background:var(--bg);z-index:8;pointer-events:none}
 .tg{display:grid;gap:8px}.tg button{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;text-align:left;background:#5a3860;border-radius:14px;padding:8px 14px;min-height:52px}.tg svg{justify-self:center}.tg b{font-size:14px;background:#0003;border-radius:99px;padding:4px 12px}
 .tg button[aria-pressed=true]{background:#fff4ea;color:#2b1830;font-weight:700}.tg button[aria-pressed=true] svg{background:#4b2f52;border-radius:6px}.tg button[aria-pressed=true] b{background:#8c2338;color:#fff}
+.cb{display:flex;align-items:center;gap:10px;margin-bottom:-2px}.cb button{min-height:36px;max-width:min(100%,290px);padding:5px 12px;background:var(--deep);border:1px solid var(--line);border-radius:10px;font-size:14px;font-weight:500;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cb span{font-size:14px;color:var(--hot);font-weight:700}
+@media(min-width:900px){.play .cb{grid-column:1/-1}}
 /* feuilles */
 dialog{border:0;padding:0;background:#3a2140;color:var(--ink);border-radius:22px;width:min(560px,calc(100% - 24px));max-height:calc(100% - 32px);overflow:auto}
 dialog::backdrop{background:#150a19d9}
@@ -131,6 +133,7 @@ dialog::backdrop{background:#150a19d9}
  <div id="route"></div>
 </main>
 <main id="game" class="play" hidden>
+ <div class="cb"><button id="cdb" title="Copier le code de la mine"></button><span id="cdc" role="status"></span></div>
  <div class="top"><button class="g" id="quit">Quitter</button><button class="g" id="pause" aria-label="Pause et options"></button><b id="ttl"></b><span class="n" id="qn"></span><span class="n" id="tm"></span></div>
  <div class="goal" id="goal"></div>
  <div class="seg" id="mod" role="group" aria-label="Façon de poser les gemmes"></div>
@@ -262,7 +265,7 @@ ZH0C40J40H8RC3280K8C2MJ1TK4XC6702 ZH0DC0G10G4RC00AKH803MPD2G81C6BBP ZH04KGJA8J24
 </script>
 <script>
 {
-const VERSION = 30, DATE='24 décembre 2026';
+const VERSION = 31, DATE='24 décembre 2026';
 const $=i=>document.getElementById(i),esc=s=>String(s);
 const COL=['','#e5444a','#f6c63c','#f08a2c','#3a78f2','#8a4fd0','#35a557','#17101b','#f8f4ee','#ff9fb9','#fbf09c','#ffc794','#90d2ff','#cbaaf2','#abe5a2','#9b959d'];
 const NOM=['transparent','rouge','jaune','orange','bleu','violet','vert','noir','blanc','rose','jaune clair','orange clair','bleu clair','violet clair','vert clair','gris'];
@@ -346,7 +349,7 @@ function ask(i){const L=LV[i],t=target(L.k,L.p,L.g),v=P[i];
  <p>${v?v.s?`Ton score : ${stars(v.s)} ${v.q} question${v.q>1?'s':''} en ${fmt(v.t)}. Tu peux rejouer la mine, il ne changera pas.`:'Tu as regardé la solution : ce niveau reste sans étoile. Tu peux rejouer la mine pour le plaisir.':A[i]?`Partie commencée : ${A[i].q} question${A[i].q>1?'s':''}, ${fmt(A[i].el/1000)}.`:'La mine est la même pour tout le monde. Ton premier score est définitif.'}</p>
  <button class="b" data-do="go" data-i="${i}">${A[i]?'Reprendre':v?'Rejouer la mine':'Descendre'}</button><button class="g" data-do="x">Retour</button>`)}
 
-const fresh=o=>({asked:[],log:[],x:[],sup:[],pen:0,ss:0,q:0,el:0,at:Date.now(),prop:[],last:null,pick:null,sel:-1,msg:'',end:0,err:0,lost:0,win:0,...o});
+const fresh=o=>({asked:[],log:[],x:[],sup:[],pen:0,ss:0,q:0,el:0,at:Date.now(),prop:[],last:null,pick:null,sel:-1,msg:'',end:0,err:0,lost:0,win:0,chk:null,...o});
 function begin(kinds,p,lv,g){setSize(g);const mine=makeMine(kinds,p,g[1]===14?200:40);if(!mine){setSize(R?.g);return false}
  R=fresh({lv,kinds,p,g,mine,tg:target(kinds,p,g)});keep();play();return true}
 // route : mine fixe. Une partie commencée reprend ; un niveau déjà joué se rejoue sans toucher au score
@@ -380,14 +383,22 @@ function rules(){open(`<h2>Règles</h2>
  <h3>Raisonner sur la grille</h3><ul><li>Fais glisser une gemme sur la grille quand tu veux. Touche-la une fois pour la sélectionner, puis encore pour la tourner d'un quart de tour. Sors-la de la grille pour la retirer.</li><li>La rouge peut aussi être retournée, comme dans un miroir : ses angles changent. Les autres gemmes sont symétriques, les tourner suffit.</li><li>À partir du niveau 41, chaque couleur a une deuxième taille : trapèze rouge, équerre jaune, chevron bleu et hexagone blanc. Elles colorent l'onde comme les autres, seuls les rebonds changent.</li><li>Tu hésites ? Passe sur <b>Supposition</b> : la gemme se pose en transparence, autant de fois que tu veux. « Confirmer » la pose pour de bon. Les suppositions ne comptent pas dans ta solution.</li><li>Touche une case vide pour la barrer, ou glisse sur plusieurs. Après une onde, un bouton barre toute sa ligne ou sa colonne.</li><li>Quand toutes les gemmes sont posées, le bouton pour vérifier ta solution apparaît.</li><li>Une flèche noire avec une croix veut dire que l'onde partie de là a été absorbée.</li></ul>
  <h3>Les gemmes</h3><div class="inv">${KINDS.map(k=>`<span>${icon(k,13)}</span>`).join('')}</div>
  <h3>Les mélanges</h3>${mixes()}
- <h3>Création et défis</h3><p>Un joueur compose la mine, la cache, puis passe l'appareil à l'autre ou lui envoie le code. En fin de partie libre, un code permet aussi de faire jouer ta mine à un pote : il le tape dans Libre.</p>
+ <h3>Création et défis</h3><p>Le code de la mine est toujours en haut à gauche de la partie : touche-le pour le copier. Un joueur compose la mine, la cache, puis passe l'appareil à l'autre ou lui envoie le code. En fin de partie libre, un code permet aussi de faire jouer ta mine à un pote : il le tape dans Libre.</p>
  <h3>Impossible</h3><p>Une grille de 12 × 14 avec toutes les couleurs en double, et les pierres spéciales que tu choisis. Deux solutions fausses et la partie est perdue.</p>
  <h3>La route</h3><p>Chaque niveau a la même mine pour tout le monde. Ton premier score est définitif : rejouer ne le change pas.</p>
- <h3>Compter</h3><ul><li>Reposer une question déjà posée est gratuit.</li><li>Une proposition fausse coûte 2 questions.</li></ul>
+ <h3>Compter</h3><ul><li>Reposer une question déjà posée est gratuit.</li><li>Une proposition fausse coûte 2 questions.</li><li>Dans les parties difficiles (grande grille, ou six pierres et plus), tu peux vérifier les pièces déjà posées pour 3 questions. L'appli dit lesquelles sont justes, pas où vont les autres.</li></ul>
  <h3>Mise à jour</h3><p>Version ${VERSION} · ${DATE}</p><button class="g" data-do="maj">Mettre à jour</button><p id="majm" role="status"></p>
  <button class="b" data-do="x">Compris</button>`)}
 
 // recommencer : la même mine à zéro, ou une nouvelle avec les mêmes réglages
+// parties difficiles : grande grille, ou six pierres et plus
+const hard=()=>!R.make&&(R.kinds.length>5||(R.g||[10,8])[0]*(R.g||[10,8])[1]>80),COST=3,keyOf=g=>[g.k,g.o,g.r,g.c].join();
+// juste = même pierre, même sens, même place que dans la mine ; le résultat reste attaché à cette position
+function verify(){const N=R.prop.filter(g=>R.chk?.[keyOf(g)]==null);if(!N.length)return;const M=new Set(R.mine.map(keyOf));R.chk={...R.chk};for(const g of R.prop)R.chk[keyOf(g)]=M.has(keyOf(g));
+ const ok=R.prop.filter(g=>R.chk[keyOf(g)]).length,no=R.prop.length-ok;R.q+=COST;R.sel=-1;R.log.push({v:[ok,no]});R.msg=`${ok} bien posée${ok>1?'s':''}, ${no} mal posée${no>1?'s':''}. ${COST} questions de plus au compteur.`}
+const badge=g=>{const v=R.chk?.[keyOf(g)];if(v==null)return'';const s=OR[g.k][g.o],f=s.c.find(c=>!c[2]||c[2]===5);let x,y;
+ if(f){x=f[1]+.5;y=f[0]+.5}else if(g.k==='b'){x=(s.p[0][0]+s.p[3][0])/2;y=(s.p[0][1]+s.p[3][1])/2}else{x=s.p.reduce((a,p)=>a+p[0],0)/s.p.length;y=s.p.reduce((a,p)=>a+p[1],0)/s.p.length}
+ x=O+(x+g.c)*C;y=O+(y+g.r)*C;return`<g pointer-events="none" role="img" aria-label="${BASE[g.k].n} ${v?'bien':'mal'} posée"><circle cx="${x}" cy="${y}" r="3.3" fill="${v?'#15803d':'#b3122f'}" stroke="#fff" stroke-width=".7"/><path d="${v?`M${x-1.5} ${y+.1}l1.1 1.2l2 -2.5`:`M${x-1.2} ${y-1.2}l2.4 2.4m0 -2.4l-2.4 2.4`}" fill="none" stroke="#fff" stroke-width=".95" stroke-linecap="round" stroke-linejoin="round"/></g>`};
 const askSol=()=>open('<h2>Voir la solution ?</h2><p>La mine sera dévoilée et la partie se terminera sans étoile.</p>'+(road()&&!P[R.lv]?'<p><b>Ce niveau restera définitivement sans étoile</b>, mais le suivant se débloque.</p>':'')+'<button class="b" data-do="x">Continuer à chercher</button><button class="g" data-do="give" data-ok="1">Voir la solution</button>');
 const road=()=>R.lv>=0&&R.re!==2;
 const restart=()=>open(road()?`<h2>Recommencer ?</h2><p>La grille, les croix et l'historique sont vidés. La mine reste la même.</p><p>Tes ${R.q} question${R.q>1?'s':''} et ton chrono continuent, pour que les scores restent comparables. Reposer une question déjà posée est gratuit.</p><button class="b" data-do="same">Vider et recommencer</button><button class="g" data-do="x">Continuer la partie</button>`
@@ -396,9 +407,9 @@ const DO={x(){dlg.close()},impr(){shut();keep();R=A.x;play()},
  impn(b){b.disabled=true;b.textContent='Je creuse la mine…';setTimeout(()=>{shut();keep();begin(impK(),1,-4,BIG)},60)},
  impt(b){const k=b.dataset.k,y=dlg.scrollTop;FREE.imp[k]=!FREE.imp[k];keep();impossible();dlg.scrollTop=y;$('sh').querySelector(`[data-do=impt][data-k=${k}]`).focus()},back(){shut();keep();R=Z;play()},sol(){askSol()},ren(){restart()},
  // après la fin : la même mine pour quelqu'un d'autre, sans toucher aux étoiles de la route
- pass(){const b=R.win?{q:R.q,t:Math.floor(R.el/1000)}:R.bat;shut();R={...R,re:2,bat:b,win:0,asked:[],log:[],x:[],sup:[],prop:[],q:0,el:0,at:0,last:null,pick:null,sel:-1,ss:0,pen:0,msg:'',end:0,err:0,lost:0};keep();draw();scrollTo(0,0);onClose=()=>run(true);
+ pass(){const b=R.win?{q:R.q,t:Math.floor(R.el/1000)}:R.bat;shut();R={...R,re:2,bat:b,win:0,asked:[],log:[],x:[],sup:[],prop:[],q:0,el:0,at:0,last:null,pick:null,sel:-1,ss:0,pen:0,msg:'',end:0,err:0,lost:0,chk:null};keep();draw();scrollTo(0,0);onClose=()=>run(true);
   open(`<h2>À toi de jouer</h2><p>Passe l'appareil : la mine est cachée à nouveau, au même endroit.</p>${b?`<p><b>À battre :</b> ${b.q} question${b.q>1?'s':''} en ${fmt(b.t)}.</p>`:''}${R.lv>=0?'<p>Cette partie ne change pas le score du niveau.</p>':''}<p>Le chrono démarre quand tu appuies.</p><button class="b" data-do="x">Je suis prêt</button>`)},
- same(){shut();const o=road()?{asked:R.asked,q:R.q,el:el()}:{};R={...R,...fresh(o)};keep();play()},
+ same(){shut();const o=road()?{asked:R.asked,q:R.q,el:el(),chk:R.chk}:{};R={...R,...fresh(o)};keep();play()},
  async maj(b){const dire=m=>{const e=$('majm');if(e)e.textContent=m};if(b.disabled)return;b.disabled=true;dire('Je regarde…');
   try{const frais=f=>fetch(f+'?maj='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(r.status);return r});
    const v=await(await frais('version.json')).json();if(v.version<=VERSION){b.disabled=false;return dire('Tu as déjà la dernière version.')}
@@ -441,7 +452,7 @@ const epos=e=>{const[r,c,d]=start(e);return[O+c*C+5-DC[d]*10.2,O+r*C+5-DR[d]*10.
 // à deux pointes seulement si l'onde revient au même point (aller et retour identiques : on garde les flèches de la première question) ; croix si elle a été absorbée
 const DARK=[2,3,6,8,9,10,11,12,13,14,15];
 const SHAPE={in:['0,0 4.7,-3.6 4.7,-9.4 -4.7,-9.4 -4.7,-3.6',6.2],out:['-4.7,0 4.7,0 4.7,-5.6 0,-9.4 -4.7,-5.6',3.4],both:['0,0 4.7,-2.8 4.7,-6.6 0,-9.4 -4.7,-6.6 -4.7,-2.8',4.7]};
-function flags(){const M={};R.log.forEach((l,n)=>{if(l.g)return;(M[l.e]=M[l.e]||{}).in={t:l.x<0?-1:l.x,m:l.m,n};if(l.x>=0)(M[l.x]=M[l.x]||{}).out={t:l.e,m:l.m,n}})
+function flags(){const M={};R.log.forEach((l,n)=>{if(l.g||l.v)return;(M[l.e]=M[l.e]||{}).in={t:l.x<0?-1:l.x,m:l.m,n};if(l.x>=0)(M[l.x]=M[l.x]||{}).out={t:l.e,m:l.m,n}})
  const tag=(e,w,f,off)=>{const[x,y,d]=epos(e),ox=x-DC[d]*(5+off),oy=y-DR[d]*(5+off),abs=f.t<0,[pts,k]=SHAPE[w],to=abs?'×':LAB(f.t);
  return`<g role="img" aria-label="${abs?`${LAB(e)} : signal absorbé`:w==='in'?`Entrée ${LAB(e)}, sortie ${to}, ${NOM[f.m]}`:w==='out'?`Sortie ${LAB(e)}, partie de ${to}, ${NOM[f.m]}`:`${LAB(e)} et ${to} reliés, ${NOM[f.m]}`}"><polygon transform="translate(${ox} ${oy}) rotate(${d*90+180})" points="${pts}" fill="${abs?'#000':f.m?COL[f.m]:'#4b2f52'}" stroke="#fff4ea" stroke-width=".55" stroke-linejoin="round"/><text x="${ox-DC[d]*k}" y="${oy-DR[d]*k+1.7}" text-anchor="middle" font-size="4.9" font-weight="700" fill="${!abs&&DARK.includes(f.m)?'#1d1022':'#fff'}">${to}</text></g>`};
  return Object.entries(M).map(([e,{in:a,out:b}])=>{e=+e;if(a&&b)return a.t===e&&b.t===e?tag(e,'both',a,0):a.t===b.t&&a.m===b.m?(a.n<b.n?tag(e,'in',a,0):tag(e,'out',b,0)):tag(e,'in',a,0)+tag(e,'out',b,9.8);return a?tag(e,'in',a,0):tag(e,'out',b,0)}).join('')}
@@ -463,6 +474,7 @@ function board(){
  if(prop&&!R.make)h+=R.sup.map((g,i)=>{const x=OR[g.k][g.o],on=R.ss&&i===R.sel;return`<polygon data-s="${i}" points="${x.p.map(([a,b])=>[O+(a+g.c)*C,O+(b+g.r)*C]).join(' ')}" fill="${FILL[g.k]}" fill-opacity="${g.k==='T'?.5:.28}" stroke="${on?'#ffd34d':g.k==='T'||g.k==='N'?'#fff':FILL[g.k]}" stroke-width="${on?1.1:.7}" stroke-dasharray="1.8 1.3" stroke-linejoin="round" style="cursor:grab"/>${GL(g.k,O+g.c*C,O+g.r*C,C)}`}).join('');
  if(prop)h+=R.prop.map((g,i)=>poly(g,i,bad.has(i)?'bad':!R.ss&&i===R.sel?'sel':'ok')).join('');
  if(R.end&&R.pick!=null)h+=trail(R.pick);
+ if(prop&&!R.make)h+=R.prop.map(badge).join('');
  for(let e=0;e<E;e++){const[x,y,d]=epos(e),on=R.pick===e;
   if(on&&!R.end)h+=`<path transform="translate(${x+DC[d]*8} ${y+DR[d]*8}) rotate(${d*90})" d="M0 -3.4L3 1.2H-3Z" fill="#ffd34d"/>`;
   h+=`<g data-e="${e}" tabindex="0" role="button" style="cursor:pointer" aria-label="Entrée ${LAB(e)}"><rect x="${x-5-(d===1?9:0)}" y="${y-5-(d===2?9:0)}" width="${d%2?19:10}" height="${d%2?10:19}" fill="transparent"/><circle cx="${x}" cy="${y}" r="4.6" fill="${on?'#ffd34d':'#fff4ea'}"/><text x="${x}" y="${y+1.75}" text-anchor="middle" font-size="5" font-weight="700" fill="#2b1830">${LAB(e)}</text></g>`}
@@ -474,7 +486,11 @@ const MIX=[3,5,6,9,10,12,7,11,13,14,15],BASEC=[1,2,4,8];
 function mixBar(){$('mx').hidden=!!R.make;const l=R.end?(R.pick==null?null:shoot(R.mine,R.pick)):R.last;
  $('mx').innerHTML=MIX.map(m=>`<span class="${l&&l.x>=0&&l.m===m?'on':''}"><i style="background:${COL[m]}"></i><em>${BASEC.filter(c=>m&c).map(c=>`<u style="background:${COL[c]}"></u>`).join('')}</em><b>${NOM[m]}</b></span>`).join('')}
 $('mx').onclick=()=>open(`<h2>Les mélanges</h2>${mixes()}<button class="b" data-do="x">Revenir à la partie</button>`);
+const codeNow=()=>R.make?(R.prop.length&&!makeErr()?pretty(enc(R.prop,R.g||[10,8])):''):myCode();
+const copyText=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok}};
+let cdT=0;$('cdb').onclick=async()=>{const ok=await copyText(codeNow());$('cdc').textContent=ok?'Copié':'Copie impossible';clearTimeout(cdT);cdT=setTimeout(()=>$('cdc').textContent='',1800)};
 function draw(){
+ {const c=codeNow();$('cdb').hidden=!c;$('cdb').textContent=c;$('cdb').setAttribute('aria-label','Copier le code de la mine : '+c)}
  mixBar();
  $('mod').hidden=!!(R.make||R.end);$('inv').classList.toggle('sup',!!R.pen&&!R.end);$('mod').className='seg pl';
  $('mod').innerHTML=[['Poser pour de bon',0],['Supposition',1]].map(([t,p])=>`<button data-pen="${p}" aria-pressed="${(R.pen||0)===p}">${t}</button>`).join('');
@@ -489,10 +505,10 @@ function draw(){
  $('inv').innerHTML=big()?KINDS.filter(k=>R.kinds.includes(k)).map(k=>{const n=R.kinds.filter(x=>x===k).length,u=n-(left[k]||0);return prop?`<button data-add="${k}" data-n="×${R.pen?n:u}" class="${!R.pen&&!u?'used':''}" ${!R.pen&&!u?'disabled':''} aria-label="${BASE[k].n}, ${u} à poser : faire glisser sur la grille">${icon(k)}</button>`:`<span data-n="×${n}">${icon(k)}</span>`}).join(''):R.kinds.map(k=>{if(!prop)return`<span>${icon(k)}</span>`;const u=!R.pen&&left[k]>0;if(u)left[k]--;return`<button data-add="${k}" class="${u?'used':''}" ${u?'disabled':''} aria-label="${BASE[k].n} : faire glisser sur la grille">${icon(k)}</button>`}).join('');
  board();answer();
  $('act').innerHTML=R.end?'<button class="b" data-a="bilan">Bilan de la partie</button>':
- `<button class="b" data-a="fire" ${R.pick==null?'disabled':''}>${R.pick==null?'Choisis une entrée':"Envoyer l'onde en "+LAB(R.pick)}</button>${tools()}${ln==null?'':`<button class="g" style="flex-basis:100%" data-a="line">${lineOf(ln).every(q=>R.x.includes(q))?'Débarrer':'Barrer'} ${lineName(ln)}</button>`}${R.prop.length===R.kinds.length&&!conflicts(R.prop).size?'<button class="b" data-a="ok">Vérifier ma solution</button>':''}<div class="cl">Effacer<button class="g" data-a="clr" ${R.prop.length?'':'disabled'}>Gemmes</button><button class="g" data-a="cls" ${R.sup.length?'':'disabled'}>Suppositions</button><button class="g" data-a="clx" ${R.x.length?'':'disabled'}>Croix</button></div><button class="g" data-a="ren">Recommencer</button><button class="g" data-a="sol">Voir la solution</button>`;
+ `<button class="b" data-a="fire" ${R.pick==null?'disabled':''}>${R.pick==null?'Choisis une entrée':"Envoyer l'onde en "+LAB(R.pick)}</button>${tools()}${ln==null?'':`<button class="g" style="flex-basis:100%" data-a="line">${lineOf(ln).every(q=>R.x.includes(q))?'Débarrer':'Barrer'} ${lineName(ln)}</button>`}${R.prop.length===R.kinds.length&&!conflicts(R.prop).size?'<button class="b" data-a="ok">Vérifier ma solution</button>':''}${hard()?`<button class="g" style="flex-basis:100%" data-a="chk" ${R.prop.some(g=>R.chk?.[keyOf(g)]==null)?'':'disabled'}>Vérifier les pièces posées (+${COST} q.)</button>`:''}<div class="cl">Effacer<button class="g" data-a="clr" ${R.prop.length?'':'disabled'}>Gemmes</button><button class="g" data-a="cls" ${R.sup.length?'':'disabled'}>Suppositions</button><button class="g" data-a="clx" ${R.x.length?'':'disabled'}>Croix</button></div><button class="g" data-a="ren">Recommencer</button><button class="g" data-a="sol">Voir la solution</button>`;
  logs();tick()}
 // historique : chaque onde posée, et chaque proposition fausse, que l'on peut rouvrir
-function logs(){let n=0;$('log').innerHTML=R.log.length?'<h2>Historique</h2>'+R.log.map((l,i)=>l.g?`<button data-l="${i}" ${R.end?'disabled':''}><b>Proposition ${++n} : fausse</b><span>Revoir</span></button>`:`<div><i class="${l.m||l.x<0?'':'trans'}" style="${l.x<0?'background:#000':l.m?'background:'+COL[l.m]:''}"></i><span><b>${LAB(l.e)} → ${l.x<0?'rien':LAB(l.x)}</b>${l.x<0?'signal absorbé':NOM[l.m]}</span></div>`).join(''):''}
+function logs(){let n=0;$('log').innerHTML=R.log.length?'<h2>Historique</h2>'+R.log.map((l,i)=>l.v?`<div class="vl"><span><b>Pièces vérifiées</b>${l.v[0]} bien posée${l.v[0]>1?'s':''}, ${l.v[1]} mal posée${l.v[1]>1?'s':''}</span></div>`:l.g?`<button data-l="${i}" ${R.end?'disabled':''}><b>Proposition ${++n} : fausse</b><span>Revoir</span></button>`:`<div><i class="${l.m||l.x<0?'':'trans'}" style="${l.x<0?'background:#000':l.m?'background:'+COL[l.m]:''}"></i><span><b>${LAB(l.e)} → ${l.x<0?'rien':LAB(l.x)}</b>${l.x<0?'signal absorbé':NOM[l.m]}</span></div>`).join(''):''}
 $('log').onclick=e=>{const b=e.target.closest('[data-l]');if(!b||R.end)return;R.prop=R.log[+b.dataset.l].g.map(g=>({...g}));R.ss=0;R.sel=-1;R.msg='Proposition déjà essayée : elle est fausse.';keep();draw();scrollTo(0,0)};
 const say=(a)=>a.x<0?`<div class="sw" style="background:#000"></div><div><strong>${LAB(a.e)} → rien</strong>signal absorbé${a.free?' (déjà posée, gratuite)':''}</div>`:`<div class="sw ${a.m?'':'trans'}" style="${a.m?'background:'+COL[a.m]:''}"></div><div><strong>${LAB(a.e)} → ${LAB(a.x)}</strong>${NOM[a.m]}${a.free?' (déjà posée, gratuite)':''}</div>`;
 function answer(){let h;
@@ -551,6 +567,7 @@ $('act').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)retur
  if(a==='clr'){R.prop=[];R.sel=-1;R.msg=''}
  if(a==='hide')return hide();
  if(a==='ren')return restart();
+ if(a==='chk')verify();
  if(a==='sol')return askSol();
  if(a==='bilan')return result();
  if(a==='ok'){if(hiddenGems(R.prop).length)R.msg="Impossible : une gemme n'est visible d'aucun bord.";

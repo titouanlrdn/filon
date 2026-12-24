@@ -41,3 +41,4 @@ Site : https://titouanlrdn.github.io/filon/ (GitHub Pages, branche `main`, racin
 28. Impossible : pierres spéciales au choix (transparentes, noires, tourniquets)
 29. Quatre nouvelles tailles (trapèze, équerre, chevron, hexagone) ; niveaux 41 à 100 refaits, 1 à 40 inchangés
 30. 140 niveaux : nouvelles tailles introduites une par une dès le 41, puis combinées ; 1 à 40 inchangés
+31. Code de la mine en haut à gauche, copié d'un appui ; vérification des pièces posées dans les parties difficiles

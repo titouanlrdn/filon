@@ -36,3 +36,4 @@ Site : https://titouanlrdn.github.io/filon/ (GitHub Pages, branche `main`, racin
 23. Remise à zéro de la route pour tout le monde (mines communes), onglet Stats
 24. Bouton Quitter dans toutes les parties, partie hors route gardée en attente
 25. Flèche à deux pointes réservée aux ondes qui reviennent au même point ; l'heure du téléphone ne recouvre plus le jeu
+26. Trajets en fin de partie : l'onde change de couleur à chaque gemme touchée

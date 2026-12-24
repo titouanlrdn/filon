@@ -172,16 +172,16 @@ const DR=[-1,0,1,0],DC=[0,1,0,-1];
 const LAB=e=>e<W+H?String(e+1):String.fromCharCode(65+e-W-H);
 const start=e=>e<W?[0,e,2]:e<W+H?[e-W,W-1,3]:e<W+2*H?[e-W-H,0,1]:[H-1,e-W-2*H,0];
 const exitOf=(r,c)=>r<0?c:c>=W?W+r:c<0?W+H+r:W+2*H+c;
-function shoot(gs,e,G=gridOf(gs)){let[r,c,d]=start(e),m=0,hits=0;const path=[[r-DR[d]*.5,c-DC[d]*.5]];
+function shoot(gs,e,G=gridOf(gs)){let[r,c,d]=start(e),m=0,hits=0;const path=[[r-DR[d]*.5,c-DC[d]*.5,0]];
  for(let n=0;n<400;n++){
-  if(r<0||c<0||r>=H||c>=W){path.push([r-DR[d]*.5,c-DC[d]*.5]);return{x:exitOf(r,c),m,hits,path}}
+  if(r<0||c<0||r>=H||c>=W){path.push([r-DR[d]*.5,c-DC[d]*.5,m]);return{x:exitOf(r,c),m,hits,path}}
   const q=G[r*W+c];
-  if(q&&q.t===5){hits++;path.push([r,c]);d=(d+1)%4} // tourniquet : toujours un quart de tour à droite
+  if(q&&q.t===5){hits++;path.push([r,c,m]);d=(d+1)%4} // tourniquet : toujours un quart de tour à droite
   else if(q){hits++;const k=BASE[gs[q.i].k].m;const from=(d+2)%4;const flat=SIDES[q.t].includes(from);
-   if(k<0){path.push([r-DR[d]*.5,c-DC[d]*.5]);return{x:-1,m:0,hits,path}}
+   if(k<0){path.push([r-DR[d]*.5,c-DC[d]*.5,m]);return{x:-1,m:0,hits,path}}
    m|=k;
-   if(flat){path.push([r-DR[d]*.5,c-DC[d]*.5]);d=from}
-   else{path.push([r,c]);d=[0,1,2,3].find(s=>s!==from&&!SIDES[q.t].includes(s))}}
+   if(flat){path.push([r-DR[d]*.5,c-DC[d]*.5,m]);d=from}
+   else{path.push([r,c,m]);d=[0,1,2,3].find(s=>s!==from&&!SIDES[q.t].includes(s))}}
   r+=DR[d];c+=DC[d]}
  throw Error('boucle')}
 const sig=gs=>{const G=gridOf(gs);let s='';for(let e=0;e<E;e++){const a=shoot(gs,e,G);s+=a.x+':'+a.m+';'}return s};
@@ -240,7 +240,7 @@ H2EGYRNF63HX5MYNXKNW020 B2VH6RKAPT1WGJVNW9NNX8G 62Y982K4PSHXPTMYPP1G H0ZS1YJS781
 </script>
 <script>
 {
-const VERSION = 25, DATE='24 décembre 2026';
+const VERSION = 26, DATE='24 décembre 2026';
 const $=i=>document.getElementById(i),esc=s=>String(s);
 const COL=['','#e5444a','#f6c63c','#f08a2c','#3a78f2','#8a4fd0','#35a557','#17101b','#f8f4ee','#ff9fb9','#fbf09c','#ffc794','#90d2ff','#cbaaf2','#abe5a2','#9b959d'];
 const NOM=['transparent','rouge','jaune','orange','bleu','violet','vert','noir','blanc','rose','jaune clair','orange clair','bleu clair','violet clair','vert clair','gris'];
@@ -412,6 +412,15 @@ function flags(){const M={};R.log.forEach((l,n)=>{if(l.g)return;(M[l.e]=M[l.e]||
  return`<g role="img" aria-label="${abs?`${LAB(e)} : signal absorbé`:w==='in'?`Entrée ${LAB(e)}, sortie ${to}, ${NOM[f.m]}`:w==='out'?`Sortie ${LAB(e)}, partie de ${to}, ${NOM[f.m]}`:`${LAB(e)} et ${to} reliés, ${NOM[f.m]}`}"><polygon transform="translate(${ox} ${oy}) rotate(${d*90+180})" points="${pts}" fill="${abs?'#000':f.m?COL[f.m]:'#4b2f52'}" stroke="#fff4ea" stroke-width=".55" stroke-linejoin="round"/><text x="${ox-DC[d]*k}" y="${oy-DR[d]*k+1.7}" text-anchor="middle" font-size="4.9" font-weight="700" fill="${!abs&&DARK.includes(f.m)?'#1d1022':'#fff'}">${to}</text></g>`};
  return Object.entries(M).map(([e,{in:a,out:b}])=>{e=+e;if(a&&b)return a.t===e&&b.t===e?tag(e,'both',a,0):a.t===b.t&&a.m===b.m?(a.n<b.n?tag(e,'in',a,0):tag(e,'out',b,0)):tag(e,'in',a,0)+tag(e,'out',b,9.8);return a?tag(e,'in',a,0):tag(e,'out',b,0)}).join('')}
 const poly=(g,i,cls)=>{const s=OR[g.k][g.o];return`<polygon ${cls?`data-g="${i}"`:''} points="${s.p.map(([x,y])=>[O+(x+g.c)*C,O+(y+g.r)*C]).join(' ')}" fill="${FILL[g.k]}" stroke="${cls==='bad'?'#ff5bd0':cls==='sel'?'#ffd34d':g.k==='T'||g.k==='N'?'#fff':'#0005'}" stroke-width="${cls==='bad'||cls==='sel'?1.3:.6}" ${cls==='bad'?'stroke-dasharray="2 1.5"':''} stroke-linejoin="round" ${cls?'style="cursor:grab"':''}/>${GL(g.k,O+g.c*C,O+g.r*C,C)}`};
+// trajet d'une onde après la partie : chaque tronçon a la couleur prise jusque-là, creux tant qu'elle est transparente.
+// Si l'onde revient sur ses pas, l'aller et le retour sont décalés pour rester visibles tous les deux.
+function trail(e){const a=shoot(R.mine,e),[sx,sy]=epos(e),p=[[sx,sy,0],...a.path.map(([r,c,m])=>[O+c*C+5,O+r*C+5,m])];if(a.x>=0){const[x,y]=epos(a.x);p.push([x,y,a.m])}
+ const q=p.filter((v,i)=>!i||Math.hypot(v[0]-p[i-1][0],v[1]-p[i-1][1])>.01||(p[i-1][2]=v[2],false)),k=a.x===e?1.15:0;
+ const S=q.slice(1).map((v,i)=>{const u=q[i],l=Math.hypot(v[0]-u[0],v[1]-u[1]),dx=(v[0]-u[0])/l,dy=(v[1]-u[1])/l;return{u,v,m:u[2],n:[-dy*k,dx*k]}});
+ const join=(A,B)=>B&&Math.abs(A.n[0]*B.n[0]+A.n[1]*B.n[1])<.01?B.n:[0,0];
+ const L=S.map((g,i)=>{const f=join(g,S[i-1]),t=join(g,S[i+1]);return{m:g.m,d:`M${g.u[0]+g.n[0]+f[0]} ${g.u[1]+g.n[1]+f[1]}L${g.v[0]+g.n[0]+t[0]} ${g.v[1]+g.n[1]+t[1]}`}});
+ const ln=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+ return'<g pointer-events="none">'+L.map(l=>ln(l.d,'#1d1022',k?2.7:3.6)).join('')+L.map(l=>ln(l.d,'#fff4ea',k?2:2.7)).join('')+L.map(l=>ln(l.d,l.m?COL[l.m]:'#4b2f52',k?1.2:1.6)).join('')+'</g>'}
 function board(){
  let h=`<rect x="${O}" y="${O}" width="${W*10}" height="${H*10}" rx="1.5" fill="#4b2f52"/><path d="${[...Array(W-1)].map((_,i)=>`M${O+10*i+10} ${O}v${H*10}`).join('')}${[...Array(H-1)].map((_,i)=>`M${O} ${O+10*i+10}h${W*10}`).join('')}" stroke="#7d5a80" stroke-width=".35"/>`;
  const prop=!R.end,bad=prop?conflicts(R.prop):0;
@@ -419,8 +428,7 @@ function board(){
  if(prop)for(let q=0;q<W*H;q++){const x=O+q%W*C,y=O+Math.floor(q/W)*C,on=R.x.includes(q);h+=`<rect data-q="${q}" x="${x}" y="${y}" width="10" height="10" fill="${on?'#2b1830':'transparent'}" style="cursor:crosshair"/>`;if(on)h+=`<path d="M${x+2.8} ${y+2.8}l4.4 4.4m0 -4.4l-4.4 4.4" stroke="#d9bfc9" stroke-width=".9" stroke-linecap="round" pointer-events="none"/>`}
  if(prop&&!R.make)h+=R.sup.map((g,i)=>{const x=OR[g.k][g.o],on=R.ss&&i===R.sel;return`<polygon data-s="${i}" points="${x.p.map(([a,b])=>[O+(a+g.c)*C,O+(b+g.r)*C]).join(' ')}" fill="${FILL[g.k]}" fill-opacity="${g.k==='T'?.5:.28}" stroke="${on?'#ffd34d':g.k==='T'||g.k==='N'?'#fff':FILL[g.k]}" stroke-width="${on?1.1:.7}" stroke-dasharray="1.8 1.3" stroke-linejoin="round" style="cursor:grab"/>${GL(g.k,O+g.c*C,O+g.r*C,C)}`}).join('');
  if(prop)h+=R.prop.map((g,i)=>poly(g,i,bad.has(i)?'bad':!R.ss&&i===R.sel?'sel':'ok')).join('');
- if(R.end&&R.pick!=null){const a=shoot(R.mine,R.pick);const[sx,sy]=epos(R.pick);let p=`M${sx} ${sy}`;for(const[r,c]of a.path)p+=`L${O+c*C+5} ${O+r*C+5}`;if(a.x>=0){const[x,y]=epos(a.x);p+=`L${x} ${y}`}
-  h+=`<path d="${p}" fill="none" stroke="#1d1022" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="${p}" fill="none" stroke="#ff5bd0" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>`}
+ if(R.end&&R.pick!=null)h+=trail(R.pick);
  for(let e=0;e<E;e++){const[x,y,d]=epos(e),on=R.pick===e;
   if(on&&!R.end)h+=`<path transform="translate(${x+DC[d]*8} ${y+DR[d]*8}) rotate(${d*90})" d="M0 -3.4L3 1.2H-3Z" fill="#ffd34d"/>`;
   h+=`<g data-e="${e}" tabindex="0" role="button" style="cursor:pointer" aria-label="Entrée ${LAB(e)}"><rect x="${x-5-(d===1?9:0)}" y="${y-5-(d===2?9:0)}" width="${d%2?19:10}" height="${d%2?10:19}" fill="transparent"/><circle cx="${x}" cy="${y}" r="4.6" fill="${on?'#ffd34d':'#fff4ea'}"/><text x="${x}" y="${y+1.75}" text-anchor="middle" font-size="5" font-weight="700" fill="#2b1830">${LAB(e)}</text></g>`}
@@ -454,7 +462,7 @@ function logs(){let n=0;$('log').innerHTML=R.log.length?'<h2>Historique</h2>'+R.
 $('log').onclick=e=>{const b=e.target.closest('[data-l]');if(!b||R.end)return;R.prop=R.log[+b.dataset.l].g.map(g=>({...g}));R.ss=0;R.sel=-1;R.msg='Proposition déjà essayée : elle est fausse.';keep();draw();scrollTo(0,0)};
 const say=(a)=>a.x<0?`<div class="sw" style="background:#000"></div><div><strong>${LAB(a.e)} → rien</strong>signal absorbé${a.free?' (déjà posée, gratuite)':''}</div>`:`<div class="sw ${a.m?'':'trans'}" style="${a.m?'background:'+COL[a.m]:''}"></div><div><strong>${LAB(a.e)} → ${LAB(a.x)}</strong>${NOM[a.m]}${a.free?' (déjà posée, gratuite)':''}</div>`;
 function answer(){let h;
- if(R.end)h=R.pick==null?'<p class="w">Touche une entrée pour voir le trajet de son onde.</p>':say({e:R.pick,...shoot(R.mine,R.pick)});
+ if(R.end)h=R.pick==null?'<p class="w">Touche une entrée pour voir le trajet de son onde. Il change de couleur à chaque gemme touchée.</p>':say({e:R.pick,...shoot(R.mine,R.pick)});
  else h=R.msg?`<p class="w">${R.msg}</p>`:R.last?say(R.last):'<p class="w">Choisis un point du bord et envoie une onde. Fais glisser les gemmes sur la grille pour raisonner.</p>';
  $('ans').innerHTML=h}
 

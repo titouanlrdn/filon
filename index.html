@@ -209,7 +209,7 @@ const LAB=e=>e<W+H?String(e+1):LET(e-W-H);
 const start=e=>e<W?[0,e,2]:e<W+H?[e-W,W-1,3]:e<W+2*H?[e-W-H,0,1]:[H-1,e-W-2*H,0];
 const exitOf=(r,c)=>r<0?c:c>=W?W+r:c<0?W+H+r:W+2*H+c;
 function shoot(gs,e,G=gridOf(gs)){let[r,c,d]=start(e),m=0,hits=0;const path=[[r-DR[d]*.5,c-DC[d]*.5,0]];
- for(let n=0;n<400;n++){
+ for(let n=0;n<4000;n++){
   if(r<0||c<0||r>=H||c>=W){path.push([r-DR[d]*.5,c-DC[d]*.5,m]);return{x:exitOf(r,c),m,hits,path}}
   const q=G[r*W+c];
   if(q&&q.t===5){hits++;path.push([r,c,m]);d=(d+1)%4} // tourniquet : toujours un quart de tour à droite
@@ -235,7 +235,7 @@ const QT=[0,5,8,10,12,14,17,19,21,23],MT=[0,3,5,7,10,14,18,22,26,30];
 // le tourniquet demande de tirer dans les deux sens : objectifs d'une gemme de plus
 const BIG=[12,14]; // grille géante du mode libre
 const target=(ks,p,g=[10,8])=>{const n=ks.length+(ks.includes('Q')?1:0),z=((g[0]+g[1])/18)**.6,Q=n>9?23+2*(n-9):QT[n],T=n>9?30+5*(n-9):MT[n];p=Math.min(p,1);return{q:Math.round(Q*(1.08-.2*p)*z),t:Math.round(T*(1.1-.25*p)*z)*60}};
-// 140 niveaux : « gemmes@largeur x hauteur », 10x8 si rien n'est précisé
+// 150 niveaux : « gemmes@largeur x hauteur », 10x8 si rien n'est précisé
 const CH=[
  ['La surface','Quatre gemmes : il manque une des deux blanches.','#a84a4d','RJBW RJBw RJBW RJBw RJBW RJBw RJBW RJBw RJBw@9x7 RJBW@8x6'],
  ['Le grand filon','Les cinq gemmes du jeu de base.','#984152','RJBWw RJBWw RJBWw RJBWw RJBWw RJBWw RJBWw RJBWw RJBWw RJBWw'],
@@ -251,24 +251,29 @@ const CH=[
  ['Le noyau','Les pierres spéciales se combinent.','#35264e','RJBWwTN RJBWwTN RjBWwTN RJbhwTN rjbWwTN RJBWwTQ RjBWwNQ RJbWwTNQ RJBWwTN@9x7 rjbhwTNQ@12x10'],
  ['Les jumelles','Certaines gemmes existent en double.','#2c244b','RRJBWw RJJBWw RJBBWw RJBWwTTN RJBWwTNN RRjBWwT RJBBhwN RJJbWwQ@11x9 RRJJBWw@9x7 RJbbWwTN@12x10'],
  ["L'abîme",'Tout est permis.','#232249','RJBWwTNQ RjbWwTNQ RJBWwQQ@8x7 RJBWwTTNQ RrJBWwTNQ@11x9 RJBbWwTNQ@12x10 RJBWwTNQQ RJBWwTNQQ@9x7 RRJJBBWwQ@12x10 RJBWwTNQQ@12x10'],
- ['Le cœur','Neuf pierres, toutes les tailles, aucune pitié.','#1b2147','RrJjBbWwh RrJjBbWhT RrJjBbwhN RrJjBbWwQ RrJjBbTNQ@11x9 RJjBbWhTN@11x9 RrJBbWwNQ@11x9 RrJjBWhTQ@12x10 RrJjBbhTNQ@12x10 rrjjbbhQQ@12x10']
+ ['Le cœur','Neuf pierres, toutes les tailles, aucune pitié.','#1b2147','RrJjBbWwh RrJjBbWhT RrJjBbwhN RrJjBbWwQ RrJjBbTNQ@11x9 RJjBbWhTN@11x9 RrJBbWwNQ@11x9 RrJjBWhTQ@12x10 RrJjBbhTNQ@12x10 rrjjbbhQQ@12x10'],
+ // ajoutés en version 33 : les grilles immenses
+ ['Le gouffre',"Des grilles immenses, jusqu'à 24 × 28 cases et 18 pierres.",'#141a38','RRJJBBWWww@14x16 RrJjBbWwwh@16x18 RRrJJjBBbWw@16x20 RRJJBBWWwwTT@18x20 RrJjBbWwhTNQ@18x22 RRrJjjBBWWwhN@20x22 RRJJBBWWwwQQQ@20x24 RRrJJjBBbWWwhT@22x24 RRrJJjBBbWWwhTNQ@22x26 RRRJJJBBBWWWwwwTNQ@24x28']
 ].map(([n,d,c,l])=>({n,d,c,l:l.split(' ').map(x=>{const[k,g]=x.split('@');return{k:[...k],g:g?g.split('x').map(Number):[10,8]}})}));
 const LV=CH.flatMap((c,i)=>c.l.map((x,j)=>({...x,p:i?.08+.9*j/9:.02+.6*j/9})));
 // code d'une mine : taille (5 bits), 12 bits par gemme, contrôle (10 bits), en base 32 sans I, L, O ni U
 const B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const check=b=>{let h=7;for(const c of b)h=(h*33+(c==='1'?5:2))%1021;return h.toString(2).padStart(10,'0')};
-function enc(m,g){const n=(v,l)=>v.toString(2).padStart(l,'0');const X=g[1]===14,q=X?14:10;const ext=m.some(x=>KINDS.indexOf(x.k)>7);let b=(ext?n(31,5):'')+n(X?30:(g[0]-7)*5+g[1]-6,5);
+function enc(m,g){const n=(v,l)=>v.toString(2).padStart(l,'0');const Y=(g[0]>12||g[1]>10)&&g.join()!=='12,14';
+ if(Y){let b=n(31,5)+n(31,5)+n(g[0],5)+n(g[1],5);for(const x of[...m].sort((a,b)=>KINDS.indexOf(a.k)-KINDS.indexOf(b.k)||a.r-b.r||a.c-b.c))b+=n(KINDS.indexOf(x.k),5)+n(x.o,3)+n(x.r,5)+n(x.c,5);
+  b+=check(b);b=b.padEnd(Math.ceil(b.length/5)*5,'0');return b.match(/.{5}/g).map(x=>B32[parseInt(x,2)]).join('')}
+ const X=g[1]===14,q=X?14:10;const ext=m.some(x=>KINDS.indexOf(x.k)>7);let b=(ext?n(31,5):'')+n(X?30:(g[0]-7)*5+g[1]-6,5);
  for(const x of[...m].sort((a,b)=>KINDS.indexOf(a.k)-KINDS.indexOf(b.k)||a.r-b.r||a.c-b.c))b+=ext?n(KINDS.indexOf(x.k),5)+n(x.o,3)+n(x.r,4)+n(x.c,4):n(((KINDS.indexOf(x.k)*4+x.o)*q+x.r)*12+x.c,X?13:12);
  b+=check(b);b=b.padEnd(Math.ceil(b.length/5)*5,'0');return b.match(/.{5}/g).map(x=>B32[parseInt(x,2)]).join('')}
 function dec(t){const c=(t.match(/code\s*:\s*([0-9a-z-]+)/i)?.[1]||t).toUpperCase().replace(/O/g,'0').replace(/[IL]/g,'1').replace(/[^0-9A-Z]/g,'');
- if(c.length<6||c.length>75||[...c].some(x=>!B32.includes(x)))return null;
- const b=[...c].map(x=>B32.indexOf(x).toString(2).padStart(5,'0')).join(''),ext=b.startsWith('11111'),s=ext?10:5,z=parseInt(b.slice(s-5,s),2),X=z===30,B=ext?16:X?13:12,q=X?14:10,n=Math.floor((b.length-10-s)/B),e=s+B*n;
+ if(c.length<6||c.length>85||[...c].some(x=>!B32.includes(x)))return null;
+ const b=[...c].map(x=>B32.indexOf(x).toString(2).padStart(5,'0')).join(''),ext=b.startsWith('11111'),Y=b.startsWith('1111111111'),s=Y?20:ext?10:5,z=Y?31:parseInt(b.slice(s-5,s),2),X=z===30,B=Y?18:ext?16:X?13:12,q=X?14:10,n=Math.floor((b.length-10-s)/B),e=s+B*n;
  if(n<1||b.slice(e,e+10)!==check(b.slice(0,e))||/1/.test(b.slice(e+10)))return null;
- if(z>30)return null;const g=X?BIG:[7+Math.floor(z/5),6+z%5],mine=[];
- for(let i=0;i<n;i++){const t=b.substr(s+B*i,B);if(ext){const f=(a,l)=>parseInt(t.substr(a,l),2),k=KINDS[f(0,5)],o=f(5,3);if(!k||!OR[k][o])return null;mine.push({k,o,r:f(8,4),c:f(12,4)});continue}
+ if(z>30&&!Y)return null;const g=Y?[parseInt(b.slice(10,15),2),parseInt(b.slice(15,20),2)]:X?BIG:[7+Math.floor(z/5),6+z%5],mine=[];
+ for(let i=0;i<n;i++){const t=b.substr(s+B*i,B);if(ext){const f=(a,l)=>parseInt(t.substr(a,l),2),k=KINDS[f(0,5)],o=f(5,3);if(!k||!OR[k][o])return null;const x={k,o,r:Y?f(8,5):f(8,4),c:Y?f(13,5):f(12,4)};if(x.r+OR[k][o].h>g[1]||x.c+OR[k][o].w>g[0])return null;mine.push(x);continue}
   let v=parseInt(t,2);const c=v%12;v=(v-c)/12;const r=v%q;v=(v-r)/q;const o=v%4,k=KINDS[(v-o)/4];if(!k||!OR[k][o])return null;mine.push({k,o,r,c})}
  const old=[W,H];setSize(g);const bad=conflicts(mine).size||hiddenGems(mine).length;setSize(old);return bad?null:{g,mine}}
-// la mine de chaque niveau est la même pour tout le monde : ne jamais changer cette liste (41 à 140 datent de la version 30)
+// la mine de chaque niveau est la même pour tout le monde : ne jamais changer cette liste (41 à 140 datent de la version 30, 141 à 150 de la 33)
 const FIX=`H1D11CGZ71CDW H1E172KCQGWCW H0GH12KW5S5XW H1B16RKWQMGS8 H2TH2TFC5TENW H22188KG7QZWM H3A9HYKG74X2R H1D10MJZ7SW94 B0FS8YF8QN0Q4 50YS7TFKNMGHM
 H18SG6NFPPHWWM8 H1ZSPWHQP6DW0FE H0312TN1P5DXNGW H15GZPNF5RXY9J9 H399PEJZQ7HX4WY H099JAFYP39XMWH H271E6F66PXWHVF H2593EFZPKXXWG3 H2THETND631W4CC H2YSGAH8PN9W2JJ
 B0C1MYMT6SSW3D3 B39170HBPR5WTVM B1ZGZ2KG6T5WXA4 6001HRFC6Q1XGB5 60F15GF0NQ1Y25D 534HF8H4PJ9XK0R 51AH7RK4NTHW57E 536HFJKA6J9WCD8 00C1F8F0735WVQN 0209MJFD5T9X47V
@@ -282,7 +287,8 @@ H221DWHHNRVBMMB H1B1H2F67P3B4SF H2392RFK721XRTXQFG ZH11KH04RS30G5AE3G9109NG ZH05
 H2CRZ2FJ5XNY9MQDZK7E H1F16PHPPR5W1MP5NPHG ZH11VH0NGT84G64AG661AMJA7E8 ZH051GGWH090N66C8JA0K5GG26G ZH39120S99C4R06G1G9CKN04RJ8 H0F0YCHFP65WHKDYKRZW ZH14TH210T20G68C3Q70M4MNHZ8 ZH0190MDRS24G5EASN6003G12H0TCR B0YH88MP5W5XWNRDQ3ZJ ZX41JJPTHH2WW6JGT19DR544AS6CR4
 H34RYT9YKYHDTF13X0 H228S8E64ZHD2FA0X0 H1G1RCH24QXJ1F7S60 H2CS1TGXP3XY1KRDFSD21YG H34SR8G163NXXNZ5WBFCKBG ZH1520GNRJ48DJ081N51GMP624G ZH09B0JN0H609M480P65JNJ0KH8 ZQ00AG6HG9C4C3481770D541AW8 B0C0J4B92VX75DA3RD0W ZX08D0PJ8T2MG66AHH61BN09TGGCW0
 H1296PKYP69X4P4DM7NNEAG ZH11BHG41060MKJC00712MG52JC44M 61D910FD6SXW3TEPN99Y H259GTGZ6J5WVKAD29DGDFPBG ZQ0490ME0G4CDM281054D32RSR0H0575M ZX0A1GJR8J64DM883S55BK0P1R6N9KMCT H17962GYNX5XMM2NY5MKDCD4C B25HQGHEQ39W4NX5PHMSDDW34 X24GN87GJ80YX7ZBKYY7XJG20 X0SH78KE5X9WMMM5QXMKX512M
-ZH0C40J40H8RC3280K8C2MJ1TK4XC6702 ZH0DC0G10G4RC00AKH803MPD2G81C6BBP ZH04KGJA8J24G62C918DAMJ02J0NC393R ZH01JGJM0JAMCG282370W465T86N806P4 ZQ04SGJ20JEMN50CBK702M6R2A2D9557A ZQ04WGGT0K80DJ6ABG60GMJC2HASC1AAE ZQ0940J9RKA4CH08016233GYJ0EX959T8 ZX08HGPT0J0GC2AAW971546PT9EHC2174 ZX0CBGPR0HD0NQCC2370XM68J8059MJP85VH ZX70S3GPJ0CH074JSS9605452H81C0J0J`.split(/\s+/).map(dec);
+ZH0C40J40H8RC3280K8C2MJ1TK4XC6702 ZH0DC0G10G4RC00AKH803MPD2G81C6BBP ZH04KGJA8J24G62C918DAMJ02J0NC393R ZH01JGJM0JAMCG282370W465T86N806P4 ZQ04SGJ20JEMN50CBK702M6R2A2D9557A ZQ04WGGT0K80DJ6ABG60GMJC2HASC1AAE ZQ0940J9RKA4CH08016233GYJ0EX959T8 ZX08HGPT0J0GC2AAW971546PT9EHC2174 ZX0CBGPR0HD0NQCC2370XM68J8059MJP85VH ZX70S3GPJ0CH074JSS9605452H81C0J0J
+ZZEG00140350P8J29HGK92214RC0HHJ8081190D0KV ZZGJ01W847MH66061AH04541SS1M64PCAM8GJSC1RX ZZGM0DH81QG0P8C2CAGG60261RDM42066GM228C7ADRHK4 ZZJM011M1810G6T2KVGK5125DWCG2HJWC81BS0JD505GMKNB00 ZZJP0E0M52HH6246MS90CF5A4CR20KH88GH3A9E0A8MSCR48T0 ZZMP09XC45P0H2W4JJ0GF63DG8C62J0WJCD4A0H094494M2NJEQJG ZZMR04H81NPGMPA2498J4E21WCD361K8M800S0C5710CW7Q3H0X0M ZZPR04240SSGMEW2M30H572AMWDRMHH8P81ASAF58EMH5NQN6B2PAAV68 ZZPT08800APGGYP2WJGJGB2AJ0CPR1KD48181BRF64Y4W6GM7CJJ11THE3B2WJTW ZZRW0A680V2G1EW21R09DF1EC48KSH5F846J0S8E35SCDS8J08J819H0BJ5CTRR47KGMTVW`.split(/\s+/).map(dec);
 // problèmes : taille, minutes, pièces (sorte, sens, ligne, colonne), rayons donnés. Une seule solution pour chacun, prouvée à la fabrication
 const PB=`5x5 6 J303R110 0.1.4
 5x6 6 J303B111 0.1.4
@@ -363,17 +369,90 @@ const PB=`5x5 6 J303R110 0.1.4
 13x13 34 J203J330R245R088B157B2a9W308w03bT0b7 0.3.4.7.9.10.12.15.17.20.21.23.26.27.33.36.40.44.45.49
 20x22 41 J014J1i5J31hR07fR2geR28fB0g7B2k6B266W0ggW1f3w035 2.3.4.5.6.7.9.11.14.15.16.19.20.21.24.26.27.29.34.36.38.39.40.41.43.44.46.48.49.50.57.58.60.61.62.63.67.74.79.80.81.82.83
 20x24 41 J192J3iaR1ahR0h4B27cB3bbW05gW062w02gw01cr216j3h6b2k5 2.3.4.5.6.7.8.10.11.12.13.14.15.16.17.18.23.24.27.28.29.30.31.32.33.34.37.38.39.40.41.45.46.52.53.54.57.58.61.62.64.65.70.72.78.79.84.85.86.87
-20x24 45 J1jdJ0mcR220R387B267B152W2j8W3fdw0d9w0bcT045T298N1c2Q0ig 0.1.2.3.4.6.7.8.9.10.11.12.13.14.15.16.17.18.19.20.21.22.24.25.26.27.28.29.30.31.32.33.34.35.36.37.38.39.40.41.42.43.44.46.47.48.49.50.51.52.53.54.55.56.57.58.59.60.61.62.63.64.65.66.67.68.69.70.71.72.73.74.75.76.77.78.79.80.81.82.83.84.85.86.87`.split('\n').map(l=>{const[g,t,m,c]=l.split(' '),n=x=>parseInt(x,36),o={g:g.split('x').map(Number),t:t*60,mine:m.match(/..../g).map(x=>({k:x[0],o:n(x[1]),r:n(x[2]),c:n(x[3])}))};
+20x24 45 J1jdJ0mcR220R387B267B152W2j8W3fdw0d9w0bcT045T298N1c2Q0ig 0.1.2.3.4.6.7.8.9.10.11.12.13.14.15.16.17.18.19.20.21.22.24.25.26.27.28.29.30.31.32.33.34.35.36.37.38.39.40.41.42.43.44.46.47.48.49.50.51.52.53.54.55.56.57.58.59.60.61.62.63.64.65.66.67.68.69.70.71.72.73.74.75.76.77.78.79.80.81.82.83.84.85.86.87
+8x8 35 J344w033r260r203j252 1.2.8.11.20.26
+9x10 40 R320R290R161B154w062r026b103 0.1.6.12.13.18.20.27.32.37
+9x9 35 J072J112J065B134j036b107 3.4.12.14.16.17.18.20.21.22.31
+8x8 40 J206R273W202w046w041 12.15.26
+10x10 40 J255B052W111N028Q006r214r303j201 6.10.11.12.13.25.31.36.37
+20x22 45 J30hJ3h1J059R37dW1b2W2h4w0f5r0gfr174j163b25db3bdh019h122 0.1.2.3.4.5.6.7.8.9.10.11.13.14.16.18.20.21.22.23.24.25.26.27.28.29.30.31.32.34.36.37.38.39.40.41.45.46.47.48.49.50.51.53.54.55.56.58.59.65.66.67.68.69.73.74.79.80.81.82
+20x22 45 R2c2R1gaR27aB104B086B1b5W3d7w0g4w0cfw0d3Q053r0f1j3ia 1.2.3.4.5.6.7.8.9.10.12.15.16.18.20.21.22.23.27.28.29.31.32.33.34.35.36.37.38.39.42.43.44.45.47.49.50.51.53.54.55.56.57.58.59.60.61.65.66.67.68.69.70.71.72.73.74.75.76.79.80
+8x8 40 J161w044w065j252h136 5.14.25.26.28
+10x12 45 J202R033R306B081W185w061w031w043N130 6.10.12.13.15.16.22.24.27.28.29.32.34.35
+9x9 40 B071W202W064j170j305h117 7.9.15.17.18.19.24
+10x10 45 R095B263W121w015w071w035r237r205 1.4.10.11.12.14.15.17.20.34
+13x14 50 J31aB147B140B334W231W318w052w08bQ075r3aar3bbr182 0.2.5.7.11.14.18.20.22.35.40.42.43.44.46.51
+11x12 45 R205R117B160W104W0a6w078w056N122r165 0.1.4.8.14.16.17.19.21.23.25.26.28.32.34.37
+10x10 45 R035R242W060w066w084w021T129j150 1.2.4.5.9.16.18.24.27.28.36
+9x9 40 R336R206R165B356B011W327 4.5.18.28.33.34.35
+18x20 50 J356J1deR0c3R15aR3bhB12bW385W2c9w01er3h6r320j210b3f1h1h3 0.2.3.4.5.6.7.9.10.11.12.14.15.17.18.20.22.23.24.25.26.27.28.29.30.31.32.34.35.36.37.39.40.41.45.46.48.49.51.52.54.55.56.57.62.63.65.69.70.73
+9x10 40 B051B335W202N071r215j141j226 9.19.20.22.25.26.30.31.35
+9x10 45 J201R110R311W160w005r065b031 0.4.5.10.16.22.23
+11x12 45 B052B000B014W091W379w072w041j203b338 2.4.5.7.8.10.14.15.17.25.27.28.29.30.31.35.36.43.45
+8x8 45 R233B062W100W340Q042 2.15.20.21
+9x10 45 J356R202w041Q062r360r134h036 6.9.19.23.29.31.33.36.37
+10x12 45 J250J108B056B091B235w074r196j0a0b123 4.10.14.18.19.21.25.27.28.29.30.35
+12x14 50 J327J219J175R197R052B0a8B104B045T022j164h159 2.3.5.7.8.9.11.14.16.17.18.19.20.21.26.27.31.37.42.43.44.46.49
+16x18 50 R20aR14aB244w071w0b5w0b2r36er0a2r05bj38ej20eb121h01c 1.2.3.4.5.6.7.11.12.13.14.15.16.17.18.20.21.22.23.24.25.26.27.28.29.30.31.35.36.37.39.40.41.42.43.44.45.46.55.56.59.63.64.65.66.67
+20x22 50 J2f7J3g2J1b2R0e8R31dB399B17bW2d3W2icW366T39fr154h0g5h0eb 0.1.2.3.4.5.6.7.8.9.10.11.12.13.14.15.18.21.22.23.24.26.29.30.31.32.33.35.36.37.38.39.40.41.44.45.47.48.49.50.51.53.54.55.56.57.59.60.61.66.67.69.70.73.74.75
+11x12 45 J285R310R246B096W227W302w064w071h194 5.13.14.15.18.20.22.25.27.32.35.37
+12x14 45 J308R285R222B332B116W266W060N08aj089j214h110 1.2.6.9.15.16.17.18.19.20.21.29.31.32.34.44
+16x20 50 J2e9R3fbR3d0B1f3B36bB3f5w0ccw0i1r38er1f1j3ddb328b372h11e 0.1.2.3.4.6.9.10.11.12.13.18.19.20.22.24.26.29.31.33.35.41.45.48.54.56.59.60.65.66.68
+16x18 50 J1c4B2a0B1e8B1a8W036W0e2W089w04dw043T1d0b222h005h1fb 0.1.2.3.6.7.8.9.14.17.18.21.26.27.28.29.31.32.33.35.36.37.39.43.44.45.49.50.51.52.56.58.60.61.62.65
+14x14 50 J3c0J386J263R017R03aR0b0B0aaW173W056w034Q0b6j259 0.5.6.7.11.13.15.17.21.23.24.32.33.34.36.39.40.41.42.43.44.45.46.47.48.51
+12x12 50 J081J301R068R167R173B322B327W119T19bb0a2h134 2.4.5.8.10.16.18.20.22.23.27.28.29.31.32.35.39.43
+16x20 50 J004R276R26dR00bB137B27aW22cW262W0i4w0eaw0c3r3a2h1h9h13b 3.4.5.6.7.8.9.10.12.13.14.15.16.18.19.20.21.24.28.29.30.31.33.34.35.36.37.38.39.40.41.42.43.47.48.49.50.54.61.62.64.65.70
+14x14 50 J34aR1b7R048R221B241W074W125w069Q0a5r399j266b162 2.3.4.5.8.11.18.19.20.22.23.25.26.27.29.30.31.32.33.34.35.36.37.39.41.44.45.46.47.48.49.50.51
+9x9 45 J356R111W052w014b116h102 1.4.5.6.12.13
+10x12 45 J365R318R161B347B110W233T1a3Q095j211 0.3.5.6.8.11.13.19.20.22.27.29.30.34.36.38.40.41.42
+13x14 50 J386B31aW194W272w098w0b0w06aT32cr063b0b8b234b18b 1.2.3.4.5.7.8.9.11.12.14.17.19.20.22.23.24.30.35.37.42.45.47.49.50.52
+12x14 45 J153J358J19aB095B327B010w070T108b373h12ah1b3 0.2.3.4.5.6.9.10.16.19.22.23.24.30.31.33.34.35.39.41.42.45.46.47.48.49
+18x20 50 J134R1gaR3d6B317W356W28ew01ew0g6w081T007j32fb0b1h040 2.3.5.6.7.14.15.16.17.20.21.22.23.24.25.26.27.30.32.33.36.39.40.41.43.45.46.47.49.52.53.55.56.60.62.63.65.72
+18x20 50 J2f7J3h5J3b6R2i2R276R0gbB0cdB30dB388W007w083w004Q0d9h028 2.3.4.5.6.7.8.9.10.11.12.13.14.15.16.18.19.20.21.25.26.27.28.29.30.31.33.34.35.36.38.39.40.41.45.46.47.48.49.50.51.53.54.55.56.57.60.61.62.63.64.65.66.67.68.69.70.71.72.73.74.75
+11x12 45 J155R2b3B041B266W037W216w035w002h197 4.12.13.16.17.24.25.29.30.36.41
+16x18 50 J061J3baR309R383R203B1b7W265W284w0aew041Q01ab38bb13b 1.2.3.4.5.6.7.9.10.11.14.15.16.18.19.20.21.22.23.24.25.26.27.28.29.30.34.35.36.37.38.39.40.41.42.43.44.45.46.48.53.55.56.57.58.59.60.61.62.63.64.66.67
+16x18 50 R1b2B3d8B224W341W2b4w09bw094w011Q0d4r0c7j322h19dh0ed 1.2.3.4.5.6.7.8.9.11.12.13.14.15.17.18.19.20.22.23.24.25.26.27.28.29.30.31.32.35.36.37.38.39.40.41.43.44.45.46.47.48.49.53.54.55.56.57.58.59.61.63.64.65.67
+16x18 50 J064J0fbJ269R146R1f3R259B36bB090W237W3e1w0e8w0ecN150 1.2.3.4.5.6.7.9.10.11.12.13.19.20.22.24.25.31.32.33.37.38.39.40.41.44.48.49.50.51.52.55.56.57.60.61.63.64
+14x14 50 R299R34bR292B235W02aW152W079N09cQ085r1a2b275h101 2.3.4.5.6.7.8.9.10.11.13.14.15.16.18.19.20.21.22.23.24.25.26.29.30.31.32.33.34.35.36.37.39.40.43.44.45.46.47.48.49.50.51.52.53.55
+10x12 50 R314R247R202B111W074W153w015Q089j266 1.5.6.12.13.15.18.19.22.35.37.42
+18x20 50 J21cJ32bJ32dB146B191W0haW396W26ew0f7w08bN0j2r383r3f1r09e 1.2.3.5.6.7.8.10.11.13.14.15.17.18.24.25.26.28.31.35.36.37.39.42.44.47.49.50.53.54.55.57.60.61.64.65.68.69.70.71.72.74
+9x9 45 R118w046Q068b342h154h024 6.15.21.30.31.33
+14x14 50 J210J396R255R319B27aB1a3W18aW02aW190w063j204h113 1.3.4.7.9.10.11.12.20.22.23.25.26.29.30.31.33.35.36.40.42.43
+11x12 45 B358B052B185W070w045T133Q06ar314h118 3.4.5.6.8.10.13.14.16.18.19.28.30.35.41.43.44
+12x14 45 J205J260J10aR398B120T34bQ068r244r101b025h176 0.1.4.6.7.8.10.11.12.13.14.15.18.19.20.21.22.26.27.28.29.31.32.33.34.35.36.40.41.44.45.46.47.48.50.51
+13x14 50 J0abJ245W011W0b6W367w05aw0c0j116b192b352h040h027 3.7.9.10.12.13.16.17.19.30.32.33.34.35.37.43.44.45.46.47.50.51
+14x16 55 J202J298R331R3a3R106B161B222B0c9W32aw076w0b1w0c6r118j3dc 4.5.7.8.9.10.11.12.13.16.18.19.20.22.23.24.25.27.28.30.31.32.34.35.36.37.38.39.40.41.42.43.44.48.49.50.53.55.56.57
+9x10 45 R374B055B080W121W004w052b034 2.3.5.14.16.18.25.26.27
+24x28 55 J3emR0ojB1jlB0hbW3j2W32dw0mbw0hiw0k8r2lhb3j5b307b134h1o7h1c2h17d 1.2.3.4.5.6.7.8.9.10.11.12.13.14.16.17.18.19.20.21.22.23.24.26.27.28.29.30.31.32.33.37.38.39.42.44.45.46.47.48.49.50.51.54.55.56.58.60.65.66.73.74.75.77.78.85.86.89.93.94.98.99.100.103
+12x12 50 J000J138J01aB33aB056W098w006Q065r001j303h083 0.2.3.6.7.9.14.20.21.22.24.28.29.32.34.36.40.41.45.47
+12x12 50 J357J371R16bB226B082B159W376w0a9w043r321b30a 1.4.5.9.11.13.17.18.21.22.23.28.30.33.47
+20x22 50 R352R1ggR318B2abB39fW1ifW0f7W3a5w0d7w0c0w0fdr16fj037b158 0.1.2.3.4.5.6.7.8.9.10.11.12.13.14.15.16.17.19.21.22.23.24.25.27.28.29.30.31.32.33.34.36.37.38.39.40.41.44.45.46.48.49.50.55.56.59.60.61.62.63.65.66.71.72.73.74.75.76.78
+10x10 45 J052R324R071B121B337w076b354h125 1.3.5.7.17.18.25.27.33.36
+10x10 50 J371J041R220R092B150W336W231b365 2.6.7.17.22.23.29.30.35.37
+12x12 50 R210R373R195B113B0a0W35aW255T180b250b31ah164 2.3.4.14.17.21.25.26.28.29.30.31.35.37.40.43.44.46
+13x14 50 J142J340R266R327B2b2B362B0c7W043w0c5j23ab139h198 1.2.3.4.5.6.7.8.9.10.11.15.16.18.19.23.24.30.33.35.36.38.40.41.45.47.49.51.52
+22x26 55 J07eJ129R02hR3gbB0niB1ajB2ecW389w0fjw090r21ab0nbh0m3h0h0h1g5 0.1.2.3.4.5.6.9.10.11.12.13.14.15.17.18.19.20.21.23.24.31.34.35.36.38.39.40.43.44.49.50.51.55.58.59.60.61.62.63.66.71.75.78.80.83.85.86.88.91.92.93.94.95
+13x14 50 J154J3c6J320R256R190B369W027w060w062w095r10br2a9 0.1.2.3.7.8.9.15.18.20.22.24.25.26.27.28.32.33.34.35.36.38.39.40.42.44.45.46.48.49.51
+14x14 50 J35bJ226J24aR3b1R178R014B256W17cW379W3acr153h120 0.1.3.4.5.6.7.8.9.10.11.12.15.16.17.18.20.21.23.24.26.27.31.32.33.34.36.37.38.39.40.41.43.45.46.47.49.51.53.54
+20x24 55 J2eiJ1khR05eB0h6B2d9B224w0i1w01dw01ir1fij383b352b36ih128h0jd 1.2.3.4.5.6.7.8.9.10.11.13.14.15.16.17.19.22.23.24.25.26.27.29.30.33.34.35.36.37.38.39.40.41.46.47.48.51.52.53.59.60.63.65.71.72.74.75.76.77.79.82.83
+16x20 55 J090J3ecJ3i6R051R0jaR37fB26aW1e1W128w0a7w0e9w062T314b38d 0.1.2.3.4.6.7.8.9.10.11.12.14.15.17.20.21.24.25.26.30.31.33.35.39.40.42.43.45.46.47.51.53.56.59.62.63.64.66.67.69
+12x12 50 R0b8B282B063W368W202W31aw09aw043r207h027h090 1.6.8.10.11.14.17.24.25.26.29.32.35.38.40.44
+12x12 55 J376J202R349R373B185W31aW122r330r245r144b216h0a7 4.7.9.10.11.18.20.21.24.25.26.29.31.35.38.39.40.41.42.47
+16x20 55 J3ibR30aR092B257B0b9W3gdw061w042r1fbb2g4b134b06ch10eh0i3 0.1.2.3.5.6.7.8.9.10.11.12.13.14.15.17.18.21.22.24.25.28.31.32.33.34.35.37.38.39.41.43.51.52.53.54.58.60.61.62.63.64.65.66.67.68.69.70.71
+10x12 50 J193R148W161w027w052r113b377b144b375 2.3.4.6.7.13.35.36.41.42`.split('\n').map(l=>{const[g,t,m,c]=l.split(' '),n=x=>parseInt(x,36),o={g:g.split('x').map(Number),t:t*60,mine:m.match(/..../g).map(x=>({k:x[0],o:n(x[1]),r:n(x[2]),c:n(x[3])}))};
  setSize(o.g);o.kinds=o.mine.map(x=>x.k);o.log=c.split('.').map(e=>{const a=shoot(o.mine,+e);return{e:+e,x:a.x,m:a.m}});return o});setSize([10,8]);
 const CP=[
  ['Premiers rayons','Peu de pièces, peu de rayons.','#1f7480'],['Doubles et cousines','Des pièces de même couleur ou de même forme.','#1a6779'],['Nouvelles tailles','Trapèze, équerre, chevron, hexagone.','#175a72'],['Le verre','La transparente dévie sans colorer.','#164e6a'],
- ['La nuit','La noire absorbe les rayons.','#164262'],['Les tourbillons','Le tourniquet : aller et retour ne se ressemblent plus.','#173859'],['Les grands espaces','Grandes grilles, beaucoup de pièces.','#182f50'],['Les titans',"Jusqu'à 20 × 24 cases et 14 pièces.",'#182747']
+ ['La nuit','La noire absorbe les rayons.','#164262'],['Les tourbillons','Le tourniquet : aller et retour ne se ressemblent plus.','#173859'],['Les grands espaces','Grandes grilles, beaucoup de pièces.','#182f50'],['Les titans',"Jusqu'à 20 × 24 cases et 14 pièces.",'#182747'],
+ // ajoutés en version 33 : grilles serrées, beaucoup de rebonds
+ ['Les ricochets','Les rayons rebondissent plusieurs fois.','#231f49'],['Les carambolages','Tout est serré, tout se croise.','#30204c'],['Le labyrinthe','Suis chaque détour.','#3d214e'],['Les miroirs','Les rayons faciles se font rares.','#4a224d'],
+ ['La tempête','Des trajets de plus en plus longs.','#562348'],['Le chaos','Chaque rayon croise plusieurs pièces.','#612540'],['Le dernier filon','Les 10 plus durs du jeu.','#6b2737']
 ].map(([n,d,c],i)=>({n,d,c,l:PB.slice(i*10,i*10+10)})).filter(c=>c.l.length);
 /*END*/
 </script>
 <script>
 {
-const VERSION = 32, DATE='24 décembre 2026';
+const VERSION = 33, DATE='24 décembre 2026';
 const $=i=>document.getElementById(i),esc=s=>String(s);
 const COL=['','#e5444a','#f6c63c','#f08a2c','#3a78f2','#8a4fd0','#35a557','#17101b','#f8f4ee','#ff9fb9','#fbf09c','#ffc794','#90d2ff','#cbaaf2','#abe5a2','#9b959d'];
 const NOM=['transparent','rouge','jaune','orange','bleu','violet','vert','noir','blanc','rose','jaune clair','orange clair','bleu clair','violet clair','vert clair','gris'];
@@ -454,7 +533,7 @@ $('sh').addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)
 const shut=()=>{onClose=null;dlg.close()};
 
 function ask(i){const L=LV[i],t=target(L.k,L.p,L.g),v=P[i];
- open(`<h2>Niveau ${i+1}</h2><p>${L.g[0]*L.g[1]<80?'Petite grille':L.g[0]*L.g[1]>80?'Grande grille':'Grille'} : ${L.g.join(' × ')}</p><div class="inv">${L.k.map(k=>`<span>${icon(k)}</span>`).join('')}</div>
+ open(`<h2>Niveau ${i+1}</h2><p>${L.g[0]*L.g[1]>170?'Grille immense':L.g[0]*L.g[1]<80?'Petite grille':L.g[0]*L.g[1]>80?'Grande grille':'Grille'} : ${L.g.join(' × ')}</p><div class="inv">${L.k.map(k=>`<span>${icon(k)}</span>`).join('')}</div>
  <ul><li>Trouver la mine : <span class="st">★</span></li><li>En ${t.q} questions au plus : <span class="st">★</span></li><li>En ${t.t/60} minutes au plus : <span class="st">★</span></li></ul>
  <p>${v?v.s?`Ton score : ${stars(v.s)} ${v.q} question${v.q>1?'s':''} en ${fmt(v.t)}. Tu peux rejouer la mine, il ne changera pas.`:'Tu as regardé la solution : ce niveau reste sans étoile. Tu peux rejouer la mine pour le plaisir.':A[i]?`Partie commencée : ${A[i].q} question${A[i].q>1?'s':''}, ${fmt(A[i].el/1000)}.`:'La mine est la même pour tout le monde. Ton premier score est définitif.'}</p>
  <button class="b" data-do="go" data-i="${i}">${A[i]?'Reprendre':v?'Rejouer la mine':'Descendre'}</button><button class="g" data-do="x">Retour</button>`)}

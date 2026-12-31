@@ -16,7 +16,7 @@ test('Bloc : les coups se cumulent après une chute ou « Recommencer », avec 2
 });
 test('Aiguillages : 150 niveaux, chaque réglage de la solution amène tous les trains', () => {
   charge('aiguillages.regles.js'); charge('aiguillages.niv.js'); const N = niv('aiguillages'), A = regle('aiguillages'); assert.equal(N.length, 150);
-  N.forEach((n, i) => { assert.ok(A.jouer(n, n.sw, n.re).ok, 'niveau ' + (i + 1)); assert.equal(n.sw.length, n.na); assert.ok(n.re.every(r => r <= n.D)); assert.ok(!A.jouer(n, n.ini, n.re.map(() => 0)).ok || i < 9, 'déjà gagné ' + (i + 1)); });
+  N.forEach((n, i) => { assert.ok(A.jouer(n, n.sw, n.re).ok, 'niveau ' + (i + 1)); assert.equal(n.sw.length, n.na); assert.ok(n.re.every(r => r <= n.D)); assert.ok(!A.jouer(n, n.ini, n.re.map(() => 0)).ok, 'déjà gagné ' + (i + 1)); });
   const tr = N.map(n => n.trains.length); assert.ok(tr.every((t, i) => !i || t >= tr[i - 1])); assert.equal(new Set(N.map(n => JSON.stringify(n.c))).size, 150);
 });
 test('Brochettes : 150 niveaux, chaque solution trie tout', () => {
@@ -61,4 +61,8 @@ test('Menteurs : 150 niveaux, une seule répartition possible', () => {
 test('Code secret : 150 niveaux, un seul code explique tous les essais', () => {
   charge('code.js'); charge('code.niv.js'); const N = niv('code'), C = regle('code'); assert.equal(N.length, 150);
   N.forEach((n, i) => { const q = n.e.map(e => C.note(n.s, e)); let k = 0; const c = []; const f = p => { if (k > 1) return; if (p === n.n) { if (n.e.every((e, j) => { const r = C.note(c, e); return r[0] === q[j][0] && r[1] === q[j][1]; })) k++; return; } for (let x = 0; x < n.c; x++) if (n.rep || !c.slice(0, p).includes(x)) { c[p] = x; f(p + 1); } c.length = p; }; if (n.c ** n.n < 3e5) { f(0); assert.equal(k, 1, 'niveau ' + (i + 1)); } });
+});
+test('Parking : 150 niveaux, chaque solution sort la voiture rouge', () => {
+  charge('parking.js'); charge('parking.niv.js'); const N = niv('parking'), P = regle('parking'); assert.equal(N.length, 150); assert.equal(new Set(N.map(n => JSON.stringify(n.v))).size, 150);
+  N.forEach((n, i) => { const V = n.v.map(v => [...v]); assert.equal(n.s.length, n.par); for (const [k, q] of n.s) { const [a, b] = P.limites(n, V, k); assert.ok(q >= a && q <= b, 'niveau ' + (i + 1)); V[k][V[k][3] ? 0 : 1] = q; } assert.equal(V[0][0], n.T - 2, 'niveau ' + (i + 1)); });
 });

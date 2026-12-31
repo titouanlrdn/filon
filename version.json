@@ -1,1 +1,1 @@
-{"version": 38, "date": "2026-12-31", "fichiers": ["compte.js", "jeux/commun.js", "jeux/three.min.js", "jeux/bloc.niv.js", "jeux/bloc.js", "jeux/aiguillages.js", "jeux/aiguillages.niv.js", "jeux/aiguillages.regles.js"]}
+{"version": 39, "date": "2026-12-31", "fichiers": ["compte.js", "jeux/commun.js", "jeux/three.min.js", "jeux/bloc.niv.js", "jeux/bloc.js", "jeux/aiguillages.js", "jeux/aiguillages.niv.js", "jeux/aiguillages.regles.js", "jeux/brochettes.js", "jeux/brochettes.niv.js", "jeux/brochettes.regles.js", "jeux/pieces.js", "jeux/pieces.niv.js", "jeux/pieces.regles.js"]}

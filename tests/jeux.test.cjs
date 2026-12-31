@@ -16,6 +16,15 @@ test('Bloc : les coups se cumulent après une chute ou « Recommencer », avec 2
 });
 test('Aiguillages : 150 niveaux, chaque réglage de la solution amène tous les trains', () => {
   charge('aiguillages.regles.js'); charge('aiguillages.niv.js'); const N = niv('aiguillages'), A = regle('aiguillages'); assert.equal(N.length, 150);
-  N.forEach((n, i) => { assert.ok(A.jouer(n, n.sw, n.re).ok, 'niveau ' + (i + 1)); assert.equal(n.sw.length, n.na); assert.ok(n.re.every(r => r <= n.D)); });
+  N.forEach((n, i) => { assert.ok(A.jouer(n, n.sw, n.re).ok, 'niveau ' + (i + 1)); assert.equal(n.sw.length, n.na); assert.ok(n.re.every(r => r <= n.D)); assert.ok(!A.jouer(n, n.ini, n.re.map(() => 0)).ok || i < 9, 'déjà gagné ' + (i + 1)); });
   const tr = N.map(n => n.trains.length); assert.ok(tr.every((t, i) => !i || t >= tr[i - 1])); assert.equal(new Set(N.map(n => JSON.stringify(n.c))).size, 150);
+});
+test('Brochettes : 150 niveaux, chaque solution trie tout', () => {
+  charge('brochettes.regles.js'); charge('brochettes.niv.js'); const N = niv('brochettes'), B = regle('brochettes'); assert.equal(N.length, 150);
+  N.forEach((n, i) => { const P = n.b.map(b => [...b.f]), nb = {}; P.flat().forEach(k => nb[k] = (nb[k] || 0) + 1); assert.ok(Object.values(nb).every(v => v === n.k));
+    n.s.forEach(([a, b]) => { const q = B.peut(n, P, a, b); assert.ok(q, 'niveau ' + (i + 1)); P[b].push(...P[a].splice(-q)); }); assert.ok(B.gagne(n, P), 'niveau ' + (i + 1)); });
+});
+test('Pièces : 150 niveaux différents, la solution remplit tout avec les pièces données', () => {
+  charge('pieces.regles.js'); charge('pieces.niv.js'); const N = niv('pieces'), P = regle('pieces'); assert.equal(N.length, 150); assert.equal(new Set(N.map(n => JSON.stringify(n))).size, 150);
+  N.forEach((n, i) => { assert.ok(P.gagne(n, n.p.map(p => p.sol)), 'niveau ' + (i + 1)); n.p.forEach(p => p.sol && assert.ok(P.oris(p.c).has(P.cle(p.sol)), 'niveau ' + (i + 1))); assert.ok(n.p.length <= 14); });
 });

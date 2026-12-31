@@ -61,3 +61,4 @@ Site : https://titouanlrdn.github.io/filon/ (GitHub Pages, branche `main`, racin
 47. Menteurs : phrases sans double sens (on se compte parmi les menteurs, « Impossible que… » remplace « Si… alors… »), réponse unique vérifiée sur le texte affiché
 48. Peinture : plus de limite de coups, trois étoiles selon le nombre de coups, message quand il n'est plus possible de tout peindre
 49. Une appli restée ouverte pendant une mise à jour se recharge seule : fini le mélange de versions (« NaN:NaN » dans Peinture)
+50. Le fil : les numéros reliés, et eux seuls, deviennent blancs

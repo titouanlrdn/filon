@@ -1,6 +1,6 @@
 const PREFIXE = 'filon-';
-const VERSION = PREFIXE + '39';
-const FICHIERS = ['./', 'index.html', 'compte.js', 'jeux/commun.js', 'jeux/three.min.js', 'jeux/bloc.niv.js', 'jeux/bloc.js', 'jeux/aiguillages.js', 'jeux/aiguillages.niv.js', 'jeux/aiguillages.regles.js', 'jeux/brochettes.js', 'jeux/brochettes.niv.js', 'jeux/brochettes.regles.js', 'jeux/pieces.js', 'jeux/pieces.niv.js', 'jeux/pieces.regles.js', 'rubik.woff2', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+const VERSION = PREFIXE + '40';
+const FICHIERS = ['./', 'index.html', 'compte.js', 'jeux/commun.js', 'jeux/three.min.js', 'jeux/bloc.niv.js', 'jeux/bloc.js', 'jeux/aiguillages.js', 'jeux/aiguillages.niv.js', 'jeux/aiguillages.regles.js', 'jeux/brochettes.js', 'jeux/brochettes.niv.js', 'jeux/brochettes.regles.js', 'jeux/pieces.js', 'jeux/pieces.niv.js', 'jeux/pieces.regles.js', 'jeux/peinture.js', 'jeux/peinture.niv.js', 'jeux/peinture.regles.js', 'rubik.woff2', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FICHIERS.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 // Chrono et Entre-Deux partagent la même adresse : ne supprimer que nos propres caches
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith(PREFIXE) && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

@@ -28,3 +28,10 @@ test('Pièces : 150 niveaux différents, la solution remplit tout avec les pièc
   charge('pieces.regles.js'); charge('pieces.niv.js'); const N = niv('pieces'), P = regle('pieces'); assert.equal(N.length, 150); assert.equal(new Set(N.map(n => JSON.stringify(n))).size, 150);
   N.forEach((n, i) => { assert.ok(P.gagne(n, n.p.map(p => p.sol)), 'niveau ' + (i + 1)); n.p.forEach(p => p.sol && assert.ok(P.oris(p.c).has(P.cle(p.sol)), 'niveau ' + (i + 1))); assert.ok(n.p.length <= 14); });
 });
+test('Peinture : 150 niveaux, la solution peint tout et la bille ne tourne jamais en rond', () => {
+  charge('peinture.regles.js'); charge('peinture.niv.js'); const N = niv('peinture'), P = regle('peinture'); assert.equal(N.length, 150); assert.equal(new Set(N.map(n => n.g)).size, 150);
+  N.forEach((n, i) => { let p = P.depart(n); const f = new Set([p]); for (const d of n.s) { const g = P.glisse(n, p, +d); assert.ok(g.e.length); g.e.forEach(q => f.add(q.i)); p = g.p; } assert.equal(f.size, P.total(n), 'niveau ' + (i + 1));
+    const vu = new Set([P.depart(n)]), l = [...vu]; while (l.length) { const a = l.pop(); for (let d = 0; d < 4; d++) { const g = P.glisse(n, a, d); assert.ok(!g.boucle, 'boucle au niveau ' + (i + 1)); if (!vu.has(g.p)) { vu.add(g.p); l.push(g.p); } } } });
+  // un circuit fermé fabriqué exprès : la bille s'arrête au lieu de tourner sans fin
+  const c = P.lis('#######/S1.1###/####### 1'); assert.ok(P.glisse(c, 7, 1).e.length < 50);
+});

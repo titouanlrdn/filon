@@ -1,11 +1,12 @@
-# ORAPA
+# GROCERVO
 
-Jeu de déduction : une mine cachée de 10 × 8 cases, des ondes envoyées depuis le bord, et des gemmes à retrouver.
+Des jeux de réflexion. Premier jeu, ORAPA : une mine cachée de 10 × 8 cases, des ondes envoyées depuis le bord, et des gemmes à retrouver.
 
 Site : https://titouanlrdn.github.io/filon/ (GitHub Pages, branche `main`, racine)
 
 - `index.html` : tout le jeu ; `sw.js` : ouverture hors connexion ; `rubik.woff2` : police Rubik (licence OFL).
-- Données : étoiles et partie en cours restent dans l'appareil (`localStorage`), sans compte.
+- `compte.js` : connexion et sauvegarde en ligne (Supabase, projet « Chrono », table `grocervo`, une ligne par compte protégée par RLS).
+- Données : d'abord dans l'appareil (`localStorage`), puis fusionnées avec la version en ligne quand on est connecté.
 - Tests : `node --test tests/*.cjs`
 - À chaque publication, augmenter le numéro dans `index.html` (`VERSION`), `version.json` et `sw.js`.
 
@@ -45,3 +46,4 @@ Site : https://titouanlrdn.github.io/filon/ (GitHub Pages, branche `main`, racin
 32. Accueil à deux chemins : Classique et Problèmes (80 problèmes à solution unique, rayons donnés) ; proposer sa grille : gagné ou perdu, avec les pièces mal placées ; Impossible passe dans Libre (grille géante, très difficile)
 33. 150 niveaux classiques (141 à 150 : grilles immenses, jusqu'à 24 x 28) et 150 problèmes (81 à 150 : grilles serrées, beaucoup de rebonds) ; niveaux 1 à 140 et problèmes 1 à 80 inchangés
 34. Problèmes refaits : 15 séries, une nouvelle règle par série, seule puis ajoutée aux précédentes, grilles de plus en plus grandes ; anciens scores des problèmes effacés ; les réglages du mode libre ne remontent plus en haut
+35. L'appli devient GROCERVO : accueil des jeux (ORAPA est le premier), icône cerveau, comptes e-mail / mot de passe et sauvegarde en ligne (table `grocervo` du projet Supabase « Chrono »), onglet Compte et réglages

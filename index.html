@@ -550,7 +550,7 @@ const CP=[
 <script src="jeux/commun.js"></script>
 <script>
 {
-const VERSION = 48, DATE='31 décembre 2026';
+const VERSION = 49, DATE='31 décembre 2026';
 const $=i=>document.getElementById(i),esc=s=>String(s);
 const COL=['','#e5444a','#f6c63c','#f08a2c','#3a78f2','#8a4fd0','#35a557','#17101b','#f8f4ee','#ff9fb9','#fbf09c','#ffc794','#90d2ff','#cbaaf2','#abe5a2','#9b959d'];
 const NOM=['transparent','rouge','jaune','orange','bleu','violet','vert','noir','blanc','rose','jaune clair','orange clair','bleu clair','violet clair','vert clair','gris'];
@@ -963,7 +963,14 @@ function reglages(){montre('set');clock();temps();scrollTo(0,0);const c=compte.s
  $('csy').onclick=()=>sync();
  $('cso').onclick=async e=>{const b=e.currentTarget;if(b.disabled)return;b.disabled=true;const fait=await sync();if(!fait&&!b.dataset.ok){b.disabled=false;b.dataset.ok=1;b.textContent='Se déconnecter et perdre ce qui n’est pas sauvegardé';return}await compte.sortir();raz();etat='';porte()}}
 self.GC={montre,hub,horloge:clock,fmt,envoi,route:trace,vu(k,x){try{const v=JSON.parse(localStorage.grocervoVu||'{}');if(x){v[k]=1;localStorage.grocervoVu=JSON.stringify(v)}return v[k]}catch(e){return 1}}};
+// une appli restée ouverte pendant une mise à jour se recharge seule, au lieu de mélanger deux versions
+let vuA=0;
+GC.aJour=async k=>{if(Date.now()-vuA<6e4)return;vuA=Date.now();const c=new AbortController(),m=setTimeout(()=>c.abort(),1500);let v=0;try{v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:c.signal})).json()).version}catch(e){}clearTimeout(m);
+ try{if(!(v>VERSION)||sessionStorage.majAuto===''+v)return;sessionStorage.majAuto=v;if(k)sessionStorage.reprise=k}catch(e){return}
+ keep();saveS();location.replace('./?maj='+v);return new Promise(()=>{})};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('hub').hidden)GC.aJour()});
 if(compte.session||!vide())hub();else porte();
+try{const k=sessionStorage.reprise;delete sessionStorage.reprise;if(k&&!$('hub').hidden)GJ.cartes().find(c=>c.id===k)?.ouvrir()}catch(e){}
 sync();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

@@ -73,5 +73,8 @@ test('Menteurs : une seule réponse en lisant seulement les phrases affichées',
   niv('menteurs').forEach((n, i) => { const f = n.p.map((p, j) => lit(M.texte(p, j), j)), ok = []; for (let m = 0; m < 1 << n.n; m++) { const v = [...Array(n.n).keys()].map(j => !!(m >> j & 1)); if (f.every((g, j) => g(v) === v[j])) ok.push(v.map(Number).join('')); } assert.deepEqual(ok, [n.s.join('')], 'niveau ' + (i + 1)); });
 });
 test('Peinture : pas de limite de coups, les étoiles baissent avec le nombre de coups', () => {
-  niv('peinture').forEach((n, i) => { const o = vm.runInContext(`JEU.peinture.objectif(NIV.peinture[${i}],${i})`, ctx); assert.ok(n.s.length <= o.c3 && o.c3 < o.c); assert.equal(o.t, undefined); });
+  niv('peinture').forEach((n, i) => { const o = vm.runInContext(`JEU.peinture.objectif(NIV.peinture[${i}],${i})`, ctx); assert.ok(n.s.length <= o.c3 && o.c3 < o.c); });
+});
+test('tous les jeux : aucun objectif ne donne NaN ou undefined', () => {
+  for (const k of vm.runInContext('Object.keys(JEU)', ctx)) niv(k).forEach((n, i) => { const o = vm.runInContext(`JEU.${k}.objectif(NIV.${k}[${i}],${i})`, ctx); assert.ok(Number.isFinite(o.t) && o.t > 0, k + ' ' + (i + 1)); assert.ok(o.c === null || Number.isInteger(o.c) && o.c > 0, k + ' ' + (i + 1)); assert.ok(o.c3 === undefined || Number.isInteger(o.c3), k); });
 });

@@ -51,7 +51,8 @@ let SC={},EC={}; // SC : scores par jeu et par niveau {s étoiles, t secondes, c
 try{SC=JSON.parse(localStorage.grocervoJeux||'{}')||{};EC=JSON.parse(localStorage.grocervoParties||'{}')||{}}catch(e){}
 let id=null,P=null; // jeu ouvert ; partie à l'écran
 const charges={},charge=f=>charges[f]=charges[f]||new Promise((ok,ko)=>{const s=document.createElement('script');s.src='jeux/'+f;s.onload=ok;s.onerror=()=>{delete charges[f];s.remove();ko()};document.head.append(s)});
-const prepare=async k=>{for(const f of CATALOGUE[k].f)await charge(f)};
+// les fichiers d'un jeu doivent venir de la même version que la page : on vérifie avant de les charger
+const prepare=async k=>{if(CATALOGUE[k].f.some(f=>!charges[f]))await GC.aJour?.(k);for(const f of CATALOGUE[k].f)await charge(f)};
 const suivant=k=>{const s=SC[k]||{};let i=0;while(i<149&&s[i])i++;return i},etoiles=k=>Object.values(SC[k]||{}).reduce((a,v)=>a+(v.s||0),0),faits=k=>Object.keys(SC[k]||{}).length;
 
 /* chemin des niveaux : le même que celui d'ORAPA */

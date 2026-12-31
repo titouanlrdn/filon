@@ -1,6 +1,6 @@
 /* Peinture : le couloir est creusé dans la planche, la peinture s'étale en cercles coupés par le contour du couloir */
 JEU.peinture={regles:['Glisse le doigt : la bille roule jusqu’au prochain mur et peint tout sur son passage.','Peins toutes les cases. Tu as autant de coups que tu veux, mais <b>moins tu en utilises, plus tu gagnes d’étoiles</b>.','« Annuler » te ramène en arrière, mais le coup reste compté. « Recommencer » remet le compteur à zéro.','<b>Tunnel</b> : elle ressort par le tunnel de la même couleur, dans la même direction.','<b>Case collante</b> : elle s’y arrête. <b>Rebond</b> : il la dévie en biais. <b>Flèche</b> : elle repart dans ce sens.'],
- objectif:N=>{const p=N.s.length;return{but:'Tout peindre',c:p*2,c3:Math.round(p*1.25)+1}},
+ objectif:N=>{const p=N.s.length;return{but:'Tout peindre',c:p*2,c3:Math.round(p*1.25)+1,t:Math.round((12+p*3.5)/5)*5}},
  jouer(zone,N,api,e0){if(e0?.k!==N.g){if(e0)api.coups(0);e0=null}const R=REGLES.peinture,{el,attends,croix,direction}=OUTILS,W=N.W,H=N.H,tot=R.total(N);let p=e0?.p??R.depart(N),peint=new Set(e0?.f||[p]),h=e0?.h||[],anim=false,seul=false,file=null,fini=false;
   const T=[['#ff6f91','#ff9671'],['#ff8a3d','#ffc53d'],['#23c4a7','#6fe07d'],['#3f9bff','#58d6f5'],['#c65bff','#ff7ad1'],['#ff5a72','#ffb03d']][Math.floor(N.s.length*7+W+H*3)%6];
   const NS='http://www.w3.org/2000/svg',s=document.createElementNS(NS,'svg');s.setAttribute('viewBox',`-.3 -.3 ${W+.6} ${H+.75}`);s.setAttribute('class','lab');s.style.setProperty('--r',(W+.6)/(H+.75));

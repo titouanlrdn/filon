@@ -154,6 +154,7 @@ dialog::backdrop{background:#150a19d9}
 <main id="set" class="gx" hidden>
  <div class="gw"><h1>Réglages</h1>
   <section class="card" id="cpt"></section>
+  <section class="card"><h2>Temps passé</h2><div class="sl" id="tps"></div></section>
   <section class="card"><h2>Changer l'icône</h2><p>L'icône et le nom d'une appli déjà installée ne changent pas tout seuls. Pour avoir le cerveau GROCERVO :</p>
    <ol><li>Connecte-toi ci-dessus et attends « Progression sauvegardée ».</li><li>Supprime l'ancienne icône de ton écran d'accueil.</li><li>Ouvre <b>titouanlrdn.github.io/filon</b> dans Safari (ou Chrome sur Android), puis Partager et « Sur l'écran d'accueil ».</li><li>Connecte-toi : ta progression revient.</li></ol></section>
   <section class="card"><h2>Mise à jour</h2><p id="ver"></p><button class="g" id="majb">Mettre à jour</button><p id="majm" role="status"></p></section>
@@ -496,7 +497,7 @@ const CP=[
 <script src="compte.js"></script>
 <script>
 {
-const VERSION = 35, DATE='31 décembre 2026';
+const VERSION = 36, DATE='31 décembre 2026';
 const $=i=>document.getElementById(i),esc=s=>String(s);
 const COL=['','#e5444a','#f6c63c','#f08a2c','#3a78f2','#8a4fd0','#35a557','#17101b','#f8f4ee','#ff9fb9','#fbf09c','#ffc794','#90d2ff','#cbaaf2','#abe5a2','#9b959d'];
 const NOM=['transparent','rouge','jaune','orange','bleu','violet','vert','noir','blanc','rose','jaune clair','orange clair','bleu clair','violet clair','vert clair','gris'];
@@ -508,7 +509,7 @@ const stars=n=>`<span class="st" role="img" aria-label="${n} étoile${n>1?'s':''
 const icon=(k,u=9,o=0)=>{if(k==='Q'&&u<16)u*=1.7;const s=OR[k][o];return`<svg width="${s.w*u+4}" height="${s.h*u+4}" viewBox="${-2/u} ${-2/u} ${s.w+4/u} ${s.h+4/u}" role="img" aria-label="${BASE[k].n}"><polygon points="${s.p.join(' ')}" fill="${FILL[k]}" stroke="${k==='T'||k==='N'?'#fff':'#0004'}" stroke-width=".13" stroke-linejoin="round"/>${GL(k,0,0,1)}</svg>`};
 
 // sauvegarde : dans l'appareil, et sur le compte quand c'est possible
-let S={t:0,route:0,libre:0,crea:0,defi:0,pb:0,imp:0,q:0}; // statistiques : temps passé (ms), mines résolues par mode, questions posées
+let S={t:0,route:0,libre:0,crea:0,defi:0,pb:0,imp:0,q:0,to:null}; // statistiques : temps passé (ms), mines résolues par mode, questions posées
 let Z=null,P={},PS={},A={},R=null, // P et PS : scores Classique et Problèmes ; A : parties commencées, une par niveau (« p3 » = problème 4)
  FREE={n:{R:1,J:1,B:1,W:1,w:1,T:0,N:0},p:.5},Zt=0,SD={}; // Zt : date de la partie en attente ; SD : statistiques des autres appareils du compte
 const clean=o=>{const x={};for(const[k,v]of Object.entries(o||{}))if(LV[k]&&v)x[k]={s:Math.min(3,v.s|0),t:+v.t||0,q:+v.q||0};return x};
@@ -516,6 +517,7 @@ const cleanP=o=>{const x={};for(const[k,v]of Object.entries(o||{}))if(PB[k]&&v)x
 const upg=o=>o?.v===5?clean(o.lv):{}; // les scores d'avant la version 23 (mines au hasard) sont effacés
 try{P=upg(JSON.parse(localStorage.filonP||'{}'));R=JSON.parse(localStorage.filonR||'null');if(JSON.parse(localStorage.filonP||'{}').v===5)A=JSON.parse(localStorage.filonA||'{}')||{};else if(R?.lv>=0)R=null;S={...S,...JSON.parse(localStorage.filonS||'{}')};Z=JSON.parse(localStorage.filonZ||'null');Zt=+localStorage.filonZt||(Z?1:0);SD=JSON.parse(localStorage.filonSD||'{}')||{};{const i=JSON.parse(localStorage.filonI||'{}');if(i.v===2)PS=cleanP(i.lv);else S.pb=0} // problèmes refaits en version 34 : leurs anciens scores sont effacés
  FREE=JSON.parse(localStorage.filonF||'null')||FREE}catch(e){}
+if(S.to==null)S.to=S.t; // S.t : temps total sur l'appli ; S.to : temps dans ORAPA (avant la version 36, c'était la même chose)
 FREE.n={Q:0,r:0,j:0,b:0,h:0,...FREE.n};FREE.g=FREE.g||'10x8';delete FREE.imp;
 // l'ancien mode Impossible est devenu un réglage du mode libre : sa partie en attente y passe
 if(A.x){if(!Z||A.x.q>=Z.q)Z={...A.x,lv:-1,p:2};delete A.x}for(const z of[R,Z])if(z?.lv===-4){z.lv=-1;z.p=2}S.libre+=S.imp;S.imp=0;
@@ -531,7 +533,7 @@ const push=()=>envoi(500);
 const saveS=()=>{try{localStorage.filonS=JSON.stringify(S)}catch(e){}};
 // temps passé : compté seulement quand l'appli est à l'écran
 let seen=document.hidden?0:Date.now();
-const clock=()=>{if(seen){const n=Date.now();S.t+=Math.max(0,Math.min(n-seen,10000));seen=n}};
+const clock=()=>{if(seen){const n=Date.now();const d=Math.max(0,Math.min(n-seen,10000));S.t+=d;if(!$('home').hidden||!$('way').hidden||!$('game').hidden)S.to+=d;seen=n}};
 setInterval(clock,1000);setInterval(()=>{clock();if(seen)saveS()},5000);
 document.addEventListener('visibilitychange',()=>{clock();saveS();seen=document.hidden?0:Date.now()});addEventListener('pagehide',()=>{clock();saveS()});
 const dur=ms=>{const m=Math.floor(ms/60000),h=Math.floor(m/60);return h?`${h} h ${String(m%60).padStart(2,'0')}`:m?`${m} min`:'&lt; 1 min'};
@@ -561,9 +563,9 @@ $('route').onclick=e=>{const b=e.target.closest('[data-lv]'),q=e.target.closest(
 $('cont').onclick=()=>R&&!R.end?play():ask(nextLv());
 $('libre').onclick=()=>free();
 $('regles').onclick=()=>rules();
-const won=o=>Object.values(o).filter(v=>v.s).length,tous=k=>S[k]+Object.values(SD).reduce((a,x)=>a+(+x[k]||0),0);
+const won=o=>Object.values(o).filter(v=>v.s).length,tous=k=>S[k]+Object.values(SD).reduce((a,x)=>a+(+x[k]||0),0),orapaT=()=>S.to+Object.values(SD).reduce((a,x)=>a+(+(x.to??x.t)||0),0);
 $('stats').onclick=()=>{clock();const m=won(P)+tous('libre')+tous('crea')+tous('defi'),n=m+won(PS);
- open(`<h2>Stats</h2><div class="sg"><div><b>${n}</b>mine${n>1?'s':''} résolue${n>1?'s':''}</div><div><b>${dur(tous('t'))}</b>sur l'appli</div></div>
+ open(`<h2>Stats</h2><div class="sg"><div><b>${n}</b>mine${n>1?'s':''} résolue${n>1?'s':''}</div><div><b>${dur(orapaT())}</b>dans ORAPA</div></div>
  <div class="sl">${[['Classique',`${won(P)} sur ${LV.length}, ${sum(P)} ★`],['Problèmes',`${won(PS)} sur ${PB.length}, ${sum(PS)} ★`],['Libre',tous('libre')],['Création',tous('crea')],['Défis relevés',tous('defi')],['Questions par mine',m?String(Math.round(tous('q')/m*10)/10).replace('.',','):'aucune']].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
  <p>Une mine rejouée ne compte qu'une fois.</p><button class="b" data-do="x">Fermer</button>`)};
 const creer=()=>open(`<h2 id="crh">Création</h2><p>Compose une mine pour quelqu'un d'autre.</p><ul><li>Fais glisser les gemmes de ton choix sur la grille, 9 au plus et 3 de chaque sorte au plus.</li><li>Quand c'est prêt, la mine se cache.</li><li>Passe l'appareil : l'autre joueur doit la retrouver.</li></ul>${sizes()}
@@ -849,9 +851,9 @@ if(R){R.x=R.x||[];R.sup=R.sup||[];R.log=R.log.filter(l=>l.q==null);R.asked=R.ask
 
 /* GROCERVO : accueil des jeux */
 $('ver').textContent=`Version ${VERSION} · ${DATE}`;$('majb').onclick=e=>DO.maj(e.currentTarget);$('tojeux').onclick=()=>hub();
-const JEUX=[{n:'ORAPA',d:'La mine est cachée. À toi de la retrouver.',etat:()=>`${done(P)+done(PS)} sur ${LV.length+PB.length}, ${sum(P)+sum(PS)} ★`,ouvrir:()=>home(),
+const JEUX=[{n:'ORAPA',d:'La mine est cachée. À toi de la retrouver.',temps:()=>orapaT(),etat:()=>`${done(P)+done(PS)} sur ${LV.length+PB.length}, ${sum(P)+sum(PS)} ★`,ouvrir:()=>home(),
  art:'<svg viewBox="0 0 360 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="292" cy="50" r="28" fill="#fff0c4"/><path d="M0 112Q80 60 170 96T360 84V190H0Z" fill="#c9675f"/><path d="M0 140Q120 112 220 130T360 122V190H0Z" fill="#8d3f4a"/><path d="M0 165Q140 146 360 160V190H0Z" fill="#5a2540"/><g stroke="#24184a" stroke-opacity=".25" stroke-width="2"><path d="M160 48L204 4L248 48Z" fill="#3a78f2"/><path d="M248 48h32L252 76h-32Z" fill="#e5444a"/><path d="M160 48L184 24V72Z" fill="#f6c63c" transform="translate(-30 10)"/><path d="M190 60L204 74L190 88L176 74Z" fill="#fff"/></g></svg>'}];
-function hub(){montre('hub');const n=JEUX.length;$('jeux').innerHTML=JEUX.map((j,i)=>`<button class="jeu" data-j="${i}">${j.art}<b>${j.n}</b><span>${j.d}</span><em>${j.etat()}</em></button>`).join('')+'<div class="soon"><b>D’autres jeux arrivent</b><span>Ils apparaîtront ici avec les mises à jour.</span></div>';
+function hub(){montre('hub');const n=JEUX.length;$('jeux').innerHTML=JEUX.map((j,i)=>`<button class="jeu" data-j="${i}">${j.art}<b>${j.n}</b><span>${j.d}</span><em>${j.etat()}${j.temps()>=6e4?', '+dur(j.temps()):''}</em></button>`).join('')+'<div class="soon"><b>D’autres jeux arrivent</b><span>Ils apparaîtront ici avec les mises à jour.</span></div>';
  const c=compte.session;$('hs').textContent=c?c.mail:'Des jeux de réflexion';$('hw').hidden=!!c;$('hw').innerHTML='<b>Sauvegarde ta progression</b>Crée un compte pour la garder si tu changes d’icône ou de téléphone.';scrollTo(0,0)}
 $('jeux').onclick=e=>{const b=e.target.closest('[data-j]');if(b)JEUX[b.dataset.j].ouvrir()};
 $('hw').onclick=()=>reglages();$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)b.dataset.t==='hub'?hub():reglages()};
@@ -873,7 +875,7 @@ function sync(){if(!compte.session)return Promise.resolve(false);if(encours){enc
    const cote=JSON.stringify(d);recoit(d);garde();
    if(!loin||JSON.stringify(loin.orapa)!==cote)await compte.envoyer({...loin,v:1,orapa:d});
    localStorage.grocervoProprio=compte.session?.id||''}while(encore);
-  dire('Progression sauvegardée à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'.');if(!$('hub').hidden)hub();return true}
+  if(!$('set').hidden)temps();dire('Progression sauvegardée à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'.');if(!$('hub').hidden)hub();return true}
  catch(e){dire(e.code==='session'?'':e.code==='reseau'?'Pas de connexion : ta progression reste sur cet appareil et partira plus tard.':'La sauvegarde en ligne ne répond pas. Ta progression reste sur cet appareil.');if(e.code==='session'&&!$('set').hidden)reglages();return false}finally{encours=null}})()}
 // écrit l'état reçu sans relancer un envoi
 function garde(){muet=1;try{keep()}finally{muet=0}}
@@ -896,7 +898,8 @@ function formulaire(ou,neuf,apres){ou.innerHTML=`<form class="cf"><h2>${neuf?'Cr
 // remet l'appareil à zéro (déconnexion ou changement de compte) ; les réglages du mode libre restent
 function raz(){P={};PS={};A={};Z=null;Zt=0;R=null;SD={};for(const k in S)S[k]=0;setSize([10,8]);garde();saveS();try{for(const k of['filonSD','grocervoProprio','grocervoApp'])localStorage.removeItem(k)}catch(e){}}
 function porte(){montre('gate');formulaire(document.querySelector('.gb'),true,async()=>{await sync();hub()});scrollTo(0,0)}
-function reglages(){montre('set');scrollTo(0,0);const c=compte.session,z=$('cpt');
+const temps=()=>{$('tps').innerHTML=[['Total sur l’appli',tous('t')],...JEUX.map(j=>[j.n,j.temps()])].map(([a,b])=>`<div><span>${a}</span><b>${dur(b)}</b></div>`).join('')};
+function reglages(){montre('set');clock();temps();scrollTo(0,0);const c=compte.session,z=$('cpt');
  if(!c){formulaire(z,true,async()=>{reglages();await sync()});return}
  z.innerHTML='<h2>Mon compte</h2><p><b></b></p><p id="cst" role="status"></p><button class="g" id="csy">Sauvegarder maintenant</button><button class="g" id="cso">Se déconnecter</button>';z.querySelector('b').textContent=c.mail;$('cst').textContent=etat;
  $('csy').onclick=()=>sync();

@@ -47,3 +47,4 @@ Site : https://titouanlrdn.github.io/filon/ (GitHub Pages, branche `main`, racin
 33. 150 niveaux classiques (141 à 150 : grilles immenses, jusqu'à 24 x 28) et 150 problèmes (81 à 150 : grilles serrées, beaucoup de rebonds) ; niveaux 1 à 140 et problèmes 1 à 80 inchangés
 34. Problèmes refaits : 15 séries, une nouvelle règle par série, seule puis ajoutée aux précédentes, grilles de plus en plus grandes ; anciens scores des problèmes effacés ; les réglages du mode libre ne remontent plus en haut
 35. L'appli devient GROCERVO : accueil des jeux (ORAPA est le premier), icône cerveau, comptes e-mail / mot de passe et sauvegarde en ligne (table `grocervo` du projet Supabase « Chrono »), onglet Compte et réglages
+36. Temps passé : par jeu (accueil, stats d'ORAPA) et total sur l'appli dans Compte et réglages

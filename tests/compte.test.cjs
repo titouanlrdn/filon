@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert'), fs = require('node:fs'), path = require('node:path');
-require('../compte.js'); const { fusion, creer } = globalThis.Compte;
+require('../compte.js'); const { fusion, fusionJeux, creer } = globalThis.Compte;
 const v = s => ({ s, t: 10, q: 5 });
 test('fusion : rien ne se perd, le premier score enregistré en ligne reste', () => {
   const d = fusion({ P: { 0: v(1), 1: v(2) }, PV: 2, PS: { 0: v(3) }, A: { 2: { el: 5 }, 4: { el: 9 }, p1: { el: 3 } }, Z: { z: { a: 1 }, t: 10 }, S: { moi: { t: 5 } } },
@@ -20,3 +20,7 @@ test('session : une panne de réseau ne déconnecte pas, un jeton refusé oui', 
   mode = 'refus'; await assert.rejects(c.charger(), e => e.code === 'session'); assert.equal(c.session, null);
 });
 test('compte.js est disponible hors connexion', () => assert.ok(fs.readFileSync(path.join(__dirname, '../sw.js'), 'utf8').includes("'compte.js'")));
+test('scores des jeux : le meilleur résultat reste, un abandon ne retire rien', () => {
+  const d = fusionJeux({ bloc: { 0: { s: 1, t: 50, c: 9 }, 1: { s: 0, t: 0, c: 0, a: 1 }, 2: { s: 2, t: 5, c: 4 } } }, { bloc: { 0: { s: 3, t: 60, c: 5 }, 2: { s: 0, t: 0, c: 0, a: 1 } }, fil: { 4: { s: 1, t: 1, c: 0 } } });
+  assert.deepEqual(d, { bloc: { 0: { s: 3, t: 50, c: 5 }, 1: { s: 0, t: 0, c: 0, a: 1 }, 2: { s: 2, t: 5, c: 4 } }, fil: { 4: { s: 1, t: 1, c: 0 } } });
+});

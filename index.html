@@ -110,14 +110,32 @@ h1,h2,h3,p{margin:0}
 .bw{position:relative}.bz.on{overflow:auto;max-height:68vh;border-radius:12px;background:#0002}.bz.on #bd{width:210%;max-width:none!important}
 #zm{position:absolute;right:0;top:0;min-height:38px;width:38px;border-radius:12px;background:#472a4c;display:grid;place-items:center;padding:0}#zm[aria-pressed=true]{background:var(--hot);color:#2b1830}
 .log>div[data-r]{cursor:pointer}.log>div.on{outline:2px solid var(--hot)}
+/* écran de partie des jeux */
+#jr .bar{background:var(--fb)}#jr .bar div{align-items:center;flex-wrap:nowrap}#jr .bar b{flex:1;text-align:center;font-size:17px;line-height:1.15}#jr .bar b small{display:block;font-size:13px;font-weight:400;opacity:.85}#jr .bar button{flex:none;font-size:15px;padding-inline:14px}
+#jp{min-height:100dvh;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 12px 14px;background:radial-gradient(120% 60% at 50% 0,color-mix(in srgb,var(--fa) 78%,#fff) 0,#0000 70%),linear-gradient(var(--fa),var(--fb));background-attachment:fixed;user-select:none;-webkit-user-select:none}
+.jt{width:100%;max-width:640px;display:flex;align-items:center;gap:10px}.jt h1{flex:1;font-size:22px;font-weight:900;line-height:1.1}.jt h1 small{display:block;font-size:14px;font-weight:500;opacity:.88;margin-top:2px}#jpt{font-weight:700;font-variant-numeric:tabular-nums;background:#0003;border-radius:99px;padding:6px 13px}
+.rond{width:44px;height:44px;min-height:44px;border-radius:50%;background:#ffffff26;display:grid;place-items:center;font-weight:900;font-size:20px;padding:0;flex:none;box-shadow:0 1px 0 #ffffff40 inset}.rond svg{width:24px}
+#jpb{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;font-size:13.500px;font-weight:500}#jpb span{background:#0000002e;border-radius:99px;padding:4px 11px}#jpb .off{opacity:.5;text-decoration:line-through}
+#jz{flex:1;width:100%;max-width:720px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:0;position:relative}
+#jdit{min-height:24px;text-align:center;font-weight:700;padding:0 8px;text-wrap:balance}
+.ja{display:flex;gap:8px;justify-content:center}.ja button{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:12.500px;font-weight:500;min-width:92px;padding:7px 10px;border-radius:16px;background:#ffffff1f;box-shadow:0 1px 0 #ffffff33 inset}.ja svg{width:22px}.ja button:active,.rond:active{background:#ffffff3d}
+.solfin{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;position:relative;z-index:2}
+.croix{display:grid;grid-template:". h ." 56px "g b d" 56px/68px 68px 68px;gap:6px}.croix button{background:linear-gradient(#ffffff3d,#ffffff1c);border-radius:18px;display:grid;place-items:center;box-shadow:0 4px 0 #0003,0 1px 0 #ffffff55 inset;touch-action:none}.croix button:active{transform:translateY(3px);box-shadow:0 1px 0 #0003}.croix svg{width:30px}@media(hover:hover) and (min-width:900px){.croix{display:none}}
+.toile{flex:1;width:100%;min-height:300px;position:relative;touch-action:none}.toile{align-self:stretch;width:auto;margin-inline:-12px}.toile canvas{position:absolute;inset:0;display:block;-webkit-mask:linear-gradient(#0000,#000 5%,#000 90%,#0000);mask:linear-gradient(#0000,#000 5%,#000 90%,#0000)}
+#jd{border:0;border-radius:28px;background:#fff6ec;color:#24184a;max-width:min(92vw,430px);width:100%;padding:24px 22px;max-height:88dvh;overflow:auto;box-shadow:0 30px 80px #0009}#jd::backdrop{background:#140b2cb8;backdrop-filter:blur(3px)}#jd[open]{animation:jm .32s cubic-bezier(.2,1.3,.4,1)}@keyframes jm{from{transform:translateY(40px) scale(.94);opacity:0}}
+#jf{display:grid;gap:11px;position:relative;z-index:1}#jf h2{font-size:31px;font-weight:900;text-align:center;line-height:1.05}#jf p{text-align:center}#jf ul{margin:0;padding:0;list-style:none;display:grid;gap:5px;justify-self:center}#jf ul.re{gap:9px;justify-self:stretch}#jf .re li{padding-left:22px;position:relative}#jf .re li::before{content:"";position:absolute;left:3px;top:8px;width:9px;height:9px;border-radius:3px;background:#ff6f96;transform:rotate(45deg)}#jf li:not(.re li)::before{content:"★ ";color:#24184a33}#jf li.ok::before{color:#f0a800!important}#jf .g{background:#24184a14;color:#24184a;font-weight:700}
+.et{display:flex;justify-content:center;gap:6px;height:74px;align-items:end}.et i{font-style:normal;font-size:56px;line-height:1;color:#24184a1f}.et i:nth-child(2){font-size:72px}.et .on{color:#ffc21f;text-shadow:0 3px 0 #d98f00;animation:ete .5s var(--d) backwards cubic-bezier(.2,1.8,.4,1)}@keyframes ete{from{transform:scale(0) rotate(-70deg)}}
+.conf{position:fixed;inset:0;width:100vw;height:100dvh;pointer-events:none;z-index:3}
 /* GROCERVO : accueil des jeux, compte, réglages */
 .gx{--v:#24184a;--v2:#36276a;background:var(--v);min-height:100%;padding-bottom:84px}
 .gx h1{font-size:34px;font-weight:900;line-height:1.05}.gw{max-width:760px;margin:auto;padding:18px 16px;display:grid;gap:14px}
 .gh{display:flex;align-items:center;gap:16px;max-width:760px;margin:auto;padding:26px 16px 6px}.gh svg{width:92px;flex:none}.gh p{color:#cfc4ef}.gh h1{font-size:clamp(34px,10.500vw,52px)}
-#jeux{display:grid;gap:14px}@media(min-width:620px){#jeux{grid-template-columns:1fr 1fr}}
-.jeu{position:relative;overflow:hidden;border-radius:24px;min-height:190px;padding:18px;text-align:left;display:grid;align-content:end;gap:3px;box-shadow:0 6px 0 #0005;background:linear-gradient(#f7b98c,#8d3f4a)}.jeu:active{transform:translateY(3px);box-shadow:0 3px 0 #0005}
-.jeu svg{position:absolute;inset:0;width:100%;height:100%}.jeu>:not(svg){position:relative}.jeu b{font-size:30px;font-weight:900;line-height:1}.jeu em{font-style:normal;font-weight:700;font-size:15px;margin-top:8px;background:#2b1830b8;border-radius:99px;padding:4px 12px;justify-self:start}
-.soon{border-radius:24px;min-height:120px;padding:18px;display:grid;align-content:center;background:var(--v2);color:#cfc4ef}.soon b{color:var(--ink);font-size:19px}
+#jeux{display:grid;gap:14px}
+.jeu{position:relative;overflow:hidden;border-radius:26px;height:140px;padding:0;text-align:left;box-shadow:0 1px 0 #ffffff40 inset,0 10px 24px -8px #0009;transition:transform .16s}.jeu:active{transform:scale(.975)}
+.jeu>svg{position:absolute;inset:0;width:100%;height:100%}.jeu::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#1a1034e0 0,#1a1034b0 38%,#1a103400 72%)}
+.jl{position:absolute;z-index:1;inset:0 auto 0 0;width:min(62%,340px);padding:15px 0 16px 18px;display:grid;align-content:center;gap:4px}.jl b{font-size:25px;font-weight:900;line-height:1.05}.jl span{font-size:14.500px;line-height:1.28;color:#efe6ff}.jl em{font-style:normal;font-weight:700;font-size:13px;margin-top:5px;display:flex;flex-wrap:wrap;gap:4px 10px}.jl i{font-style:normal;color:#ffe08a}
+.jeu u{position:absolute;z-index:1;left:0;right:0;bottom:0;height:5px;background:#0005}.jeu u::after{content:"";position:absolute;inset:0;background:var(--hot);transform-origin:0 0;transform:scaleX(var(--x))}
+.soon{text-align:center;color:#cfc4ef;font-size:15px;padding:6px}
 .warn{background:#ff8fa6;color:#24184a;border-radius:18px;padding:14px 16px;text-align:left;font-weight:500}.warn b{display:block;font-weight:900;font-size:18px}
 .card{background:var(--v2);border-radius:22px;padding:18px;display:grid;gap:10px}.card h2{font-size:21px;font-weight:900}.card ol{margin:0;padding-left:22px;display:grid;gap:6px}.gx .g{background:#4b3a8a}
 .cf{display:grid;gap:12px}.cf label{display:grid;gap:4px;font-weight:500}.cf input{font:inherit;font-size:17px;color:#24184a;background:#fff;border:0;border-radius:12px;padding:12px 14px;width:100%}.cf input:focus-visible{outline:3px solid var(--hot)}.cf .er{color:#ffb3c2;font-weight:700}.cf .er:empty{display:none}.cf .li{text-decoration:underline;color:#cfc4ef}
@@ -160,6 +178,18 @@ dialog::backdrop{background:#150a19d9}
   <section class="card"><h2>Mise à jour</h2><p id="ver"></p><button class="g" id="majb">Mettre à jour</button><p id="majm" role="status"></p></section>
  </div>
 </main>
+<main id="jr" hidden>
+ <nav class="bar"><div><button class="g" id="jrb">Jeux</button><b id="jrn"></b><button class="b" id="jrg"></button></div></nav>
+ <div id="jroute"></div>
+</main>
+<main id="jp" hidden>
+ <div class="jt"><button class="rond" id="jpq" aria-label="Retour au chemin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 id="jpn"></h1><span id="jpt"></span><button class="rond" id="jreg" aria-label="Règles">?</button></div>
+ <div id="jpb"></div>
+ <div id="jz"></div>
+ <p id="jdit" role="status"></p>
+ <div class="ja"><button id="jann"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L4 11l5 5M4 11h10a6 6 0 0 1 0 9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Annuler</button><button id="jrec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2-5M19 3v5h-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Recommencer</button><button id="jsol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 5h11l-3 4 3 4H6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Abandonner</button></div>
+</main>
+<dialog id="jd"><div id="jf"></div></dialog>
 <nav id="tabs" aria-label="Menu" hidden><button data-t="hub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="currentColor"/></svg>Jeux</button><button data-t="set"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2" fill="currentColor"/><path d="M3.5 21c0-5 4-7 8.500-7s8.500 2 8.500 7z" fill="currentColor"/></svg>Compte et réglages</button></nav>
 <main id="home">
  <header class="sky">
@@ -495,9 +525,10 @@ const CP=[
 /*END*/
 </script>
 <script src="compte.js"></script>
+<script src="jeux/commun.js"></script>
 <script>
 {
-const VERSION = 36, DATE='31 décembre 2026';
+const VERSION = 37, DATE='31 décembre 2026';
 const $=i=>document.getElementById(i),esc=s=>String(s);
 const COL=['','#e5444a','#f6c63c','#f08a2c','#3a78f2','#8a4fd0','#35a557','#17101b','#f8f4ee','#ff9fb9','#fbf09c','#ffc794','#90d2ff','#cbaaf2','#abe5a2','#9b959d'];
 const NOM=['transparent','rouge','jaune','orange','bleu','violet','vert','noir','blanc','rose','jaune clair','orange clair','bleu clair','violet clair','vert clair','gris'];
@@ -509,7 +540,7 @@ const stars=n=>`<span class="st" role="img" aria-label="${n} étoile${n>1?'s':''
 const icon=(k,u=9,o=0)=>{if(k==='Q'&&u<16)u*=1.7;const s=OR[k][o];return`<svg width="${s.w*u+4}" height="${s.h*u+4}" viewBox="${-2/u} ${-2/u} ${s.w+4/u} ${s.h+4/u}" role="img" aria-label="${BASE[k].n}"><polygon points="${s.p.join(' ')}" fill="${FILL[k]}" stroke="${k==='T'||k==='N'?'#fff':'#0004'}" stroke-width=".13" stroke-linejoin="round"/>${GL(k,0,0,1)}</svg>`};
 
 // sauvegarde : dans l'appareil, et sur le compte quand c'est possible
-let S={t:0,route:0,libre:0,crea:0,defi:0,pb:0,imp:0,q:0,to:null}; // statistiques : temps passé (ms), mines résolues par mode, questions posées
+let S={t:0,route:0,libre:0,crea:0,defi:0,pb:0,imp:0,q:0,to:null,j:{}}; // statistiques : temps passé (ms), mines résolues par mode, questions posées
 let Z=null,P={},PS={},A={},R=null, // P et PS : scores Classique et Problèmes ; A : parties commencées, une par niveau (« p3 » = problème 4)
  FREE={n:{R:1,J:1,B:1,W:1,w:1,T:0,N:0},p:.5},Zt=0,SD={}; // Zt : date de la partie en attente ; SD : statistiques des autres appareils du compte
 const clean=o=>{const x={};for(const[k,v]of Object.entries(o||{}))if(LV[k]&&v)x[k]={s:Math.min(3,v.s|0),t:+v.t||0,q:+v.q||0};return x};
@@ -533,7 +564,7 @@ const push=()=>envoi(500);
 const saveS=()=>{try{localStorage.filonS=JSON.stringify(S)}catch(e){}};
 // temps passé : compté seulement quand l'appli est à l'écran
 let seen=document.hidden?0:Date.now();
-const clock=()=>{if(seen){const n=Date.now();const d=Math.max(0,Math.min(n-seen,10000));S.t+=d;if(!$('home').hidden||!$('way').hidden||!$('game').hidden)S.to+=d;seen=n}};
+const clock=()=>{if(seen){const n=Date.now();const d=Math.max(0,Math.min(n-seen,10000));S.t+=d;if(!$('home').hidden||!$('way').hidden||!$('game').hidden)S.to+=d;else if(GJ.id&&(!$('jr').hidden||!$('jp').hidden))S.j={...S.j,[GJ.id]:(S.j?.[GJ.id]||0)+d};seen=n}};
 setInterval(clock,1000);setInterval(()=>{clock();if(seen)saveS()},5000);
 document.addEventListener('visibilitychange',()=>{clock();saveS();seen=document.hidden?0:Date.now()});addEventListener('pagehide',()=>{clock();saveS()});
 const dur=ms=>{const m=Math.floor(ms/60000),h=Math.floor(m/60);return h?`${h} h ${String(m%60).padStart(2,'0')}`:m?`${m} min`:'&lt; 1 min'};
@@ -545,13 +576,16 @@ const nextLv=()=>{let i=0;while(i<LV.length-1&&P[i])i++;return i},nextPb=()=>{le
 const px=i=>50+27*Math.sin(i*1.25+.6);
 let VIEW=''; // '' accueil, 'c' Classique, 'p' Problèmes
 const sum=o=>Object.values(o).reduce((a,v)=>a+v.s,0),done=o=>Object.keys(o).length;
+// chemin de niveaux, partagé par tous les jeux : chapitres, scores, prochain niveau, attribut du bouton, taille du bouton, mot
 function route(prob){const ch=prob?CP:CH,sco=prob?PS:P,nx=prob?nextPb():nextLv();
- let off=0;$('route').innerHTML=ch.map((c,ci)=>{const n=c.l.length,a=off,ht=104+82*n,y=j=>150+j*82;off+=n;let d=`M${ci?px(a-1):50} ${ci?-36:-10}`;
+ trace($('route'),ch,sco,nx,prob?'pb':'lv',(i,L)=>{const z=L.g[0]*L.g[1];return prob?(z<90?'sm':z>190?'lg':''):z<80?'sm':z>80?'lg':''},prob?'Problème':'Niveau');
+ $('way').className=prob?'pv':'';$('wt').innerHTML=`${prob?'Problèmes':'Classique'}<small>${sum(sco)} ★ sur ${(prob?PB:LV).length*3}</small>`;$('wgo').textContent=(prob?'Problème ':'Niveau ')+(nx+1)}
+function trace(ou,ch,sco,nx,at,tz,mot){
+ let off=0;ou.innerHTML=ch.map((c,ci)=>{const n=c.l.length,a=off,ht=104+82*n,y=j=>150+j*82;off+=n;let d=`M${ci?px(a-1):50} ${ci?-36:-10}`;
   for(let j=0;j<n;j++)d+=`L${px(a+j)} ${y(j)}`;if(ci<ch.length-1)d+=`L${px(a+n)} ${ht+150}`;
   let rocks='';for(let j=0;j<=n;j++){const x=(j*37+ci*23)%79,yy=30+j*82,z=9+(j*7+ci*5)%12;rocks+=`<polygon points="${x},${yy} ${x+z*.5},${yy-z*1.1} ${x+z},${yy+z*.6} ${x+z*.4},${yy+z*1.7}" fill="#fff" opacity=".055"/>`}
-  return`<section class="layer" style="background:${c.c}"><div class="in" style="height:${ht}px"><svg viewBox="0 0 100 ${ht}" preserveAspectRatio="none" aria-hidden="true">${rocks}<path d="${d}" fill="none" stroke="#0003" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="${d}" fill="none" stroke="#fff4ea" stroke-opacity=".55" stroke-width="3" stroke-dasharray="2 11" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><h2>${c.n}<small>${c.d}</small></h2>${c.l.map((L,j)=>{const i=a+j,o=i<=nx||sco[i],z=L.g[0]*L.g[1];return`<button class="nd ${prob?(z<90?'sm':z>190?'lg':''):z<80?'sm':z>80?'lg':''} ${o?i===nx&&!sco[i]?'go':'':'no'}" data-${prob?'pb':'lv'}="${i}" ${o?'':'disabled'} style="left:${px(i)}%;top:${y(j)}px" aria-label="${prob?'Problème':'Niveau'} ${i+1}, grille ${L.g.join(' sur ')}${o?'':', verrouillé'}">${i+1}${sco[i]?`<span>${stars(sco[i].s)}</span>`:''}</button>`}).join('')}</div></section>`}).join('');
- $('way').className=prob?'pv':'';$('wt').innerHTML=`${prob?'Problèmes':'Classique'}<small>${sum(sco)} ★ sur ${(prob?PB:LV).length*3}</small>`;$('wgo').textContent=(prob?'Problème ':'Niveau ')+(nx+1)}
-const ECR=['gate','hub','set','home','way','game'],montre=x=>{for(const e of ECR)$(e).hidden=e!==x;$('tabs').hidden=x!=='hub'&&x!=='set';for(const b of $('tabs').children)b.toggleAttribute('aria-current',b.dataset.t===x)};
+  return`<section class="layer" style="background:${c.c}"><div class="in" style="height:${ht}px"><svg viewBox="0 0 100 ${ht}" preserveAspectRatio="none" aria-hidden="true">${rocks}<path d="${d}" fill="none" stroke="#0003" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="${d}" fill="none" stroke="#fff4ea" stroke-opacity=".55" stroke-width="3" stroke-dasharray="2 11" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><h2>${c.n}<small>${c.d}</small></h2>${c.l.map((L,j)=>{const i=a+j,o=i<=nx||sco[i];return`<button class="nd ${tz(i,L)} ${o?i===nx&&!sco[i]?'go':'':'no'}" data-${at}="${i}" ${o?'':'disabled'} style="left:${px(i)}%;top:${y(j)}px" aria-label="${mot} ${i+1}${L.g?', grille '+L.g.join(' sur '):''}${o?'':', verrouillé'}">${i+1}${sco[i]?`<span>${stars(sco[i].s)}</span>`:''}</button>`}).join('')}</div></section>`}).join('')}
+const ECR=['gate','hub','set','home','way','game','jr','jp'],montre=x=>{for(const e of ECR)$(e).hidden=e!==x;$('tabs').hidden=x!=='hub'&&x!=='set';for(const b of $('tabs').children)b.toggleAttribute('aria-current',b.dataset.t===x)};
 function home(v=''){montre(v?'way':'home');VIEW=v;const land=!v;
  $('tot').textContent=sum(P)+sum(PS)+' ★';$('cs').textContent=`${done(P)} sur ${LV.length}`;$('ps').textContent=`${done(PS)} sur ${PB.length}`;
  $('cont').textContent=R&&!R.end?'Reprendre : '+nameOf(R):'Continuer : niveau '+(nextLv()+1);
@@ -659,7 +693,7 @@ const DO={x(){dlg.close()},back(){shut();keep();R=Z;play()},sol(){askSol()},ren(
   try{const frais=f=>fetch(f+'?maj='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(r.status);return r});
    const v=await(await frais('version.json')).json();if(v.version<=VERSION){b.disabled=false;return dire('Tu as déjà la dernière version.')}
    dire('Installation de la version '+v.version+'…');keep();
-   if(window.caches)for(const k of(await caches.keys()).filter(k=>k.startsWith('filon-'))){const c=await caches.open(k);for(const f of['compte.js','index.html'])await c.put(new URL(f,location.href.split('?')[0]).href,await frais(f))}
+   if(window.caches)for(const k of(await caches.keys()).filter(k=>k.startsWith('filon-'))){const c=await caches.open(k);for(const f of[...(v.fichiers||['compte.js']),'index.html'])await c.put(new URL(f,location.href.split('?')[0]).href,await frais(f))}
    try{const g=await navigator.serviceWorker?.getRegistration();if(g)await g.update()}catch(e){}
    location.replace('./?maj='+v.version)
   }catch(e){b.disabled=false;dire('Mise à jour impossible : vérifie ta connexion internet.')}},go(b){shut();level(+b.dataset.i)},gop(b){shut();problem(+b.dataset.i)},
@@ -851,18 +885,20 @@ if(R){R.x=R.x||[];R.sup=R.sup||[];R.log=R.log.filter(l=>l.q==null);R.asked=R.ask
 
 /* GROCERVO : accueil des jeux */
 $('ver').textContent=`Version ${VERSION} · ${DATE}`;$('majb').onclick=e=>DO.maj(e.currentTarget);$('tojeux').onclick=()=>hub();
-const JEUX=[{n:'ORAPA',d:'La mine est cachée. À toi de la retrouver.',temps:()=>orapaT(),etat:()=>`${done(P)+done(PS)} sur ${LV.length+PB.length}, ${sum(P)+sum(PS)} ★`,ouvrir:()=>home(),
- art:'<svg viewBox="0 0 360 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="292" cy="50" r="28" fill="#fff0c4"/><path d="M0 112Q80 60 170 96T360 84V190H0Z" fill="#c9675f"/><path d="M0 140Q120 112 220 130T360 122V190H0Z" fill="#8d3f4a"/><path d="M0 165Q140 146 360 160V190H0Z" fill="#5a2540"/><g stroke="#24184a" stroke-opacity=".25" stroke-width="2"><path d="M160 48L204 4L248 48Z" fill="#3a78f2"/><path d="M248 48h32L252 76h-32Z" fill="#e5444a"/><path d="M160 48L184 24V72Z" fill="#f6c63c" transform="translate(-30 10)"/><path d="M190 60L204 74L190 88L176 74Z" fill="#fff"/></g></svg>'}];
-function hub(){montre('hub');const n=JEUX.length;$('jeux').innerHTML=JEUX.map((j,i)=>`<button class="jeu" data-j="${i}">${j.art}<b>${j.n}</b><span>${j.d}</span><em>${j.etat()}${j.temps()>=6e4?', '+dur(j.temps()):''}</em></button>`).join('')+'<div class="soon"><b>D’autres jeux arrivent</b><span>Ils apparaîtront ici avec les mises à jour.</span></div>';
+const JEUX=[{n:'ORAPA',d:'La mine est cachée. À toi de la retrouver.',temps:()=>orapaT(),x:()=>done(P)+done(PS),y:LV.length+PB.length,et:()=>sum(P)+sum(PS),ouvrir:()=>home(),
+ a:'<defs><linearGradient id="o1" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffd3a4"/><stop offset="1" stop-color="#ee8a72"/></linearGradient></defs><rect width="400" height="140" fill="url(#o1)"/><circle cx="338" cy="38" r="22" fill="#fff0c4"/><path d="M0 84Q90 40 200 74T400 62V140H0Z" fill="#d4705f"/><path d="M0 106Q130 84 250 98T400 92V140H0Z" fill="#a44a50"/><path d="M0 124Q160 110 400 122V140H0Z" fill="#6b2c42"/><g transform="translate(48 0)" stroke="#2b1830" stroke-opacity=".28" stroke-width="2" stroke-linejoin="round"><path d="M196 70l40-40 40 40z" fill="#3a78f2"/><path d="M276 70h34l-28 28h-34z" fill="#e5444a"/><path d="M196 70l-22-22v44z" fill="#f6c63c"/><path d="M226 78l15 15-15 15-15-15z" fill="#fff"/></g>'}];
+const cartes=()=>[...JEUX.map(j=>({...j,x:j.x(),et:j.et()})),...GJ.cartes().map(c=>({...c,temps:()=>tempsDe(c.id)}))];
+let CA=[];
+function hub(){GJ.quitte();montre('hub');clock();CA=cartes();$('jeux').innerHTML=CA.map((j,i)=>`<button class="jeu" data-j="${i}"><svg viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">${j.a}</svg><span class="jl"><b>${j.n}</b><span>${j.d}</span><em>${j.x} sur ${j.y}<i>${j.et} ★</i>${j.temps()>=6e4?`<i>${dur(j.temps())}</i>`:''}</em></span><u style="--x:${j.x/j.y}"></u></button>`).join('')+`<p class="soon">D’autres jeux arrivent avec les prochaines mises à jour.</p>`;
  const c=compte.session;$('hs').textContent=c?c.mail:'Des jeux de réflexion';$('hw').hidden=!!c;$('hw').innerHTML='<b>Sauvegarde ta progression</b>Crée un compte pour la garder si tu changes d’icône ou de téléphone.';scrollTo(0,0)}
-$('jeux').onclick=e=>{const b=e.target.closest('[data-j]');if(b)JEUX[b.dataset.j].ouvrir()};
+$('jeux').onclick=e=>{const b=e.target.closest('[data-j]');if(b)CA[b.dataset.j].ouvrir()};
 $('hw').onclick=()=>reglages();$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)b.dataset.t==='hub'?hub():reglages()};
 
 /* compte */
 // progression de l'appareil sous la forme enregistrée en ligne ; chaque appareil a ses propres compteurs, additionnés à l'affichage
 const PV=2,app=()=>{try{return localStorage.grocervoApp||(localStorage.grocervoApp=Date.now().toString(36)+Math.random().toString(36).slice(2,8))}catch(e){return'x'}};
 const doc=()=>({P,PV,PS,A,Z:{z:Z,t:Zt},S:{...SD,[app()]:{...S}}});
-const vide=()=>!done(P)&&!done(PS)&&!Object.keys(A).length&&!Z&&!(S.libre+S.crea+S.defi);
+const vide=()=>!done(P)&&!done(PS)&&!Object.keys(A).length&&!Z&&!(S.libre+S.crea+S.defi)&&GJ.vide();
 function recoit(d){const g=!$('game').hidden,zt=Zt;P=clean(d.P);if(d.PV===PV)PS=cleanP(d.PS);A={};for(const[k,x]of Object.entries(d.A||{}))if(k[0]==='p'?okP(x):okA(x,k))A[k]=x;
  Z=d.Z?.z||null;Zt=d.Z?.t||0;SD={...d.S};delete SD[app()];try{localStorage.filonSD=JSON.stringify(SD)}catch(e){}
  // la partie ouverte à l'écran n'est jamais remplacée ; une partie fermée suit la version la plus avancée
@@ -872,8 +908,8 @@ const dire=t=>{etat=t;const e=$('cst');if(e)e.textContent=t};
 function sync(){if(!compte.session)return Promise.resolve(false);if(encours){encore=1;return encours}
  return encours=(async()=>{try{do{encore=0;dire('Sauvegarde en cours…');const loin=await compte.charger();if(!compte.session)return false;
    const d=loin&&(loin.orapa?.PV||0)>PV?null:Compte.fusion(doc(),loin?.orapa);if(!d){dire('Mets l’appli à jour pour retrouver toute ta progression.');return false}
-   const cote=JSON.stringify(d);recoit(d);garde();
-   if(!loin||JSON.stringify(loin.orapa)!==cote)await compte.envoyer({...loin,v:1,orapa:d});
+   const jx=Compte.fusionJeux(GJ.scores,loin?.jeux),cote=JSON.stringify([d,jx]);recoit(d);GJ.recoit(jx);garde();
+   if(!loin||JSON.stringify([loin.orapa,loin.jeux])!==cote)await compte.envoyer({...loin,v:1,orapa:d,jeux:jx});
    localStorage.grocervoProprio=compte.session?.id||''}while(encore);
   if(!$('set').hidden)temps();dire('Progression sauvegardée à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'.');if(!$('hub').hidden)hub();return true}
  catch(e){dire(e.code==='session'?'':e.code==='reseau'?'Pas de connexion : ta progression reste sur cet appareil et partira plus tard.':'La sauvegarde en ligne ne répond pas. Ta progression reste sur cet appareil.');if(e.code==='session'&&!$('set').hidden)reglages();return false}finally{encours=null}})()}
@@ -896,14 +932,15 @@ function formulaire(ou,neuf,apres){ou.innerHTML=`<form class="cf"><h2>${neuf?'Cr
    if(p&&p!==s.id)raz();await apres()}
   catch(x){b.disabled=false;er.textContent=ERR[x.code]||'Connexion impossible pour le moment. Réessaie.';if(x.code==='reseau'&&!$('gate').hidden)hors.hidden=false}}}
 // remet l'appareil à zéro (déconnexion ou changement de compte) ; les réglages du mode libre restent
-function raz(){P={};PS={};A={};Z=null;Zt=0;R=null;SD={};for(const k in S)S[k]=0;setSize([10,8]);garde();saveS();try{for(const k of['filonSD','grocervoProprio','grocervoApp'])localStorage.removeItem(k)}catch(e){}}
+function raz(){P={};PS={};A={};Z=null;Zt=0;R=null;SD={};for(const k in S)S[k]=k==='j'?{}:0;GJ.raz();setSize([10,8]);garde();saveS();try{for(const k of['filonSD','grocervoProprio','grocervoApp'])localStorage.removeItem(k)}catch(e){}}
 function porte(){montre('gate');formulaire(document.querySelector('.gb'),true,async()=>{await sync();hub()});scrollTo(0,0)}
-const temps=()=>{$('tps').innerHTML=[['Total sur l’appli',tous('t')],...JEUX.map(j=>[j.n,j.temps()])].map(([a,b])=>`<div><span>${a}</span><b>${dur(b)}</b></div>`).join('')};
+const tempsDe=k=>(S.j?.[k]||0)+Object.values(SD).reduce((a,x)=>a+(+x.j?.[k]||0),0),temps=()=>{$('tps').innerHTML=[['Total sur l’appli',tous('t')],...cartes().map(j=>[j.n,j.temps()])].map(([a,b])=>`<div><span>${a}</span><b>${dur(b)}</b></div>`).join('')};
 function reglages(){montre('set');clock();temps();scrollTo(0,0);const c=compte.session,z=$('cpt');
  if(!c){formulaire(z,true,async()=>{reglages();await sync()});return}
  z.innerHTML='<h2>Mon compte</h2><p><b></b></p><p id="cst" role="status"></p><button class="g" id="csy">Sauvegarder maintenant</button><button class="g" id="cso">Se déconnecter</button>';z.querySelector('b').textContent=c.mail;$('cst').textContent=etat;
  $('csy').onclick=()=>sync();
  $('cso').onclick=async e=>{const b=e.currentTarget;if(b.disabled)return;b.disabled=true;const fait=await sync();if(!fait&&!b.dataset.ok){b.disabled=false;b.dataset.ok=1;b.textContent='Se déconnecter et perdre ce qui n’est pas sauvegardé';return}await compte.sortir();raz();etat='';porte()}}
+self.GC={montre,hub,horloge:clock,fmt,envoi,route:trace,vu(k,x){try{const v=JSON.parse(localStorage.grocervoVu||'{}');if(x){v[k]=1;localStorage.grocervoVu=JSON.stringify(v)}return v[k]}catch(e){return 1}}};
 if(compte.session||!vide())hub();else porte();
 sync();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

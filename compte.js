@@ -20,6 +20,19 @@
     return { P, PV: Math.max(pa, pb), PS, A: parties, Z, S: { ...obj(b.S), ...obj(a.S) } };
   }
 
+  // Scores des autres jeux : {jeu:{niveau:{s,t,c,a}}} ; on garde le meilleur résultat de chaque niveau
+  function fusionJeux(a, b) {
+    const r = {}; a = obj(a); b = obj(b);
+    for (const j of new Set([...Object.keys(a), ...Object.keys(b)])) {
+      const x = obj(a[j]), y = obj(b[j]), z = r[j] = {};
+      for (const n of new Set([...Object.keys(x), ...Object.keys(y)])) {
+        const u = x[n], v = y[n];
+        z[n] = !u ? v : !v ? u : u.a || v.a ? (u.s >= v.s ? u : v) : { s: Math.max(u.s, v.s), t: Math.min(u.t, v.t), c: Math.min(u.c, v.c) };
+      }
+    }
+    return r;
+  }
+
   function creer(stock, aller) {
     const lire = () => { try { return JSON.parse(stock.getItem('grocervo.session')); } catch (e) { return null; } };
     const ecrire = s => { try { s ? stock.setItem('grocervo.session', JSON.stringify(s)) : stock.removeItem('grocervo.session'); } catch (e) {} };
@@ -51,5 +64,5 @@
       async envoyer(donnees) { const s = await jeton(); await req('/rest/v1/grocervo?on_conflict=user_id', { user_id: s.id, donnees, maj: new Date().toISOString() }, s.a, { Prefer: 'resolution=merge-duplicates,return=minimal' }); }
     };
   }
-  racine.Compte = { creer, fusion };
+  racine.Compte = { creer, fusion, fusionJeux };
 })(typeof window !== 'undefined' ? window : globalThis);

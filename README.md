@@ -48,3 +48,4 @@ Site : https://titouanlrdn.github.io/filon/ (GitHub Pages, branche `main`, racin
 34. Problèmes refaits : 15 séries, une nouvelle règle par série, seule puis ajoutée aux précédentes, grilles de plus en plus grandes ; anciens scores des problèmes effacés ; les réglages du mode libre ne remontent plus en haut
 35. L'appli devient GROCERVO : accueil des jeux (ORAPA est le premier), icône cerveau, comptes e-mail / mot de passe et sauvegarde en ligne (table `grocervo` du projet Supabase « Chrono »), onglet Compte et réglages
 36. Temps passé : par jeu (accueil, stats d'ORAPA) et total sur l'appli dans Compte et réglages
+37. Nouvel accueil (cartes horizontales), socle commun des jeux (`jeux/commun.js`), Bloc en 3D avec 150 niveaux

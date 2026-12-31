@@ -1,1 +1,1 @@
-{ "version": 36, "date": "2026-12-31" }
+{"version": 37, "date": "2026-12-31", "fichiers": ["compte.js", "jeux/commun.js", "jeux/three.min.js", "jeux/bloc.niv.js", "jeux/bloc.js"]}

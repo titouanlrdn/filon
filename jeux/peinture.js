@@ -1,7 +1,7 @@
 /* Peinture : le couloir est creusé dans la planche, la peinture s'étale en cercles coupés par le contour du couloir */
 JEU.peinture={regles:['Glisse le doigt : la bille roule jusqu’au prochain mur et peint tout sur son passage.','Peins toutes les cases avant que le <b>pot</b> soit vide : chaque coup use de la peinture.','<b>Tunnel</b> : elle ressort par le tunnel de la même couleur, dans la même direction.','<b>Case collante</b> : elle s’y arrête. <b>Rebond</b> : il la dévie en biais. <b>Flèche</b> : elle repart dans ce sens.'],
  objectif:N=>{const p=N.s.length;return{but:'Tout peindre',c:p+Math.max(1,Math.round(p*.2)),t:Math.round((12+p*3.5)/5)*5}},
- jouer(zone,N,api,e0){const R=REGLES.peinture,{el,attends,croix,direction}=OUTILS,W=N.W,H=N.H,tot=R.total(N),max=N.s.length+Math.max(3,Math.ceil(N.s.length*.6));let p=e0?.p??R.depart(N),peint=new Set(e0?.f||[p]),h=e0?.h||[],anim=false,seul=false,file=null,fini=false;
+ jouer(zone,N,api,e0){if(e0?.k!==N.g){if(e0)api.coups(0);e0=null}const R=REGLES.peinture,{el,attends,croix,direction}=OUTILS,W=N.W,H=N.H,tot=R.total(N),max=N.s.length+Math.max(3,Math.ceil(N.s.length*.6));let p=e0?.p??R.depart(N),peint=new Set(e0?.f||[p]),h=e0?.h||[],anim=false,seul=false,file=null,fini=false;
   const T=[['#ff6f91','#ff9671'],['#ff8a3d','#ffc53d'],['#23c4a7','#6fe07d'],['#3f9bff','#58d6f5'],['#c65bff','#ff7ad1'],['#ff5a72','#ffb03d']][Math.floor(N.s.length*7+W+H*3)%6];
   const NS='http://www.w3.org/2000/svg',s=document.createElementNS(NS,'svg');s.setAttribute('viewBox',`-.3 -.3 ${W+.6} ${H+.75}`);s.setAttribute('class','lab');s.style.setProperty('--r',(W+.6)/(H+.75));
   const X=i=>i%W+.5,Y=i=>Math.floor(i/W)+.5,L=[...N.g].map((c,i)=>c==='#'?-1:i).filter(i=>i>=0),S=new Set(L);
@@ -31,5 +31,5 @@ JEU.peinture={regles:['Glisse le doigt : la bille roule jusqu’au prochain mur 
    anim=false;if(peint.size===tot){fini=true;s.classList.add('gag');if(!auto)api.gagne(`En ${api.c} coups. Ma meilleure solution : ${N.s.length}.`)}else if(!auto&&api.c>=max){api.dit(`Le pot est vide : il reste ${tot-peint.size} case${tot-peint.size>1?'s':''}. Annule un coup ou recommence.`)}else if(!auto)api.dit('');
    if(file!==null){const q=file;file=null;bouge(q)}}
   if(!matchMedia('(pointer:coarse)').matches)zone.append(croix(d=>bouge(d)));direction(zone,api,d=>bouge(d));met(X(p),Y(p));col();api.coups(api.c);jauge();
-  return{etat:()=>({p,f:[...peint],h:h.slice(-12)}),annuler(){if(anim||seul||fini||!h.length)return;const[a,b]=h.pop();p=a;peint=new Set(b);met(X(p),Y(p));col();api.coups(Math.max(0,api.c-1));jauge();api.dit('')},
+  return{etat:()=>({k:N.g,p,f:[...peint],h:h.slice(-12)}),annuler(){if(anim||seul||fini||!h.length)return;const[a,b]=h.pop();p=a;peint=new Set(b);met(X(p),Y(p));col();api.coups(Math.max(0,api.c-1));jauge();api.dit('')},
    async solution(){seul=true;await attends(500);for(const c of N.s){if(!api.vif())return;await bouge(+c,true);await attends(api.doux?40:N.s.length>25?110:220)}await attends(500)}}}};

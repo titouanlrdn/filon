@@ -48,3 +48,9 @@ test('Soleil et lune : 150 niveaux dont la solution respecte tout', () => {
   charge('tango.js'); charge('tango.niv.js'); const N = niv('tango'), T = regle('tango'); assert.equal(N.length, 150);
   N.forEach((n, i) => { assert.equal(n.sol.length, n.n * n.n); assert.equal(T.erreurs(n, n.sol).size, 0, 'niveau ' + (i + 1)); assert.ok(n.g.every((v, j) => v < 0 || v === n.sol[j])); });
 });
+test('Le fil : 150 niveaux, le chemin passe partout dans l’ordre', () => {
+  charge('fil.js'); charge('fil.niv.js'); const N = niv('fil'), F = regle('fil'); assert.equal(N.length, 150); N.forEach((n, i) => assert.ok(F.gagne(n, n.s), 'niveau ' + (i + 1)));
+});
+test('Parcelles : 150 niveaux, le découpage donné respecte tous les panneaux', () => {
+  charge('parcelles.js'); charge('parcelles.niv.js'); const N = niv('parcelles'), P = regle('parcelles'); assert.equal(N.length, 150); N.forEach((n, i) => assert.ok(P.gagne(n, n.s), 'niveau ' + (i + 1)));
+});

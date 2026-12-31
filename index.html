@@ -141,6 +141,7 @@ h1,h2,h3,p{margin:0}
 #jf dl,.defs dl{text-align:left;margin:10px 0;display:grid;gap:3px}#jf dt,.defs dt{font-weight:900;text-transform:uppercase;letter-spacing:.03em}#jf dd,.defs dd{margin:0 0 8px;font-size:15px;opacity:.9}.defs{width:100%;max-width:460px}#jp[data-jeu=mots] #jdit{min-height:0}
 .gril{display:block;width:min(100%,calc((100dvh - 300px)*var(--r)),600px);min-width:240px;filter:drop-shadow(0 14px 22px #0006);touch-action:manipulation}.gril text{font-family:Rubik,sans-serif}.gril .nee{animation:nee .3s cubic-bezier(.3,1.700,.5,1)}@keyframes nee{from{transform:scale(.3)}}.gril.victoire{animation:vic .6s}@keyframes vic{40%{transform:scale(1.030);filter:brightness(1.120)}}
 .options{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.options button[role=switch]{display:flex;align-items:center;gap:10px;background:#00000030;border-radius:14px;padding:9px 12px;font-size:15px;font-weight:500;color:#fff}.options i{width:38px;height:22px;border-radius:11px;background:#ffffff40;position:relative;transition:background .2s}.options i::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}.options [aria-checked=true] i{background:#3ecb86}.options [aria-checked=true] i::after{transform:translateX(16px)}
+.filg #ffi{fill:none;stroke-linecap:round;stroke-linejoin:round}.filg .cf{fill:#ffeedd;transition:fill .15s}.filg .cf.on{fill:#ffd3a8}.filg .num circle:nth-child(2){fill:#5b2320;stroke:#fff;stroke-opacity:.25;stroke-width:.03;transition:fill .2s}.filg .num text{fill:#fff}.filg .num.on circle:nth-child(2){fill:#fff}.filg .num.on text{fill:#c2362b}.filg .num.pro{animation:pls 1.200s ease-in-out infinite}@keyframes pls{50%{transform:scale(1.120)}}.filg .tete{animation:pls .9s ease-in-out infinite}
 /* GROCERVO : accueil des jeux, compte, réglages */
 .gx{--v:#24184a;--v2:#36276a;background:var(--v);min-height:100%;padding-bottom:84px}
 .gx h1{font-size:34px;font-weight:900;line-height:1.05}.gw{max-width:760px;margin:auto;padding:18px 16px;display:grid;gap:14px}
@@ -543,7 +544,7 @@ const CP=[
 <script src="jeux/commun.js"></script>
 <script>
 {
-const VERSION = 42, DATE='31 décembre 2026';
+const VERSION = 43, DATE='31 décembre 2026';
 const $=i=>document.getElementById(i),esc=s=>String(s);
 const COL=['','#e5444a','#f6c63c','#f08a2c','#3a78f2','#8a4fd0','#35a557','#17101b','#f8f4ee','#ff9fb9','#fbf09c','#ffc794','#90d2ff','#cbaaf2','#abe5a2','#9b959d'];
 const NOM=['transparent','rouge','jaune','orange','bleu','violet','vert','noir','blanc','rose','jaune clair','orange clair','bleu clair','violet clair','vert clair','gris'];

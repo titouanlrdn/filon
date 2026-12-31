@@ -40,3 +40,11 @@ test('Mots : 150 niveaux, mots connus du dictionnaire, longueurs égales, défin
   N.forEach((n, i) => { const m = n.m.map(M.sans), l = m[0].length; assert.equal(new Set(m).size, m.length); m.forEach((x, j) => { assert.equal(x.length, l); assert.ok(M.dico(l).has(x), x); assert.ok(n.d[j].length >= 7); assert.ok(!M.sans(n.d[j]).split(/[^a-z]+/).includes(x), x); }); assert.ok(m.length >= av); av = m.length; });
   assert.deepEqual([...M.note('ballon', 'allais')], [1, 1, 2, 0, 0, 0]); assert.deepEqual([...M.note('ocean', 'annee')], [1, 1, 0, 1, 0]);
 });
+test('Reines : 150 niveaux, une seule solution, la bonne', () => {
+  charge('reines.js'); charge('reines.niv.js'); const N = niv('reines'), R = regle('reines'); assert.equal(N.length, 150);
+  N.forEach((L, i) => { const n = L.n, q = L.s.map((x, y) => y * n + x); assert.equal(R.verif(n, L.r, q).size, 0); let k = 0; const c = [], z = new Set(), s = []; const f = y => { if (k > 1) return; if (y === n) { k++; return; } for (let x = 0; x < n; x++) { const r = L.r[y * n + x]; if (c[x] || z.has(r) || y && Math.abs(s[y - 1] - x) < 2) continue; c[x] = 1; z.add(r); s[y] = x; f(y + 1); c[x] = 0; z.delete(r); } }; f(0); assert.equal(k, 1, 'niveau ' + (i + 1)); });
+});
+test('Soleil et lune : 150 niveaux dont la solution respecte tout', () => {
+  charge('tango.js'); charge('tango.niv.js'); const N = niv('tango'), T = regle('tango'); assert.equal(N.length, 150);
+  N.forEach((n, i) => { assert.equal(n.sol.length, n.n * n.n); assert.equal(T.erreurs(n, n.sol).size, 0, 'niveau ' + (i + 1)); assert.ok(n.g.every((v, j) => v < 0 || v === n.sol[j])); });
+});

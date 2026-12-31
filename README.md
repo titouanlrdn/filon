@@ -53,3 +53,4 @@ Site : https://titouanlrdn.github.io/filon/ (GitHub Pages, branche `main`, racin
 39. Aiguillages refait : pièces dorées qui pivotent, gares de départ et d'arrivée, deux trains dès le premier niveau. Nouveaux jeux : Pièces et Brochettes (150 niveaux chacun)
 40. Peinture : 150 labyrinthes (tunnels, colle, rebonds, flèches), aucune boucle possible
 41. Mots : 150 niveaux de 1 à 10 grilles, 449 mots avec leur définition
+42. Reines et Soleil et lune : 150 niveaux chacun

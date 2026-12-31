@@ -52,3 +52,4 @@ Site : https://titouanlrdn.github.io/filon/ (GitHub Pages, branche `main`, racin
 38. Aiguillages : 150 réseaux de trains (leviers, départs décalés, vitesses, horaires). Bloc : 2 à 4 fois le minimum de coups selon le niveau, et les coups se cumulent après une chute ou « Recommencer »
 39. Aiguillages refait : pièces dorées qui pivotent, gares de départ et d'arrivée, deux trains dès le premier niveau. Nouveaux jeux : Pièces et Brochettes (150 niveaux chacun)
 40. Peinture : 150 labyrinthes (tunnels, colle, rebonds, flèches), aucune boucle possible
+41. Mots : 150 niveaux de 1 à 10 grilles, 449 mots avec leur définition

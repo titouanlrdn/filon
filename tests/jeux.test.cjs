@@ -35,3 +35,8 @@ test('Peinture : 150 niveaux, la solution peint tout et la bille ne tourne jamai
   // un circuit fermé fabriqué exprès : la bille s'arrête au lieu de tourner sans fin
   const c = P.lis('#######/S1.1###/####### 1'); assert.ok(P.glisse(c, 7, 1).e.length < 50);
 });
+test('Mots : 150 niveaux, mots connus du dictionnaire, longueurs égales, définitions sans le mot', () => {
+  charge('mots.dico.js'); charge('mots.niv.js'); charge('mots.js'); const N = niv('mots'), M = regle('mots'); assert.equal(N.length, 150); let av = 0;
+  N.forEach((n, i) => { const m = n.m.map(M.sans), l = m[0].length; assert.equal(new Set(m).size, m.length); m.forEach((x, j) => { assert.equal(x.length, l); assert.ok(M.dico(l).has(x), x); assert.ok(n.d[j].length >= 7); assert.ok(!M.sans(n.d[j]).split(/[^a-z]+/).includes(x), x); }); assert.ok(m.length >= av); av = m.length; });
+  assert.deepEqual([...M.note('ballon', 'allais')], [1, 1, 2, 0, 0, 0]); assert.deepEqual([...M.note('ocean', 'annee')], [1, 1, 0, 1, 0]);
+});

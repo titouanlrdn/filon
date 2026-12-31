@@ -21,7 +21,7 @@ test('Aiguillages : 150 niveaux, chaque réglage de la solution amène tous les 
 });
 test('Brochettes : 150 niveaux, chaque solution trie tout', () => {
   charge('brochettes.regles.js'); charge('brochettes.niv.js'); const N = niv('brochettes'), B = regle('brochettes'); assert.equal(N.length, 150);
-  N.forEach((n, i) => { const P = n.b.map(b => [...b.f]), nb = {}; P.flat().forEach(k => nb[k] = (nb[k] || 0) + 1); assert.ok(Object.values(nb).every(v => v === n.k));
+  N.forEach((n, i) => { const P = n.b.map(b => [...b.f]), nb = {}; P.flat().forEach(k => nb[k] = (nb[k] || 0) + 1); n.b.forEach(b => b.rec && b.rec.forEach(k => nb[k]--)); assert.ok(Object.values(nb).every(v => v === n.k || v === 0));
     n.s.forEach(([a, b]) => { const q = B.peut(n, P, a, b); assert.ok(q, 'niveau ' + (i + 1)); P[b].push(...P[a].splice(-q)); }); assert.ok(B.gagne(n, P), 'niveau ' + (i + 1)); });
 });
 test('Pièces : 150 niveaux différents, la solution remplit tout avec les pièces données', () => {

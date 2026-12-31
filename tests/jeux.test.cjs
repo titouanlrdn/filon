@@ -54,3 +54,11 @@ test('Le fil : 150 niveaux, le chemin passe partout dans l’ordre', () => {
 test('Parcelles : 150 niveaux, le découpage donné respecte tous les panneaux', () => {
   charge('parcelles.js'); charge('parcelles.niv.js'); const N = niv('parcelles'), P = regle('parcelles'); assert.equal(N.length, 150); N.forEach((n, i) => assert.ok(P.gagne(n, n.s), 'niveau ' + (i + 1)));
 });
+test('Menteurs : 150 niveaux, une seule répartition possible', () => {
+  charge('menteurs.js'); charge('menteurs.niv.js'); const N = niv('menteurs'), M = regle('menteurs'); assert.equal(N.length, 150);
+  N.forEach((n, i) => { let k = 0, bon = false; for (let m = 0; m < 1 << n.n; m++) { const v = [...Array(n.n).keys()].map(j => m >> j & 1); if (n.p.every((p, j) => M.val(p, v, j) === !!v[j])) { k++; bon = v.join('') === n.s.join(''); } } assert.ok(k === 1 && bon, 'niveau ' + (i + 1)); });
+});
+test('Code secret : 150 niveaux, un seul code explique tous les essais', () => {
+  charge('code.js'); charge('code.niv.js'); const N = niv('code'), C = regle('code'); assert.equal(N.length, 150);
+  N.forEach((n, i) => { const q = n.e.map(e => C.note(n.s, e)); let k = 0; const c = []; const f = p => { if (k > 1) return; if (p === n.n) { if (n.e.every((e, j) => { const r = C.note(c, e); return r[0] === q[j][0] && r[1] === q[j][1]; })) k++; return; } for (let x = 0; x < n.c; x++) if (n.rep || !c.slice(0, p).includes(x)) { c[p] = x; f(p + 1); } c.length = p; }; if (n.c ** n.n < 3e5) { f(0); assert.equal(k, 1, 'niveau ' + (i + 1)); } });
+});

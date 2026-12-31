@@ -55,3 +55,4 @@ Site : https://titouanlrdn.github.io/filon/ (GitHub Pages, branche `main`, racin
 41. Mots : 150 niveaux de 1 à 10 grilles, 449 mots avec leur définition
 42. Reines et Soleil et lune : 150 niveaux chacun
 43. Le fil et Parcelles : 150 niveaux chacun
+44. Menteurs et Code secret (points vert, orange, rouge) : 150 niveaux chacun

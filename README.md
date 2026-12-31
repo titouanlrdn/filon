@@ -49,3 +49,4 @@ Site : https://titouanlrdn.github.io/filon/ (GitHub Pages, branche `main`, racin
 35. L'appli devient GROCERVO : accueil des jeux (ORAPA est le premier), icône cerveau, comptes e-mail / mot de passe et sauvegarde en ligne (table `grocervo` du projet Supabase « Chrono »), onglet Compte et réglages
 36. Temps passé : par jeu (accueil, stats d'ORAPA) et total sur l'appli dans Compte et réglages
 37. Nouvel accueil (cartes horizontales), socle commun des jeux (`jeux/commun.js`), Bloc en 3D avec 150 niveaux
+38. Aiguillages : 150 réseaux de trains (leviers, départs décalés, vitesses, horaires). Bloc : 2 à 4 fois le minimum de coups selon le niveau, et les coups se cumulent après une chute ou « Recommencer »

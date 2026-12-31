@@ -8,8 +8,9 @@ function bouge(L,s,d){const[x,y,o]=roule(s.x,s.y,s.o,d),n={x,y,o,p:s.p,etat:'ok'
  for(const c of cs){const t=at(c);if(t==='a'||t==='g'&&!o)n.p^=1;if(t==='b'||t==='h'&&!o)n.p^=2}n.vides=cs.filter(c=>!tient(at(c),n.p));if(n.vides.length){n.etat='tombe';n.pont=1}else if(!o&&at(cs[0])==='T')n.etat='gagne';return n}
 REGLES.bloc={bouge,depart:L=>{for(let y=0;y<L.length;y++){const x=L[y].indexOf('S');if(x>=0)return{x,y,o:0,p:0}}}};
 
-JEU.bloc={regles:['Glisse le doigt ou utilise les flèches : le pavé roule d’une face sur l’autre.','Il doit finir <b>debout</b>, pile dans le trou doré. Ses deux petites faces sont dorées aussi.','S’il dépasse du plateau, il tombe et tu repars du début.','Dalle <b>orange</b> : elle casse si le pavé s’y pose debout. Couché, il passe.','Bouton <b>rond</b> : il ouvre ou ferme le pont de sa couleur au moindre contact. Bouton en <b>croix</b> : seulement si le pavé est debout dessus.'],
- objectif:N=>{const p=N.s.length;return{but:'Tomber dans le trou',c:p+Math.max(2,Math.round(p*.25)),t:Math.round((15+p*3.2)/5)*5}},
+JEU.bloc={regles:['Glisse le doigt ou utilise les flèches : le pavé roule d’une face sur l’autre.','Il doit finir <b>debout</b>, pile dans le trou doré. Ses deux petites faces sont dorées aussi.','S’il dépasse du plateau, il tombe et tu repars du début.','Tous tes coups comptent, même après une chute, « Annuler » ou « Recommencer ».','Dalle <b>orange</b> : elle casse si le pavé s’y pose debout. Couché, il passe.','Bouton <b>rond</b> : il ouvre ou ferme le pont de sa couleur au moindre contact. Bouton en <b>croix</b> : seulement si le pavé est debout dessus.'],
+ // 2 fois le minimum au premier niveau, 4 fois au dernier ; les coups s'additionnent après une chute ou un recommencement
+ objectif:(N,i)=>{const p=N.s.length;return{but:'Tomber dans le trou',cumul:1,c:Math.max(p+4,Math.round(p*(2+2*i/149))),t:Math.round((15+p*3.2)/5)*5}},
  jouer(zone,N,api,e0){const T=THREE,L=N.g,H=L.length,W=L[0].length,{anime,attends,croix,direction}=OUTILS;
   const toile=OUTILS.el('toile');zone.append(toile);zone.append(croix(d=>coup(d)));
   let R;try{R=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'})}catch(e){toile.textContent='La 3D n’est pas disponible sur cet appareil.';return{solution:async()=>{}}}
@@ -55,19 +56,19 @@ JEU.bloc={regles:['Glisse le doigt ou utilise les flèches : le pavé roule d’
    else{// à moitié dans le vide : il bascule autour du bord de la dalle qui le porte, puis glisse et tombe
     const vd=n.vides[0],ap=cases(n).find(c=>c!==vd&&(c[0]!==vd[0]||c[1]!==vd[1])),dx=vd[0]-ap[0],dy=vd[1]-ap[1],ax=dx>0?AXE[1]:dx<0?AXE[3]:dy>0?AXE[2]:AXE[0],pp=new T.Vector3(dx?Math.max(vd[0],ap[0]):0,0,dy?Math.max(vd[1],ap[1]):0),p0=pave.position.clone(),q0=pave.quaternion.clone();let a=0,v=.5,t=0;
     await anime(620,k=>{const u=k*.62,dt=u-t;t=u;const m=8;for(let i=0;i<m;i++){v+=11*Math.sin(a+.12)*dt/m;a=Math.min(1.25,a+v*dt/m)}tourne(p0,q0,pp,ax,a);rendu()},api);await libre(ax,v,vitesse(pp,ax,v))}
-   api.dit(n.etat==='casse'?'La dalle a cassé. On repart du début.':'Tombé. On repart du début.');s=REGLES.bloc.depart(L);hist=[];api.coups(0);etatPonts(0,true);pose();const y=pave.position.y;await anime(420,k=>{const b=k<.7?Math.pow(k/.7,2):1-Math.sin((k-.7)/.3*Math.PI)*.05;pave.position.y=y+(1-b)*7;rendu()},api);pose();rendu()}
+   api.dit(n.etat==='casse'?'La dalle a cassé. On repart du début.':'Tombé. On repart du début.');s=REGLES.bloc.depart(L);hist=[];etatPonts(0,true);pose();const y=pave.position.y;await anime(420,k=>{const b=k<.7?Math.pow(k/.7,2):1-Math.sin((k-.7)/.3*Math.PI)*.05;pave.position.y=y+(1-b)*7;rendu()},api);pose();rendu()}
   async function coup(d){if(occ){if(!auto)file=d;return}occ=true;const n=bouge(L,s,d),pv=pivot(s,d),p0=pave.position.clone(),q0=pave.quaternion.clone(),D=n.etat==='tombe'&&!n.pont?230:185;
    await anime(D,k=>{const u=n.etat==='tombe'&&!n.pont?k*k*.6+k*.4:k<.5?2*k*k:1-2*(1-k)*(1-k);tourne(p0,q0,pv,AXE[d],u*Math.PI/2);rendu()},api);
    if(n.p!==s.p)etatPonts(n.p);
    if(n.etat==='ok'){hist.push(s);s={x:n.x,y:n.y,o:n.o,p:n.p};// on garde l'orientation exacte des faces
     pave.position.copy(centre(s));api.coups(api.c+1);occ=false;if(!auto&&file!==null){const f=file;file=null;coup(f)}return}
    file=null;if(n.etat==='gagne'){api.coups(api.c+1);await anime(560,k=>{pave.position.y=.97-(k*.25+k*k*2.9);lu.intensity=2.2+k*9;rendu()},api);pave.visible=false;rendu();if(!auto)api.gagne(`${api.c} coups. Le minimum est ${N.s.length}.`+(chutes?` ${chutes} chute${chutes>1?'s':''}.`:''));return}
-   await tombe(n,d,pv,Math.PI/2/(D/1000)*1.6);occ=false}
-  etatPonts(s.p,true);pose();taille();api.taille(taille);direction(toile,api,d=>coup(d));if(!e0)api.coups(0);
+   api.coups(api.c+1);await tombe(n,d,pv,Math.PI/2/(D/1000)*1.6);occ=false}
+  etatPonts(s.p,true);pose();taille();api.taille(taille);direction(toile,api,d=>coup(d));api.coups(api.c);
   // dérive lente des nuages, seulement quand rien d'autre ne bouge
   let boucle=0;const vie=t=>{if(!api.vif())return;boucle=requestAnimationFrame(vie);if(t%66<17&&!document.hidden&&!api.doux){nua.forEach((n,i)=>n.position.x+=Math.sin(t/4000+i)*.006);if(!occ){lu.intensity=2.2+Math.sin(t/500)*.7;rendu()}}};boucle=requestAnimationFrame(vie);
   return{coup,get libre(){return!occ},etat:()=>({s,h:hist.slice(-60)}),
-   annuler(){if(occ||!hist.length)return;const p=s.p;s=hist.pop();if(p!==s.p)etatPonts(s.p);pose();api.coups(Math.max(0,api.c-1));rendu()},
+   annuler(){if(occ||!hist.length)return;const p=s.p;s=hist.pop();if(p!==s.p)etatPonts(s.p);pose();rendu()},
    async solution(){auto=true;await attends(500);for(const c of N.s){while(occ&&api.vif()&&pave.visible)await attends(20);if(!api.vif())return;coup(+c);await attends(api.doux?60:N.s.length>40?210:300)}await attends(700)},
    detruit(){cancelAnimationFrame(boucle);S.traverse(o=>{o.geometry?.dispose?.()});R.dispose();R.forceContextLoss?.();R.domElement.remove()}}}};
 }

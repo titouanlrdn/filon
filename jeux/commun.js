@@ -67,25 +67,26 @@ const cl=s=>GC.fmt(s);
 function ferme(){if(P){note();P.r?.detruit?.();P=null}$('jz').innerHTML='';$('jz').className=''}
 function note(){if(!P||P.fin||P.sol)return;const e=P.r?.etat?.();if(P.c||temps()>3000)EC[id]={n:P.n,ms:temps(),c:P.c,e};garde()}
 const obj=n=>JEU[id].objectif(NIV[id][n],n);
-const buts=o=>[o.but||'Réussir',o.c!=null?(o.u==='essai'?(o.c>1?`En ${o.c} essais au plus`:'Du premier coup'):`En ${o.c} coups au plus`):`En ${cl(o.t*2)} au plus`,`En ${cl(o.t)} au plus`];
-const compte=(o,c,s)=>1+(o.c!=null?c<=o.c:s<=o.t*2)+(s<=o.t);
+const buts=o=>[o.but||'Réussir',o.c!=null?(o.u==='essai'?(o.c>1?`En ${o.c} essais au plus`:'Du premier coup'):`En ${o.c} coups au plus`):`En ${cl(o.t*2)} au plus`,o.c3?`En ${o.c3} coups au plus`:`En ${cl(o.t)} au plus`];
+// c3 : troisième étoile au nombre de coups, sans compter le temps
+const trois=(o,c,s)=>o.c3?c<=o.c3:s<=o.t,compte=(o,c,s)=>1+(o.c!=null?c<=o.c:s<=o.t*2)+trois(o,c,s);
 async function ouvre(n){const k=id;try{await prepare(k)}catch(e){message('Ce jeu n’est pas encore téléchargé. Ouvre-le une fois avec internet.');return}if(id!==k)return;
  GC.montre('jp');GC.horloge();const C=CATALOGUE[k],i=Math.floor(n/10);$('jp').style.setProperty('--fa',mixe(C.c[0],C.c[1],i/20));$('jp').style.setProperty('--fb',C.c[1]);$('jp').dataset.jeu=k;scrollTo(0,0);
  const e=EC[k]?.n===n?EC[k]:null;lance(n,e);
  if(!GC.vu(k)){GC.vu(k,1);regles()}else if(n%10===0&&!e)dit(C.ch[i][1])}
 function lance(n,e){P?.r?.detruit?.();const C=CATALOGUE[id],o=obj(n),B=buts(o);$('jz').innerHTML='';$('jz').className='z-'+id;P={n,ms:e?.ms||0,t0:0,c:e?.c||0,fin:0,sol:0,o};const moi=P,vif=()=>P===moi;
- $('jpn').innerHTML=`${C.n} ${n+1}<small id="jpc"></small>`;$('jpb').innerHTML=`<span id="jb1">★ ${B[1]}</span><span id="jb2">★ ${B[2]}</span>`;dit('');$('jann').hidden=$('jrec').hidden=$('jsol').hidden=false;
+ $('jpn').innerHTML=`${C.n} ${n+1}<small id="jpc"></small>`;$('jpb').innerHTML=P.o.c3?`<span id="jb2">★★★ jusqu’à ${P.o.c3} coups</span><span id="jb1">★★ jusqu’à ${P.o.c}</span>`:`<span id="jb1">★ ${B[1]}</span><span id="jb2">★ ${B[2]}</span>`;dit('');$('jann').hidden=$('jrec').hidden=$('jsol').hidden=false;
  const api={coups(c){if(!vif())return;P.c=c;affiche();note()},get c(){return moi.c},dit:t=>vif()&&dit(t),gagne:(x,plus)=>vif()&&fini(true,x,plus),perd:(x,plus)=>vif()&&fini(false,x,plus),vif,touche(f){moi.touche=f},doux:doux(),
   taille(f){const r=new ResizeObserver(()=>vif()&&f());r.observe($('jz'));moi.ro=r},note};
  P.r=JEU[id].jouer($('jz'),NIV[id][n],api,e?.e)||{};$('jann').hidden=!P.r.annuler;affiche();reprend()}
-function affiche(){if(!P)return;const o=P.o,s=temps()/1000,u=o.u||'coup';$('jpt').textContent=cl(s);const c=$('jpc');if(c)c.textContent=P.sol?'Solution':o.c!=null?`${P.c} ${u}${P.c>1?'s':''}`:`Niveau ${P.n+1} sur 150`;$('jb1').className=(o.c!=null?P.c>o.c:s>o.t*2)?'off':'';$('jb2').className=s>o.t?'off':''}
+function affiche(){if(!P)return;const o=P.o,s=temps()/1000,u=o.u||'coup';$('jpt').textContent=cl(s);const c=$('jpc');if(c)c.textContent=P.sol?'Solution':o.c!=null?`${P.c} ${u}${P.c>1?'s':''}`:`Niveau ${P.n+1} sur 150`;$('jb1').className=(o.c!=null?P.c>o.c:s>o.t*2)?'off':'';$('jb2').className=trois(o,P.c,s)?'':'off'}
 setInterval(()=>{if(P&&!P.fin&&!P.sol)affiche()},500);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){fige();note()}else if(!$('jd').open)reprend()});addEventListener('pagehide',()=>{fige();note()});
 const dit=t=>{$('jdit').textContent=t||'';$('jdit').classList.toggle('on',!!t)},message=t=>{dit(t)};
 function fini(ok,x,plus=''){if(P.fin||P.sol)return;fige();P.fin=1;const s=Math.floor(P.ms/1000),f=SC[id]=SC[id]||{},av=f[P.n],e=ok?compte(P.o,P.c,s):0,B=buts(P.o);delete EC[id];
  // le meilleur résultat est gardé ; un niveau abandonné reste sans étoile
  if(ok&&!av?.a){f[P.n]=av?{s:Math.max(av.s,e),t:Math.min(av.t,s),c:Math.min(av.c,P.c)}:{s:e,t:s,c:P.c};garde();GC.envoi(500)}
- const oks=[ok,P.o.c!=null?P.c<=P.o.c:s<=P.o.t*2,s<=P.o.t],moi=P;setTimeout(()=>{if(P!==moi)return;feuille(`<div class="et">${[0,1,2].map(i=>`<i class="${ok&&oks[i]?'on':''}" style="--d:${i*.16}s">★</i>`).join('')}</div><h2>${ok?['Réussi','Bien joué','Parfait'][e-1]:'Perdu'}</h2><p>${x||''}</p>${plus}<ul>${B.map((b,i)=>`<li class="${ok&&oks[i]?'ok':''}">${b}</li>`).join('')}</ul>${av?.a?'<p>Tu avais demandé la solution : ce niveau reste sans étoile.</p>':''}
+ const oks=[ok,P.o.c!=null?P.c<=P.o.c:s<=P.o.t*2,trois(P.o,P.c,s)],moi=P;setTimeout(()=>{if(P!==moi)return;feuille(`<div class="et">${[0,1,2].map(i=>`<i class="${ok&&oks[i]?'on':''}" style="--d:${i*.16}s">★</i>`).join('')}</div><h2>${ok?['Réussi','Bien joué','Parfait'][e-1]:'Perdu'}</h2><p>${x||''}</p>${plus}<ul>${B.map((b,i)=>`<li class="${ok&&oks[i]?'ok':''}">${b}</li>`).join('')}</ul>${av?.a?'<p>Tu avais demandé la solution : ce niveau reste sans étoile.</p>':''}
   ${ok&&P.n<149?'<button class="b" data-a="suiv">Niveau suivant</button>':''}<button class="${ok&&P.n<149?'g':'b'}" data-a="re">${ok?'Rejouer':'Réessayer'}</button>${ok?'':'<button class="g" data-a="sol">Voir la solution</button>'}<button class="g" data-a="ch">Retour au chemin</button>`);if(ok)confettis()},ok?650:350)}
 // abandon : la solution est jouée à l'écran, le suivant se débloque
 function solution(){if(!P)return;const f=SC[id]=SC[id]||{};if(!f[P.n]){f[P.n]={s:0,t:0,c:0,a:1};GC.envoi(500)}delete EC[id];garde();const n=P.n;lance(n);P.sol=1;fige();$('jrec').hidden=$('jann').hidden=$('jsol').hidden=true;affiche();const moi=P;dit('Voici la solution.');

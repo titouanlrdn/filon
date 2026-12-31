@@ -59,3 +59,4 @@ Site : https://titouanlrdn.github.io/filon/ (GitHub Pages, branche `main`, racin
 45. Parking (150 niveaux). Aiguillages : jusqu'à dix trains, trajets plus longs et plus de croisements. Peinture : terrains ouverts avec peu de murs, difficulté rapide
 46. Une partie commencée sur un ancien niveau de Peinture ou d'Aiguillages repart proprement
 47. Menteurs : phrases sans double sens (on se compte parmi les menteurs, « Impossible que… » remplace « Si… alors… »), réponse unique vérifiée sur le texte affiché
+48. Peinture : plus de limite de coups, trois étoiles selon le nombre de coups, message quand il n'est plus possible de tout peindre

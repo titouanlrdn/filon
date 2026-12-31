@@ -29,7 +29,7 @@ test('Pièces : 150 niveaux différents, la solution remplit tout avec les pièc
   N.forEach((n, i) => { assert.ok(P.gagne(n, n.p.map(p => p.sol)), 'niveau ' + (i + 1)); n.p.forEach(p => p.sol && assert.ok(P.oris(p.c).has(P.cle(p.sol)), 'niveau ' + (i + 1))); assert.ok(n.p.length <= 14); });
 });
 test('Peinture : 150 niveaux, la solution peint tout et la bille ne tourne jamais en rond', () => {
-  charge('peinture.regles.js'); charge('peinture.niv.js'); const N = niv('peinture'), P = regle('peinture'); assert.equal(N.length, 150); assert.equal(new Set(N.map(n => n.g)).size, 150);
+  charge('peinture.regles.js'); charge('peinture.niv.js'); charge('peinture.js'); const N = niv('peinture'), P = regle('peinture'); assert.equal(N.length, 150); assert.equal(new Set(N.map(n => n.g)).size, 150);
   N.forEach((n, i) => { let p = P.depart(n); const f = new Set([p]); for (const d of n.s) { const g = P.glisse(n, p, +d); assert.ok(g.e.length); g.e.forEach(q => f.add(q.i)); p = g.p; } assert.equal(f.size, P.total(n), 'niveau ' + (i + 1));
     const vu = new Set([P.depart(n)]), l = [...vu]; while (l.length) { const a = l.pop(); for (let d = 0; d < 4; d++) { const g = P.glisse(n, a, d); assert.ok(!g.boucle, 'boucle au niveau ' + (i + 1)); if (!vu.has(g.p)) { vu.add(g.p); l.push(g.p); } } } });
   // un circuit fermé fabriqué exprès : la bille s'arrête au lieu de tourner sans fin
@@ -71,4 +71,7 @@ test('Menteurs : une seule réponse en lisant seulement les phrases affichées',
   const F = [['X ment\\.', (v, i, a) => !v[a]], ['X dit la vérité\\.', (v, i, a) => v[a]], ['X et moi, on est pareils\\.', (v, i, a) => v[a] === v[i]], ['X et X sont pareils\\.', (v, i, a, b) => v[a] === v[b]], ['X et moi, on n’est pas pareils\\.', (v, i, a) => v[a] !== v[i]], ['X et X ne sont pas pareils\\.', (v, i, a, b) => v[a] !== v[b]], ['Au moins un des deux ment : X ou X\\.', (v, i, a, b) => !v[a] || !v[b]], ['Au moins un de nous deux ment, X ou moi\\.', (v, i, a) => !v[a] || !v[i]], ['X et X mentent tous les deux\\.', (v, i, a, b) => !v[a] && !v[b]], ['Impossible (?:que |qu’)X dise vrai et (?:que |qu’)X mente\\.', (v, i, a, b) => !(v[a] && !v[b])]].map(([r, f]) => [new RegExp('^' + r.replaceAll('X', X) + '$'), f]);
   const lit = (t, i) => { for (const [r, f] of F) { const m = t.match(r); if (m) { const a = m.slice(1).map(I); return v => !!f(v, i, ...a); } } const nb = v => v.filter(x => !x).length; if (t === 'Parmi nous, le nombre de menteurs est impair.') return v => nb(v) % 2 === 1; const m = t.match(/^Parmi nous : (exactement|au moins|au plus) (un|\d) menteurs?\.$/); assert.ok(m, t); const k = m[2] === 'un' ? 1 : +m[2]; return v => m[1] === 'exactement' ? nb(v) === k : m[1] === 'au moins' ? nb(v) >= k : nb(v) <= k; };
   niv('menteurs').forEach((n, i) => { const f = n.p.map((p, j) => lit(M.texte(p, j), j)), ok = []; for (let m = 0; m < 1 << n.n; m++) { const v = [...Array(n.n).keys()].map(j => !!(m >> j & 1)); if (f.every((g, j) => g(v) === v[j])) ok.push(v.map(Number).join('')); } assert.deepEqual(ok, [n.s.join('')], 'niveau ' + (i + 1)); });
+});
+test('Peinture : pas de limite de coups, les étoiles baissent avec le nombre de coups', () => {
+  niv('peinture').forEach((n, i) => { const o = vm.runInContext(`JEU.peinture.objectif(NIV.peinture[${i}],${i})`, ctx); assert.ok(n.s.length <= o.c3 && o.c3 < o.c); assert.equal(o.t, undefined); });
 });

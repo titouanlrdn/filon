@@ -60,7 +60,15 @@ test('Menteurs : 150 niveaux, une seule répartition possible', () => {
 });
 test('Code secret : 150 niveaux, un seul code explique tous les essais', () => {
   charge('code.js'); charge('code.niv.js'); const N = niv('code'), C = regle('code'); assert.equal(N.length, 150);
-  N.forEach((n, i) => { const q = n.e.map(e => C.note(n.s, e)); let k = 0; const c = []; const f = p => { if (k > 1) return; if (p === n.n) { if (n.e.every((e, j) => { const r = C.note(c, e); return r[0] === q[j][0] && r[1] === q[j][1]; })) k++; return; } for (let x = 0; x < n.c; x++) if (n.rep || !c.slice(0, p).includes(x)) { c[p] = x; f(p + 1); } c.length = p; }; if (n.c ** n.n < 3e5) { f(0); assert.equal(k, 1, 'niveau ' + (i + 1)); } });
+  N.forEach((n, i) => { const q = n.e.map(e => C.note(n.s, e)); let k = 0; const c = []; const f = p => { if (k > 1) return; if (p === n.n) { if (n.e.every((e, j) => C.colle(n, c, j))) k++; return; } for (let x = 0; x < n.c; x++) if (n.rep || !c.slice(0, p).includes(x)) { c[p] = x; f(p + 1); } c.length = p; }; if (n.c ** n.n < 3e5) { f(0); assert.equal(k, 1, 'niveau ' + (i + 1)); } });
+});
+test('Code secret : le raisonnement ne dit que des choses vraies et mène au code', () => {
+  const N = niv('code'), C = regle('code');
+  N.forEach((n, i) => { const nom = 'niveau ' + (i + 1); assert.ok(n.x.length, nom); if (n.c ** n.n > 6e4) return; /* les plus grands ont été vérifiés à la fabrication */ let codes = []; const c = []; const f = p => { if (p === n.n) { codes.push(c.slice()); return; } for (let x = 0; x < n.c; x++) if (n.rep || !c.slice(0, p).includes(x)) { c[p] = x; f(p + 1); } c.length = p; }; f(0);
+    const vrai = (c, x) => { const k = +x[1], p = +x[2]; return x[0] === '+' ? c.includes(k) : x[0] === '-' ? !c.includes(k) : x[0] === '=' ? c[p] === k : c[p] !== k; };
+    for (const s of n.x) { const [a, b] = s.split(':'), F = b.split(','); if (a === 'F') { assert.equal(codes.length, F.length + 1, nom); for (const x of F) { const c = [...x.slice(0, n.n)].map(Number); assert.ok(codes.some(d => d.join() === c.join()), nom); assert.ok(!C.colle(n, c, +x[n.n]), nom); } codes = [n.s]; continue; }
+      const L = n.e.map((_, r) => r).filter(r => +a >> r & 1); for (const c of codes) if (L.every(r => C.colle(n, c, r))) for (const x of F) assert.ok(vrai(c, x), nom + ' ' + x); codes = codes.filter(c => F.every(x => vrai(c, x))); }
+    assert.equal(codes.length, 1, nom); assert.deepEqual([...codes[0]], [...n.s], nom); });
 });
 test('Parking : 150 niveaux, chaque solution sort la voiture rouge', () => {
   charge('parking.js'); charge('parking.niv.js'); const N = niv('parking'), P = regle('parking'); assert.equal(N.length, 150); assert.equal(new Set(N.map(n => JSON.stringify(n.v))).size, 150);

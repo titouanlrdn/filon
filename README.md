@@ -66,3 +66,4 @@ Site : https://titouanlrdn.github.io/filon/ (GitHub Pages, branche `main`, racin
 52. Brochettes : retour aux niveaux d'avant, sans commandes ; le barbecue et les visages restent
 53. Mots : essais illimités, les étoiles dépendent seulement du nombre d'essais
 54. Murdoku : nouveau jeu d'enquête, 150 affaires (plan, indices, victime, coupable), nouvelle compagne souris
+55. Code secret : 30 niveaux d'apprentissage (marque sous chaque bille, puis points mélangés) et solution expliquée étape par étape

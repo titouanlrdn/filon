@@ -78,3 +78,17 @@ test('Peinture : pas de limite de coups, les étoiles baissent avec le nombre de
 test('tous les jeux : aucun objectif ne donne NaN ou undefined', () => {
   for (const k of vm.runInContext('Object.keys(JEU)', ctx)) niv(k).forEach((n, i) => { const o = vm.runInContext(`JEU.${k}.objectif(NIV.${k}[${i}],${i})`, ctx); assert.ok(Number.isFinite(o.t) && o.t > 0, k + ' ' + (i + 1)); assert.ok(o.c === null || Number.isInteger(o.c) && o.c > 0, k + ' ' + (i + 1)); assert.ok(o.c3 === undefined || Number.isInteger(o.c3), k); });
 });
+test('Murdoku : 150 affaires, une seule réponse, indices vrais et coupable seul avec la victime', () => {
+  charge('murdoku.regles.js'); charge('murdoku.niv.js'); const N = niv('murdoku'), M = regle('murdoku'); assert.equal(N.length, 150); assert.equal(new Set(N.map(n => JSON.stringify([n.r, n.o, n.q]))).size, 150);
+  N.forEach((n, t) => { const p = M.plan(n), V = n.n - 1, q = [...n.q], nom = 'niveau ' + (t + 1);
+    assert.equal(n.s.length, V); assert.equal(new Set(n.s.map(s => s[0].n).concat(n.v[0].n)).size, n.n); assert.equal(new Set(n.s.map(s => s[1]).concat(n.v[1])).size, n.n);
+    const juge = q => q.every(i => p.libre(i)) && new Set(q.map(i => i % n.n)).size === n.n && new Set(q.map(i => Math.floor(i / n.n))).size === n.n && q.filter(i => p.R[i] === p.R[q[V]]).length === 2 && n.s.every((s, k) => s[2].every(a => M.vrai(n, q, k, a))) && n.g.every(a => M.general(n, q, a));
+    assert.ok(juge(q), nom);
+    n.s.forEach((s, k) => { const f = M.phrase(n, k); assert.ok(f.length > 8 && !/undefined|null|NaN/.test(f), nom + ' ' + f); }); n.g.forEach(a => assert.ok(!/undefined/.test(M.phraseG(n, a))));
+    // recherche complète, sans passer par la déduction du générateur
+    const C = n.s.map(s => [...p.R.keys()].filter(i => p.libre(i) && s[2].every(a => !M.seul1[a[0]] || M.seul1[a[0]](p, i, a[1], a[2])))).concat([[...p.R.keys()].filter(p.libre)]);
+    const ordre = [...C.keys()].sort((a, b) => C[a].length - C[b].length), x = Array(n.n).fill(-1), ok = []; let L = 0, K = 0, tours = 0;
+    const va = d => { if (ok.length > 1) return; if (d === n.n) { if (juge(x)) ok.push(x.slice()); return; } const k = ordre[d]; for (const i of C[k]) { const l = 1 << Math.floor(i / n.n), c = 1 << i % n.n; if (L & l || K & c) continue; x[k] = i; tours++;
+      if (!(n.s.every((s, a) => x[a] < 0 || s[2].every(z => !M.paire[z[0]] || x[z[1]] < 0 || M.paire[z[0]](p, x[a], x[z[1]], z[2]))))) { x[k] = -1; continue; } L |= l; K |= c; va(d + 1); L &= ~l; K &= ~c; x[k] = -1; } };
+    va(0); assert.equal(ok.length, 1, nom + ' : ' + ok.length + ' réponses'); assert.deepEqual(ok[0], q, nom); });
+});

@@ -64,3 +64,4 @@ Site : https://titouanlrdn.github.io/filon/ (GitHub Pages, branche `main`, racin
 50. Le fil : les numéros reliés, et eux seuls, deviennent blancs
 51. Nouveau style : un compagnon par jeu, Cervo la mascotte, décors animés, habitants au bord des chemins. Brochettes : commandes des clients, barbecue animé, aliments avec un visage
 52. Brochettes : retour aux niveaux d'avant, sans commandes ; le barbecue et les visages restent
+53. Mots : essais illimités, les étoiles dépendent seulement du nombre d'essais

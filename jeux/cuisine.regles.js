@@ -53,14 +53,14 @@ function tend(S,i,f){const c=S.cl[i];if(!c||c.part)return'Il n’y a personne ic
    Renvoie '' si c'est fait, sinon la raison du refus. */
 function glisse(S,de,vers){if(S.fini)return'';const N=S.N,[g,a,b]=de,[v,c,e]=vers;if(v==='lancer'){lance(S,de);return''}
  if(g==='stock'){const x=a,f=N.feux.findIndex(f=>f.x.includes(x));if(v==='jeter')return'';
-  if(f>=0){if(v!=='feu')return'C’est cru : il faut d’abord le cuire.';if(c!==f)return'Ça ne cuit pas ici.';const j=S.fe[f][e]?S.fe[f].indexOf(null):e;if(j<0)return'Plus de place pour cuire.';S.fe[f][j]={x,s:0,on:0};S.ev.push(['cuit',f,j,x]);return''}
+  if(f>=0){if(v!=='feu')return'C’est cru : il faut d’abord le cuire.';if(c!==f)return'Ça ne cuit pas ici.';const j=S.fe[f][e]?S.fe[f].indexOf(null):e;if(j<0)return'Plus de place pour cuire.';S.fe[f][j]={x,s:0,on:1};S.ev.push(['cuit',f,j,x]);return''}
   if(v==='plat')return met(S,x,c);return v==='feu'?'Ça ne se cuit pas.':'Pose-le d’abord sur une planche.'}
  if(g==='feu'){const o=S.fe[a][b];if(!o)return'';const t=etat(o.x,o.s);if(v==='jeter'){S.fe[a][b]=null;S.jetes++;S.ev.push(['jete']);return''}if(t===2)return'C’est brûlé : à la poubelle !';if(!t)return o.on?'Pas encore cuit.':'Appuie sur la machine pour la démarrer.';if(v==='feu')return'';
   const m=v==='plat'?met(S,o.x,c):aPart(N,o.x)?tend(S,c,q=>q.s===o.x):'Pose-le d’abord sur une planche.';if(!m)S.fe[a][b]=null;return m}
  if(g==='auto'){const x=N.auto[a].x;if(!S.au[a][b])return'Appuie sur la machine pour la démarrer.';if(S.au[a][b]<X[x].auto)return'Le verre se remplit.';if(v==='jeter'){S.au[a][b]=0;S.jetes++;S.ev.push(['jete']);return''}if(v!=='client')return'Glisse le verre sur un client.';const m=tend(S,c,q=>q.s===x);if(!m)S.au[a][b]=0;return m}
  if(g==='plat'){const p=S.pl[a];if(!p)return'';if(v==='jeter'){S.pl[a]=null;S.jetes++;S.ev.push(['jete']);return''}if(v==='plat'){if(c!==a&&!S.pl[c]){S.pl[c]=p;S.pl[a]=null}return''}if(v!=='client')return'Glisse le plat sur un client.';const m=tend(S,c,q=>q.m&&pareil(q.m,p));if(!m)S.pl[a]=null;return m}
  return''}
-// aucune machine ne tourne toute seule : on appuie dessus pour la démarrer
+// poser un aliment lance sa cuisson ; une machine à boissons, elle, se démarre en appuyant dessus, à chaque verre
 function lance(S,[g,a,b]){if(S.fini)return false;if(g==='feu'){const o=S.fe[a][b];if(!o||o.on)return false;o.on=1}else{if(S.au[a][b]>0)return false;S.au[a][b]=.001}S.ev.push(['lance',g]);return true}
 // toucher un client dont la bulle est cachée : il répète, mais ça l'agace
 function repete(S,i){const c=S.cl[i];if(!c||c.part||c.vu>0)return false;c.vu=2.600;c.dem=1;c.r=Math.max(.5,c.r-c.pa*.12);S.ev.push(['repete',i]);return true}

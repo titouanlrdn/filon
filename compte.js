@@ -62,6 +62,7 @@
       async sortir() { const s = lire(); ecrire(null); if (s) try { await req('/auth/v1/logout?scope=local', {}, s.a); } catch (e) {} },
       async charger() { const s = await jeton(), l = await req('/rest/v1/grocervo?select=donnees&user_id=eq.' + s.id, undefined, s.a); return l?.[0]?.donnees || null; },
       async tempsTotal() { const s = await jeton(); return +(await req('/rest/v1/rpc/grocervo_temps_total', {}, s.a)) || 0; },
+      async tempsJoueurs() { const s = await jeton(), l = await req('/rest/v1/rpc/grocervo_temps_joueurs', {}, s.a); return Array.isArray(l) ? l : []; },
       async envoyer(donnees) { const s = await jeton(); await req('/rest/v1/grocervo?on_conflict=user_id', { user_id: s.id, donnees, maj: new Date().toISOString() }, s.a, { Prefer: 'resolution=merge-duplicates,return=minimal' }); }
     };
   }

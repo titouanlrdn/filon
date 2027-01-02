@@ -72,3 +72,4 @@ Site : https://titouanlrdn.github.io/filon/ (GitHub Pages, branche `main`, racin
 58. Coup de feu : nouveau jeu de cuisine, 150 services dans cinq cuisines (hot-dogs, burgers, friterie, sushis, crêperie) ; mémoire (bulles cachées, habitués) ; Parking et Pièces : plus de traces derrière ce qui glisse ; plus de zoom accidentel en jeu
 59. Réglages : temps passé par tous les joueurs ensemble
 60. **Coup de feu se joue en glissant** : aliments, sauces et plats se glissent du doigt, chaque machine se démarre en appuyant dessus, on peut se tromper et jeter à la poubelle. Code secret : solution sans phrases. Plus de zoom au double appui.
+61. Temps de chaque joueur : appuyer sur « Tous les joueurs ensemble » montre qui a fait quel temps ; chacun écrit son prénom dans Réglages.

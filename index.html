@@ -87,6 +87,8 @@ h1,h2,h3,p{margin:0}
 .cd{background:var(--deep);border-radius:16px;padding:12px 14px;display:grid;gap:8px;text-align:center}.cd small{color:var(--soft);font-size:14px}.cd b{font-size:22px;letter-spacing:1px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}.cd p:empty,#cer:empty{display:none}
 .ci{display:flex;gap:8px}.ci input{flex:1;font:inherit;font-size:17px;color:#2b1830;background:#fff4ea;border:0;border-radius:12px;padding:10px 12px;min-height:46px}
 .sg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sg div{background:var(--deep);border-radius:16px;padding:16px 12px;text-align:center;font-size:14px;color:var(--soft)}.sg b{display:block;font-size:30px;line-height:1.1;font-weight:900;color:var(--hot);margin-bottom:4px}
+.nom{display:grid;gap:6px;margin:12px 0;font-weight:700}.nom small{font-weight:500;opacity:.8;font-size:14px}.nom input{width:100%;box-sizing:border-box;padding:12px 14px;border:0;border-radius:14px;font:inherit;font-size:17px;background:#fff6ea;color:#24184a}
+.sl button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;padding:11px 2px;background:none;border:0;border-bottom:1px solid #ffffff1f;color:inherit;font:inherit;text-align:left}.sl button span{flex:1}.sl button svg{width:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.sl button[aria-expanded=true] svg{transform:rotate(180deg)}.jou{margin:6px 0 10px;padding:4px 14px;border-radius:14px;background:#00000030}.jou div:last-child{border:0!important}.jou .moi{color:#ffd34d}.jou p{margin:8px 0}
 .sl div{display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px solid #ffffff1f}
 .inv [data-n]{position:relative;padding:3px 3px 15px;min-height:46px}.inv [data-n]::after{content:attr(data-n);position:absolute;right:1px;bottom:1px;background:#1d1022;border-radius:7px;font-size:13px;font-weight:700;line-height:1;padding:2px 4px}
 .pz{display:flex;gap:4px;justify-content:center}.pz::before,.pz::after{content:'';width:5px;height:16px;border-radius:2px;background:currentColor}
@@ -579,7 +581,7 @@ const CP=[
 <script src="jeux/commun.js"></script>
 <script>
 {
-const VERSION = 60, DATE='2 janvier 2027';
+const VERSION = 61, DATE='2 janvier 2027';
 const $=i=>document.getElementById(i),esc=s=>String(s);
 const COL=['','#e5444a','#f6c63c','#f08a2c','#3a78f2','#8a4fd0','#35a557','#17101b','#f8f4ee','#ff9fb9','#fbf09c','#ffc794','#90d2ff','#cbaaf2','#abe5a2','#9b959d'];
 const NOM=['transparent','rouge','jaune','orange','bleu','violet','vert','noir','blanc','rose','jaune clair','orange clair','bleu clair','violet clair','vert clair','gris'];
@@ -962,14 +964,18 @@ function recoit(d){const g=!$('game').hidden,zt=Zt;P=clean(d.P);if(d.PV===PV)PS=
  // la partie ouverte à l'écran n'est jamais remplacée ; une partie fermée suit la version la plus avancée
  if(!g&&R&&!R.end){if(road())R=A[slot()]||null;else if(Zt!==zt)R=Z}}
 let etat='',encours=null,encore=0;
+// le prénom que les autres joueurs voient à côté de son temps ; f : pas encore envoyé
+const propre=x=>String(x??'').replace(/\s+/g,' ').trim().slice(0,20),nomL=()=>{try{const x=JSON.parse(localStorage.grocervoNom||'{}');return{n:propre(x.n),f:!!x.f}}catch(e){return{n:'',f:false}}},nomG=(n,f)=>{try{localStorage.grocervoNom=JSON.stringify({n:propre(n),f})}catch(e){}};
 const dire=t=>{etat=t;const e=$('cst');if(e)e.textContent=t};
 function sync(){if(!compte.session)return Promise.resolve(false);if(encours){encore=1;return encours}
  return encours=(async()=>{try{do{encore=0;dire('Sauvegarde en cours…');const loin=await compte.charger();if(!compte.session)return false;
    const d=loin&&(loin.orapa?.PV||0)>PV?null:Compte.fusion(doc(),loin?.orapa);if(!d){dire('Mets l’appli à jour pour retrouver toute ta progression.');return false}
    const jx=Compte.fusionJeux(GJ.scores,loin?.jeux),cote=JSON.stringify([d,jx]);recoit(d);GJ.recoit(jx);garde();
-   if(!loin||JSON.stringify([loin.orapa,loin.jeux])!==cote)await compte.envoyer({...loin,v:1,orapa:d,jeux:jx});
+   const nl=nomL(),nom=nl.f?nl.n:propre(loin?.nom);
+   if(!loin||nom!==propre(loin.nom)||JSON.stringify([loin.orapa,loin.jeux])!==cote)await compte.envoyer({...loin,v:1,nom,orapa:d,jeux:jx});
+   if(nomL().n===nl.n)nomG(nom,false);
    localStorage.grocervoProprio=compte.session?.id||''}while(encore);
-  if(!$('set').hidden)temps();dire('Progression sauvegardée à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'.');if(!$('hub').hidden)hub();return true}
+  if(!$('set').hidden){temps();const no=$('cno');if(no&&no!==document.activeElement)no.value=nomL().n}dire('Progression sauvegardée à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'.');if(!$('hub').hidden)hub();return true}
  catch(e){dire(e.code==='session'?'':e.code==='reseau'?'Pas de connexion : ta progression reste sur cet appareil et partira plus tard.':'La sauvegarde en ligne ne répond pas. Ta progression reste sur cet appareil.');if(e.code==='session'&&!$('set').hidden)reglages();return false}finally{encours=null}})()}
 // écrit l'état reçu sans relancer un envoi
 function garde(){muet=1;try{keep()}finally{muet=0}}
@@ -990,12 +996,17 @@ function formulaire(ou,neuf,apres){ou.innerHTML=`<form class="cf"><h2>${neuf?'Cr
    if(p&&p!==s.id)raz();await apres()}
   catch(x){b.disabled=false;er.textContent=ERR[x.code]||'Connexion impossible pour le moment. Réessaie.';if(x.code==='reseau'&&!$('gate').hidden)hors.hidden=false}}}
 // remet l'appareil à zéro (déconnexion ou changement de compte) ; les réglages du mode libre restent
-function raz(){P={};PS={};A={};Z=null;Zt=0;R=null;SD={};for(const k in S)S[k]=k==='j'?{}:0;GJ.raz();setSize([10,8]);garde();saveS();try{for(const k of['filonSD','grocervoProprio','grocervoApp'])localStorage.removeItem(k)}catch(e){}}
+function raz(){P={};PS={};A={};Z=null;Zt=0;R=null;SD={};for(const k in S)S[k]=k==='j'?{}:0;GJ.raz();setSize([10,8]);garde();saveS();try{for(const k of['filonSD','grocervoProprio','grocervoApp','grocervoNom'])localStorage.removeItem(k)}catch(e){}}
 function porte(){montre('gate');$('gcer').innerHTML=perso('cervo','salut');$('gdec').innerHTML=decor('accueil');formulaire(document.querySelector('.gb'),true,async()=>{await sync();hub()});scrollTo(0,0)}
-const tempsDe=k=>(S.j?.[k]||0)+Object.values(SD).reduce((a,x)=>a+(+x.j?.[k]||0),0),/* le temps de tous les joueurs vient du serveur ; la dernière valeur reste affichée hors connexion */ensemble=()=>{try{return Math.max(+localStorage.grocervoEnsemble||0,tous('t'))}catch(e){return 0}},temps=()=>{$('tps').innerHTML=(compte.session&&+localStorage.grocervoEnsemble?[['Tous les joueurs ensemble',ensemble()]]:[]).concat([['Toi, sur l’appli',tous('t')]],cartes().map(j=>[j.n,j.temps()])).map(([a,b])=>`<div><span>${a}</span><b>${dur(b)}</b></div>`).join('')};
+const tempsDe=k=>(S.j?.[k]||0)+Object.values(SD).reduce((a,x)=>a+(+x.j?.[k]||0),0),/* le temps de tous les joueurs vient du serveur ; la dernière valeur reste affichée hors connexion */ensemble=()=>{try{return Math.max(+localStorage.grocervoEnsemble||0,tous('t'))}catch(e){return 0}},temps=()=>{const et=x=>String(x).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`),li=(a,b,c='')=>`<div class="${c}"><span>${a}</span><b>${dur(b)}</b></div>`,t=compte.session&&+localStorage.grocervoEnsemble;
+ const L=joueurs&&[...joueurs.filter(x=>!x.moi&&x.nom),{moi:1,nom:nomL().n,ms:tous('t')}].sort((a,b)=>b.ms-a.ms).concat(joueurs.filter(x=>!x.moi&&!x.nom));
+ $('tps').innerHTML=(t?`<button id="tjo" aria-expanded="${ouvJ}"><span>Tous les joueurs ensemble</span><b>${dur(ensemble())}</b><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></button>${ouvJ?`<section class="jou">${L?L.map(x=>li(x.moi?(x.nom?et(x.nom)+' (toi)':'Toi'):x.nom?et(x.nom):x.n>1?`${x.n} joueurs sans prénom`:'1 joueur sans prénom',+x.ms||0,x.moi?'moi':'')).join(''):`<p>${ratJ?'La liste n’a pas pu être chargée. Réessaie avec internet.':'Chargement…'}</p>`}</section>`:''}`:'')+li('Toi, sur l’appli',tous('t'))+cartes().map(j=>li(j.n,j.temps())).join('');
+ const b=$('tjo');if(b)b.onclick=()=>{ouvJ=!ouvJ;temps();if(ouvJ)liste()}};
+let joueurs=null,ouvJ=false,ratJ=false;const liste=async()=>{ratJ=false;try{joueurs=await compte.tempsJoueurs()}catch(e){ratJ=true}if(!$('set').hidden)temps()};
 function reglages(){montre('set');if(!$('scer').innerHTML){$('scer').innerHTML=perso('cervo','ok');$('sdec').innerHTML=decor('accueil')}$('son').setAttribute('aria-checked',SON.actif);clock();temps();scrollTo(0,0);const c=compte.session,z=$('cpt');
  if(!c){formulaire(z,true,async()=>{reglages();await sync()});return}
- z.innerHTML='<h2>Mon compte</h2><p><b></b></p><p id="cst" role="status"></p><button class="g" id="csy">Sauvegarder maintenant</button><button class="g" id="cso">Se déconnecter</button>';z.querySelector('b').textContent=c.mail;$('cst').textContent=etat;
+ z.innerHTML='<h2>Mon compte</h2><p><b></b></p><label class="nom">Ton prénom<input id="cno" maxlength="20" autocomplete="given-name" enterkeyhint="done"><small>Les autres joueurs le voient à côté de ton temps.</small></label><p id="cst" role="status"></p><button class="g" id="csy">Sauvegarder maintenant</button><button class="g" id="cso">Se déconnecter</button>';z.querySelector('b').textContent=c.mail;$('cst').textContent=etat;
+ const no=$('cno');no.value=nomL().n;no.onkeydown=e=>{if(e.key==='Enter')no.blur()};no.onchange=()=>{const n=propre(no.value);no.value=n;if(n!==nomL().n){nomG(n,true);temps();sync()}};
  $('csy').onclick=()=>sync();compte.tempsTotal().then(t=>{if(t){localStorage.grocervoEnsemble=t;if(!$('set').hidden)temps()}}).catch(()=>{});
  $('cso').onclick=async e=>{const b=e.currentTarget;if(b.disabled)return;b.disabled=true;const fait=await sync();if(!fait&&!b.dataset.ok){b.disabled=false;b.dataset.ok=1;b.textContent='Se déconnecter et perdre ce qui n’est pas sauvegardé';return}await compte.sortir();raz();etat='';porte()}}
 self.GC={montre,centre,hub,horloge:clock,fmt,envoi,route:trace,vu(k,x){try{const v=JSON.parse(localStorage.grocervoVu||'{}');if(x){v[k]=1;localStorage.grocervoVu=JSON.stringify(v)}return v[k]}catch(e){return 1}}};

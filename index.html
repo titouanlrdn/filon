@@ -579,7 +579,7 @@ const CP=[
 <script src="jeux/commun.js"></script>
 <script>
 {
-const VERSION = 58, DATE='2 janvier 2027';
+const VERSION = 59, DATE='2 janvier 2027';
 const $=i=>document.getElementById(i),esc=s=>String(s);
 const COL=['','#e5444a','#f6c63c','#f08a2c','#3a78f2','#8a4fd0','#35a557','#17101b','#f8f4ee','#ff9fb9','#fbf09c','#ffc794','#90d2ff','#cbaaf2','#abe5a2','#9b959d'];
 const NOM=['transparent','rouge','jaune','orange','bleu','violet','vert','noir','blanc','rose','jaune clair','orange clair','bleu clair','violet clair','vert clair','gris'];
@@ -992,11 +992,11 @@ function formulaire(ou,neuf,apres){ou.innerHTML=`<form class="cf"><h2>${neuf?'Cr
 // remet l'appareil à zéro (déconnexion ou changement de compte) ; les réglages du mode libre restent
 function raz(){P={};PS={};A={};Z=null;Zt=0;R=null;SD={};for(const k in S)S[k]=k==='j'?{}:0;GJ.raz();setSize([10,8]);garde();saveS();try{for(const k of['filonSD','grocervoProprio','grocervoApp'])localStorage.removeItem(k)}catch(e){}}
 function porte(){montre('gate');$('gcer').innerHTML=perso('cervo','salut');$('gdec').innerHTML=decor('accueil');formulaire(document.querySelector('.gb'),true,async()=>{await sync();hub()});scrollTo(0,0)}
-const tempsDe=k=>(S.j?.[k]||0)+Object.values(SD).reduce((a,x)=>a+(+x.j?.[k]||0),0),temps=()=>{$('tps').innerHTML=[['Total sur l’appli',tous('t')],...cartes().map(j=>[j.n,j.temps()])].map(([a,b])=>`<div><span>${a}</span><b>${dur(b)}</b></div>`).join('')};
+const tempsDe=k=>(S.j?.[k]||0)+Object.values(SD).reduce((a,x)=>a+(+x.j?.[k]||0),0),/* le temps de tous les joueurs vient du serveur ; la dernière valeur reste affichée hors connexion */ensemble=()=>{try{return Math.max(+localStorage.grocervoEnsemble||0,tous('t'))}catch(e){return 0}},temps=()=>{$('tps').innerHTML=(compte.session&&+localStorage.grocervoEnsemble?[['Tous les joueurs ensemble',ensemble()]]:[]).concat([['Toi, sur l’appli',tous('t')]],cartes().map(j=>[j.n,j.temps()])).map(([a,b])=>`<div><span>${a}</span><b>${dur(b)}</b></div>`).join('')};
 function reglages(){montre('set');if(!$('scer').innerHTML){$('scer').innerHTML=perso('cervo','ok');$('sdec').innerHTML=decor('accueil')}$('son').setAttribute('aria-checked',SON.actif);clock();temps();scrollTo(0,0);const c=compte.session,z=$('cpt');
  if(!c){formulaire(z,true,async()=>{reglages();await sync()});return}
  z.innerHTML='<h2>Mon compte</h2><p><b></b></p><p id="cst" role="status"></p><button class="g" id="csy">Sauvegarder maintenant</button><button class="g" id="cso">Se déconnecter</button>';z.querySelector('b').textContent=c.mail;$('cst').textContent=etat;
- $('csy').onclick=()=>sync();
+ $('csy').onclick=()=>sync();compte.tempsTotal().then(t=>{if(t){localStorage.grocervoEnsemble=t;if(!$('set').hidden)temps()}}).catch(()=>{});
  $('cso').onclick=async e=>{const b=e.currentTarget;if(b.disabled)return;b.disabled=true;const fait=await sync();if(!fait&&!b.dataset.ok){b.disabled=false;b.dataset.ok=1;b.textContent='Se déconnecter et perdre ce qui n’est pas sauvegardé';return}await compte.sortir();raz();etat='';porte()}}
 self.GC={montre,centre,hub,horloge:clock,fmt,envoi,route:trace,vu(k,x){try{const v=JSON.parse(localStorage.grocervoVu||'{}');if(x){v[k]=1;localStorage.grocervoVu=JSON.stringify(v)}return v[k]}catch(e){return 1}}};
 // une appli restée ouverte pendant une mise à jour se recharge seule, au lieu de mélanger deux versions

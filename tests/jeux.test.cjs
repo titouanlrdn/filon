@@ -113,10 +113,13 @@ test('Coup de feu : on peut se tromper, le client refuse, et la poubelle vide to
   assert.equal(C.glisse(S, ['plat', 0], ['jeter']), ''); assert.equal(S.pl[0], null);
 });
 test('Coup de feu : couper, retourner, et payer ce qu’on jette', () => {
-  charge('cuisine.regles.js'); const C = regle('cuisine'); let S = C.commence(C.niveau(26)), f = S.N.feux.findIndex(f => f.id === 'coupe'); assert.ok(f >= 0);
+  charge('cuisine.regles.js'); const C = regle('cuisine'); let S = C.commence(C.niveau(77)), f = S.N.feux.findIndex(f => f.id === 'coupe'); assert.ok(f >= 0);
   assert.ok(C.glisse(S, ['stock', 'oignon'], ['plat', 0])); assert.equal(C.glisse(S, ['stock', 'oignon'], ['feu', f, 0]), ''); C.glisse(S, ['stock', 'cornet'], ['plat', 0]);
   assert.ok(C.glisse(S, ['feu', f, 0], ['plat', 0])); for (let i = 0; i < 3; i++) assert.ok(C.lance(S, ['feu', f, 0])); assert.ok(!C.lance(S, ['feu', f, 0])); assert.equal(C.glisse(S, ['feu', f, 0], ['plat', 0]), '');
   S.or = 10; C.glisse(S, ['plat', 0], ['jeter']); assert.equal(S.or, 7); S.or = 0; C.glisse(S, ['stock', 'frites'], ['feu', 0, 0]); C.glisse(S, ['feu', 0, 0], ['jeter']); assert.equal(S.or, 0);
-  S = C.commence(C.niveau(60)); f = S.N.feux.findIndex(f => f.id === 'gril'); C.glisse(S, ['stock', 'steak'], ['feu', f, 0]); const o = S.fe[f][0]; while (C.etat(S.N, o) === 0) C.avance(S, .1);
+  S = C.commence(C.niveau(110)); f = S.N.feux.findIndex(f => f.id === 'gril'); C.glisse(S, ['stock', 'steak'], ['feu', f, 0]); const o = S.fe[f][0]; while (C.etat(S.N, o) === 0) C.avance(S, .1);
   assert.equal(C.etat(S.N, o), 3); assert.ok(C.glisse(S, ['feu', f, 0], ['plat', 0])); assert.ok(C.lance(S, ['feu', f, 0])); assert.equal(C.etat(S.N, o), 0); while (C.etat(S.N, o) === 0) C.avance(S, .1); assert.equal(C.etat(S.N, o), 1);
+});
+test('Coup de feu : le début reste simple', () => {
+  const C = regle('cuisine'); for (let i = 0; i < 50; i++) { const N = C.niveau(i); assert.ok(!N.feux.some(f => f.id === 'coupe') && !N.ret.length && N.auto.length <= 1 && N.paye === i >= 40, 'niveau ' + (i + 1)); N.cl.forEach(c => assert.ok(c.q.length <= 2 && c.q.filter(q => q.m).length === 1)); }
 });

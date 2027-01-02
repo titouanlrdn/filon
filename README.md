@@ -75,3 +75,4 @@ Site : https://titouanlrdn.github.io/filon/ (GitHub Pages, branche `main`, racin
 61. Temps de chaque joueur : appuyer sur « Tous les joueurs ensemble » montre qui a fait quel temps ; chacun écrit son prénom dans Réglages.
 62. Coup de feu : la cuisson démarre dès qu'on pose l'aliment ; seules les machines à boissons se lancent en appuyant, à chaque verre.
 63. **Coup de feu plus corsé** : aliments à couper, viandes et crêpes à retourner, trois ou quatre boissons par cuisine, commandes à deux plats, services plus longs, et jeter coûte des pièces.
+64. Coup de feu : début de nouveau simple, les complications (jeter payant, couper, plusieurs boissons, deux plats, retourner) arrivent une par une à partir du niveau 41.

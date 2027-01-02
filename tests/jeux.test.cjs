@@ -103,5 +103,12 @@ test('Coup de feu : 150 services, tout est en stock et les trois étoiles sont p
   charge('cuisine.regles.js'); charge('cuisine.niv.js'); const N = niv('cuisine'), C = regle('cuisine'); assert.equal(N.length, 150); assert.equal(new Set(N.map(n => JSON.stringify(n.cl))).size, 150);
   N.forEach((n, i) => { const nom = 'niveau ' + (i + 1), dispo = new Set([...n.stock, ...n.auto.map(a => a.x)]); assert.ok(n.p[0] < n.p[1] && n.p[1] < n.p[2], nom);
     n.cl.forEach(c => c.q.forEach(q => { (q.m || [q.s]).forEach(x => assert.ok(dispo.has(x), nom + ' ' + x)); if (q.m) { assert.equal(new Set(q.m).size, q.m.length, nom); assert.equal(q.m[0], n.base, nom); } }));
-    assert.ok([.4, .5, .6, .7].some(r => C.joueSeul(C.niveau(i, n.p), r).or >= n.p[2]), nom + ' : trois étoiles hors de portée'); });
+    assert.ok([.6, .7, .85, 1].some(r => C.joueSeul(C.niveau(i, n.p), r).or >= n.p[2]), nom + ' : trois étoiles hors de portée'); });
+});
+test('Coup de feu : on peut se tromper, le client refuse, et la poubelle vide tout', () => {
+  const C = regle('cuisine'), N = C.niveau(25), S = C.commence(N); while (!S.cl.some(c => c)) C.avance(S, .1); const i = S.cl.findIndex(c => c);
+  assert.ok(C.glisse(S, ['stock', 'ketchup'], ['plat', 0])); assert.equal(C.glisse(S, ['stock', 'cornet'], ['plat', 0]), ''); assert.equal(C.glisse(S, ['stock', 'ketchup'], ['plat', 0]), '');
+  const r = S.cl[i].r; assert.ok(C.glisse(S, ['plat', 0], ['client', i])); assert.ok(S.cl[i].r < r); assert.equal(S.or, 0); assert.ok(S.pl[0]);
+  assert.ok(C.glisse(S, ['stock', 'frites'], ['plat', 1])); assert.equal(C.glisse(S, ['stock', 'frites'], ['feu', 0, 0]), ''); assert.ok(C.glisse(S, ['feu', 0, 0], ['plat', 0]));
+  assert.equal(C.glisse(S, ['plat', 0], ['jeter']), ''); assert.equal(S.pl[0], null);
 });

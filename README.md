@@ -74,3 +74,4 @@ Site : https://titouanlrdn.github.io/filon/ (GitHub Pages, branche `main`, racin
 60. **Coup de feu se joue en glissant** : aliments, sauces et plats se glissent du doigt, chaque machine se démarre en appuyant dessus, on peut se tromper et jeter à la poubelle. Code secret : solution sans phrases. Plus de zoom au double appui.
 61. Temps de chaque joueur : appuyer sur « Tous les joueurs ensemble » montre qui a fait quel temps ; chacun écrit son prénom dans Réglages.
 62. Coup de feu : la cuisson démarre dès qu'on pose l'aliment ; seules les machines à boissons se lancent en appuyant, à chaque verre.
+63. **Coup de feu plus corsé** : aliments à couper, viandes et crêpes à retourner, trois ou quatre boissons par cuisine, commandes à deux plats, services plus longs, et jeter coûte des pièces.

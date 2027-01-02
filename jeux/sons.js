@@ -24,6 +24,7 @@ const B={
  pont:A=>{A.b(900,{d:.05,v:.22,q:4});A.b(600,{t:.09,d:.07,v:.25,q:4});A.n(210,{t:.09,d:.1,v:.16,type:'triangle'})},
  trou:A=>{A.n(300,{d:.42,v:.2,to:1100});A.b(700,{d:.42,v:.1,to:3200,a:.12})},
  // brochettes
+ coupe:A=>{A.b(2400,{d:.035,v:.3,q:1.2});A.n(230,{d:.06,v:.25,to:150,type:'triangle'})},
  prend:A=>A.n(330,{d:.09,v:.2,to:560,type:'triangle'}),
  pique:(A,n=1)=>{for(let i=0;i<Math.min(n,4);i++){const t=.3+i*.07;A.n(420-i*25,{t,d:.08,v:.22,to:210});A.b(5200,{t:t+.02,d:.34,v:.055,q:.6,a:.03})}},
  grille:A=>{A.b(5600,{t:.05,d:.85,v:.12,q:.5,a:.06});for(let i=0;i<7;i++)A.b(3200+i%3*900,{t:.1+i*.09+Math.random()*.03,d:.02,v:.16,q:5});[0,4,7].forEach((k,i)=>cloche(A,hz(72+k),.08+i*.08,.12,.4))},

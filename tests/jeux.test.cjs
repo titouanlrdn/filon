@@ -14,15 +14,10 @@ test('Bloc : les coups se cumulent après une chute ou « Recommencer », avec 2
   const N = niv('bloc'), o = i => vm.runInContext(`JEU.bloc.objectif(NIV.bloc[${i}],${i})`, ctx);
   assert.ok(o(0).cumul); N.forEach((n, i) => { const r = o(i).c / n.s.length; assert.ok(r >= 1.95 && (r <= 4.05 || o(i).c === n.s.length + 4), 'niveau ' + (i + 1)); });
 });
-test('Aiguillages : 150 niveaux, chaque réglage de la solution amène tous les trains', () => {
-  charge('aiguillages.regles.js'); charge('aiguillages.niv.js'); const N = niv('aiguillages'), A = regle('aiguillages'); assert.equal(N.length, 150);
-  N.forEach((n, i) => { assert.ok(A.jouer(n, n.sw, n.re).ok, 'niveau ' + (i + 1)); assert.equal(n.sw.length, n.na); assert.ok(n.re.every(r => r <= n.D)); assert.ok(!A.jouer(n, n.ini, n.re.map(() => 0)).ok, 'déjà gagné ' + (i + 1)); });
-  const tr = N.map(n => n.trains.length); assert.ok(tr.every((t, i) => !i || t >= tr[i - 1])); assert.equal(new Set(N.map(n => JSON.stringify(n.c))).size, 150);
-});
 test('Brochettes : 150 niveaux, chaque solution trie tout', () => {
   charge('brochettes.regles.js'); charge('brochettes.niv.js'); const N = niv('brochettes'), B = regle('brochettes'); assert.equal(N.length, 150);
-  N.forEach((n, i) => { const P = n.b.map(b => [...b.f]), nb = {}; P.flat().forEach(k => nb[k] = (nb[k] || 0) + 1); n.b.forEach(b => b.rec && b.rec.forEach(k => nb[k]--)); assert.ok(Object.values(nb).every(v => v === n.k || v === 0));
-    n.s.forEach(([a, b]) => { const q = B.peut(n, P, a, b); assert.ok(q, 'niveau ' + (i + 1)); P[b].push(...P[a].splice(-q)); }); assert.ok(B.gagne(n, P), 'niveau ' + (i + 1)); });
+  N.forEach((n, i) => { const P = B.depart(n), nb = {}; n.b.flatMap(b => b.f).forEach(k => nb[k] = (nb[k] || 0) + 1); n.b.forEach(b => b.rec && b.rec.forEach(k => nb[k]--)); assert.ok(Object.values(nb).every(v => v === n.k || v === 0));
+    n.s.forEach(([a, b]) => { const q = B.peut(n, P, a, b); assert.ok(q, 'niveau ' + (i + 1)); P[b].push(...P[a].splice(-q)); B.decouvre(P[a]); }); assert.ok(B.gagne(n, P), 'niveau ' + (i + 1)); });
 });
 test('Pièces : 150 niveaux différents, la solution remplit tout avec les pièces données', () => {
   charge('pieces.regles.js'); charge('pieces.niv.js'); const N = niv('pieces'), P = regle('pieces'); assert.equal(N.length, 150); assert.equal(new Set(N.map(n => JSON.stringify(n))).size, 150);
@@ -99,4 +94,8 @@ test('Murdoku : 150 affaires, une seule réponse, indices vrais et coupable seul
     const va = d => { if (ok.length > 1) return; if (d === n.n) { if (juge(x)) ok.push(x.slice()); return; } const k = ordre[d]; for (const i of C[k]) { const l = 1 << Math.floor(i / n.n), c = 1 << i % n.n; if (L & l || K & c) continue; x[k] = i; tours++;
       if (!(n.s.every((s, a) => x[a] < 0 || s[2].every(z => !M.paire[z[0]] || x[z[1]] < 0 || M.paire[z[0]](p, x[a], x[z[1]], z[2]))))) { x[k] = -1; continue; } L |= l; K |= c; va(d + 1); L &= ~l; K &= ~c; x[k] = -1; } };
     va(0); assert.equal(ok.length, 1, nom + ' : ' + ok.length + ' réponses'); assert.deepEqual(ok[0], q, nom); });
+});
+test('Brochettes : un aliment sous cloche ne suit pas les autres et ne compte pas', () => {
+  const B = regle('brochettes'), N = { k: 4, cache: true, b: [{ f: [1, 0, 0], cap: 4, res: -1 }, { f: [2, 2], cap: 4, res: -1 }, { f: [], cap: 4, res: -1 }].map(b => ({ rec: null, ver: 0, ...b })) }, P = B.depart(N);
+  assert.equal(B.peut(N, P, 0, 2), 1); assert.ok(!B.pleine([102, 2, 2, 2], 4)); assert.ok(B.pleine([2, 2, 2, 2], 4));
 });

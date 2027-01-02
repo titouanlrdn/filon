@@ -6,5 +6,7 @@ const pleine=(p,k)=>p.length===k&&p.every(x=>x===p[0]),complete=(N,P,i)=>N.b[i].
 // nombre d'aliments qui passent de la brochette a à la brochette b (les identiques voisins partent ensemble)
 const peut=(N,P,a,b)=>{const A=P[a],B=P[b],np=finies(N,P),rec=N.b[b].rec;if(a===b||!A.length||N.b[a].rec||pleine(A,N.k)||N.b[a].ver>np||N.b[b].ver>np||B.length>=N.b[b].cap)return 0;const c=A.at(-1);if(rec)return rec[B.length]===c?1:0;if(B.length&&B.at(-1)!==c||N.b[b].res>=0&&N.b[b].res!==c)return 0;let n=1;while(n<A.length&&A[A.length-1-n]===c)n++;return Math.min(n,N.b[b].cap-B.length)};
 const gagne=(N,P)=>P.every((p,i)=>complete(N,P,i)||!p.length&&!N.b[i].rec);
-REGLES.brochettes={lis,peut,pleine,complete,finies,gagne};
+// un aliment sous cloche vaut 100 de plus : il ne ressemble à rien tant qu'il n'est pas découvert, ce qui arrive quand il se retrouve au bout
+const depart=N=>N.b.map(b=>b.f.map((k,i)=>N.cache&&i<b.f.length-1?k+100:k)),decouvre=p=>{if(p.length&&p.at(-1)>99)p[p.length-1]-=100};
+REGLES.brochettes={lis,depart,decouvre,peut,pleine,complete,finies,gagne};
 }

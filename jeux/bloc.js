@@ -49,7 +49,7 @@ JEU.bloc={regles:['Glisse le doigt ou utilise les flèches : le pavé roule d’
   // chute libre : le pavé garde sa vitesse et sa rotation ; la 3D le cache derrière ou sous les dalles
   const libre=(ax,w,v,d=850)=>{const p0=pave.position.clone(),q0=pave.quaternion.clone();return anime(d,k=>{const t=k*d/1000;pave.position.copy(p0).addScaledVector(v,t);pave.position.y-=13*t*t;pave.quaternion.setFromAxisAngle(ax,w*t).multiply(q0);rendu()},api)};
   const vitesse=(pv,ax,w)=>new T.Vector3().crossVectors(ax,pave.position.clone().sub(pv)).multiplyScalar(w);
-  async function tombe(n,d,pv,w){chutes++;navigator.vibrate?.(60);const tout=n.vides.length===cases(n).length;
+  async function tombe(n,d,pv,w){chutes++;SON(n.etat==='casse'?'casse':'chute');navigator.vibrate?.(60);const tout=n.vides.length===cases(n).length;
    if(n.etat==='casse'){const m=dalles[n.x+','+n.y];m.visible=false;const ec=[...Array(9)].map((_,i)=>{const o=add(new T.TetrahedronGeometry(.16+.07*(i%3)),M.f,n.x+.2+(i%3)*.3,-.1,n.y+.2+Math.floor(i/3)*.3);o.u=[(i%3-1)*1.2,1+i%4*.3,(Math.floor(i/3)-1)*1.2,i];return o}),y0=ec.map(o=>o.position.clone());const ch=libre(new T.Vector3(1,0,.4).normalize(),.9,new T.Vector3(0,-.5,0));anime(850,k=>{const t=k*.85;ec.forEach((o,i)=>{o.position.set(y0[i].x+o.u[0]*t,y0[i].y+o.u[1]*t-10*t*t,y0[i].z+o.u[2]*t);o.rotation.set(t*7+i,t*5,i)})},api);await ch;ec.forEach(o=>S.remove(o));m.visible=true}
    else if(n.pont&&tout)await libre(new T.Vector3(1,0,0),.7,new T.Vector3());
    else if(tout)await libre(AXE[d],w,vitesse(pv,AXE[d],w));
@@ -59,10 +59,10 @@ JEU.bloc={regles:['Glisse le doigt ou utilise les flèches : le pavé roule d’
    api.dit(n.etat==='casse'?'La dalle a cassé. On repart du début.':'Tombé. On repart du début.');s=REGLES.bloc.depart(L);hist=[];etatPonts(0,true);pose();const y=pave.position.y;await anime(420,k=>{const b=k<.7?Math.pow(k/.7,2):1-Math.sin((k-.7)/.3*Math.PI)*.05;pave.position.y=y+(1-b)*7;rendu()},api);pose();rendu()}
   async function coup(d){if(occ){if(!auto)file=d;return}occ=true;const n=bouge(L,s,d),pv=pivot(s,d),p0=pave.position.clone(),q0=pave.quaternion.clone(),D=n.etat==='tombe'&&!n.pont?230:185;
    await anime(D,k=>{const u=n.etat==='tombe'&&!n.pont?k*k*.6+k*.4:k<.5?2*k*k:1-2*(1-k)*(1-k);tourne(p0,q0,pv,AXE[d],u*Math.PI/2);rendu()},api);
-   if(n.p!==s.p)etatPonts(n.p);
-   if(n.etat==='ok'){hist.push(s);s={x:n.x,y:n.y,o:n.o,p:n.p};// on garde l'orientation exacte des faces
+   if(n.p!==s.p){etatPonts(n.p);SON('pont')}
+   if(n.etat==='ok'){SON('bloc',n.o===0);hist.push(s);s={x:n.x,y:n.y,o:n.o,p:n.p};// on garde l'orientation exacte des faces
     pave.position.copy(centre(s));api.coups(api.c+1);occ=false;if(!auto&&file!==null){const f=file;file=null;coup(f)}return}
-   file=null;if(n.etat==='gagne'){api.coups(api.c+1);await anime(560,k=>{pave.position.y=.97-(k*.25+k*k*2.9);lu.intensity=2.2+k*9;rendu()},api);pave.visible=false;rendu();if(!auto)api.gagne(`${api.c} coups. Le minimum est ${N.s.length}.`+(chutes?` ${chutes} chute${chutes>1?'s':''}.`:''));return}
+   file=null;if(n.etat==='gagne'){SON('trou');api.coups(api.c+1);await anime(560,k=>{pave.position.y=.97-(k*.25+k*k*2.9);lu.intensity=2.2+k*9;rendu()},api);pave.visible=false;rendu();if(!auto)api.gagne(`${api.c} coups. Le minimum est ${N.s.length}.`+(chutes?` ${chutes} chute${chutes>1?'s':''}.`:''));return}
    api.coups(api.c+1);await tombe(n,d,pv,Math.PI/2/(D/1000)*1.6);occ=false}
   etatPonts(s.p,true);pose();taille();api.taille(taille);direction(toile,api,d=>coup(d));api.coups(api.c);
   // dérive lente des nuages, seulement quand rien d'autre ne bouge

@@ -63,6 +63,16 @@ const B={
  pose:A=>{A.n(260,{d:.09,v:.3,to:150});A.b(1500,{d:.03,v:.16,q:2})},
  mystere:A=>[57,60,63,69].forEach((m,i)=>A.n(hz(m),{t:i*.13,d:.4,v:.13,type:'triangle'})),
  barreaux:A=>{for(const f of[310,523,787,1180])A.n(f,{d:.55,v:.1,type:'triangle'});A.b(2400,{d:.1,v:.28,q:1});A.n(70,{d:.2,v:.4,to:45})},
+ // cuisine
+ gresil:A=>{A.b(5200,{d:.5,v:.12,q:.5,a:.01});A.b(3000,{d:.06,v:.2,q:1})},
+ pret:A=>{A.n(1568,{d:.14,v:.12});A.n(2093,{t:.09,d:.24,v:.12})},
+ brule:A=>{A.b(1800,{d:.5,v:.13,to:500,q:.7});A.n(330,{d:.13,v:.13,type:'square',to:300});A.n(330,{t:.18,d:.16,v:.13,type:'square',to:280})},
+ ajoute:A=>{A.n(300,{d:.07,v:.25,to:200});A.b(1700,{d:.03,v:.16,q:2})},
+ jette:A=>{A.b(900,{d:.12,v:.22,to:300});A.n(150,{t:.06,d:.12,v:.25,to:80})},
+ client:A=>{cloche(A,1175,0,.08,.3);cloche(A,1480,.1,.07,.35)},
+ piece:A=>{A.n(988,{d:.07,v:.12,type:'triangle'});A.n(1319,{t:.065,d:.26,v:.13,type:'triangle'})},
+ merci:(A,n=0)=>[0,4,7,12].slice(0,2+Math.min(n,2)).forEach((k,i)=>cloche(A,hz(74+k+n*2),.1+i*.07,.1,.35)),
+ parti:A=>{A.n(392,{d:.16,v:.16,type:'triangle',to:370});A.n(294,{t:.16,d:.3,v:.16,type:'triangle',to:262})},
  // ORAPA
  signal:A=>{A.n(900,{d:.16,v:.15,to:1700});A.n(1700,{t:.2,d:.4,v:.1,to:1650});A.n(1700,{t:.42,d:.35,v:.04})},
  gemme:A=>{A.n(1250,{d:.08,v:.13,to:1600});cloche(A,2100,.03,.06,.25)}};

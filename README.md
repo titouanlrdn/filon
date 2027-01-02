@@ -69,3 +69,4 @@ Site : https://titouanlrdn.github.io/filon/ (GitHub Pages, branche `main`, racin
 55. Code secret : 30 niveaux d'apprentissage (marque sous chaque bille, puis points mélangés) et solution expliquée étape par étape
 56. Code secret : une partie commencée sur un ancien niveau repart de zéro
 57. Jeu des trains retiré, route ouverte au bon niveau, petits bruits (réglage pour les couper), barre de progression totale, jeux triés du plus au moins complété ; Brochettes : un aliment sous cloche ne suit plus les autres et ne compte plus avant d'être découvert
+58. Coup de feu : nouveau jeu de cuisine, 150 services dans cinq cuisines (hot-dogs, burgers, friterie, sushis, crêperie) ; mémoire (bulles cachées, habitués) ; Parking et Pièces : plus de traces derrière ce qui glisse ; plus de zoom accidentel en jeu

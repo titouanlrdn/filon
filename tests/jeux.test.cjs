@@ -99,3 +99,9 @@ test('Brochettes : un aliment sous cloche ne suit pas les autres et ne compte pa
   const B = regle('brochettes'), N = { k: 4, cache: true, b: [{ f: [1, 0, 0], cap: 4, res: -1 }, { f: [2, 2], cap: 4, res: -1 }, { f: [], cap: 4, res: -1 }].map(b => ({ rec: null, ver: 0, ...b })) }, P = B.depart(N);
   assert.equal(B.peut(N, P, 0, 2), 1); assert.ok(!B.pleine([102, 2, 2, 2], 4)); assert.ok(B.pleine([2, 2, 2, 2], 4));
 });
+test('Coup de feu : 150 services, tout est en stock et les trois étoiles sont possibles', () => {
+  charge('cuisine.regles.js'); charge('cuisine.niv.js'); const N = niv('cuisine'), C = regle('cuisine'); assert.equal(N.length, 150); assert.equal(new Set(N.map(n => JSON.stringify(n.cl))).size, 150);
+  N.forEach((n, i) => { const nom = 'niveau ' + (i + 1), dispo = new Set([...n.stock, ...n.auto.map(a => a.x)]); assert.ok(n.p[0] < n.p[1] && n.p[1] < n.p[2], nom);
+    n.cl.forEach(c => c.q.forEach(q => { (q.m || [q.s]).forEach(x => assert.ok(dispo.has(x), nom + ' ' + x)); if (q.m) { assert.equal(new Set(q.m).size, q.m.length, nom); assert.equal(q.m[0], n.base, nom); } }));
+    assert.ok([.4, .5, .6, .7].some(r => C.joueSeul(C.niveau(i, n.p), r).or >= n.p[2]), nom + ' : trois étoiles hors de portée'); });
+});

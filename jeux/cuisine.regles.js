@@ -1,0 +1,90 @@
+/* Coup de feu, règles : cinq cuisines, des clients pressés, tout se passe en même temps.
+   Aucune image ici : le même moteur sert à l'écran, au cuisinier automatique (la solution) et au réglage des objectifs. */
+{
+// cu : où ça cuit ; t : secondes pour être cuit ; b : secondes de plus avant de brûler
+const X={
+ painhd:{n:'pain',cu:'toast',t:3,b:7},saucisse:{n:'saucisse',cu:'gril',t:5,b:7},ketchup:{n:'ketchup'},moutarde:{n:'moutarde'},oignon:{n:'oignons'},cornichon:{n:'cornichons'},
+ pain:{n:'pain',cu:'toast',t:3,b:7},steak:{n:'steak',cu:'gril',t:6,b:7},cheddar:{n:'fromage'},salade:{n:'salade'},tomate:{n:'tomate'},bacon:{n:'bacon',cu:'poele',t:4,b:7},oeuf:{n:'œuf',cu:'poele',t:4,b:7},
+ cornet:{n:'cornet'},frites:{n:'frites',cu:'frit',t:6,b:8},mayo:{n:'mayonnaise'},fondu:{n:'fromage fondu'},nuggets:{n:'nuggets',cu:'frit',t:6,b:8},
+ riz:{n:'riz',cu:'cuiseur',t:4,b:11},saumon:{n:'saumon'},thon:{n:'thon'},avocat:{n:'avocat'},nori:{n:'feuille d’algue'},crevette:{n:'crevette',cu:'frit',t:5,b:7},soja:{n:'sauce soja'},wasabi:{n:'wasabi'},sesame:{n:'sésame'},miso:{n:'soupe',cu:'feu',t:6,b:9},
+ crepe:{n:'crêpe',cu:'bilig',t:4,b:6},choco:{n:'chocolat'},fraise:{n:'fraises'},banane:{n:'banane'},chantilly:{n:'chantilly'},gaufre:{n:'gaufre',cu:'gaufrier',t:6,b:7},jambon:{n:'jambon'},
+ soda:{n:'soda',auto:4},the:{n:'thé',auto:4},jus:{n:'jus',auto:4}};
+// base : ce qui ouvre un plat ; coeur : toujours dedans ; un : au moins un de ceux-là. Chaque ligne : [aliment, à partir de quelle étape (0 à 29)]
+const C={
+ hotdog:{n:'Le stand de hot-dogs',base:'painhd',grille:10,coeur:['saucisse'],un:[],gar:[['ketchup',1],['moutarde',3],['oignon',12],['cornichon',20],['bacon',24]],cote:[['soda',6],['frites',15]]},
+ burger:{n:'Le burger',base:'pain',grille:4,coeur:['steak'],un:[],gar:[['salade',1],['cheddar',2],['tomate',10],['ketchup',16],['bacon',20],['oeuf',25]],cote:[['soda',6],['frites',13]]},
+ friterie:{n:'La friterie',base:'cornet',coeur:['frites'],un:[],gar:[['ketchup',0],['mayo',2],['fondu',10],['bacon',13],['oignon',17],['saucisse',22]],cote:[['soda',4],['nuggets',7]]},
+ sushi:{n:'Les sushis',base:'riz',coeur:[],un:['saumon','thon','avocat','crevette'],gar:[['saumon',0],['nori',1],['thon',3],['avocat',7],['crevette',11],['soja',15],['wasabi',20],['sesame',25]],cote:[['the',5],['miso',17]]},
+ crepe:{n:'La crêperie',base:'crepe',coeur:[],un:['choco','fraise','banane','fromage','jambon'],gar:[['choco',0],['fraise',1],['banane',4],['chantilly',10],['cheddar',19],['jambon',21],['oeuf',25]],cote:[['jus',6],['gaufre',14]]}};
+const NOMS='Léon Zoé Oscar Lila Marius Nina Jules Romy Tom Iris Simon Jade Paul Louna Gabin Mia Hugo Capucine Sacha Olive'.split(' ');
+const ORDRE=['hotdog','burger','friterie','sushi','crepe'],SALE=['cheddar','jambon','oeuf'];
+const hasard=g=>()=>{g=(g+0x6D2B79F5)|0;let t=Math.imul(g^g>>>15,1|g);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+// le niveau i : sa cuisine, ce qui est disponible, les clients et leurs commandes, toujours les mêmes
+function niveau(i,p){const se=Math.floor(i/10),d=i%10,to=Math.floor(se/5),k=ORDRE[se%5],c=C[k],e=to*10+d,R=hasard(i*9973+77),f=i/149,ent=(a,b)=>a+Math.floor(R()*(b-a+1)),li=(a,b)=>a+(b-a)*f;
+ const gar=c.gar.filter(g=>g[1]<=e).map(g=>g[0]),cote=c.cote.filter(g=>g[1]<=e).map(g=>g[0]),neuf=[...c.gar,...c.cote].find(g=>g[1]===e&&e>0)?.[0]||(c.grille===e?'grille':null),grille=c.grille!==undefined&&e>=c.grille;
+ const places=i<4?2:i<45?3:4,plats=i<6?2:i<60?3:4,nc=Math.round(5+f*9+d*.35),ecart=li(5.4,4)-d*.08+(i<3?2:0);
+ const plat=()=>{const o=[c.base,...c.coeur];const sel=R()<.25&&k==='crepe'&&gar.includes('cheddar');let G=gar.filter(g=>k!=='crepe'||SALE.includes(g)===sel);if(c.un.length){const U=G.filter(g=>c.un.includes(g)||g==='cheddar'),u=neuf&&U.includes(neuf)&&R()<.5?neuf:U[Math.floor(R()*U.length)];o.push(u);G=G.filter(g=>g!==u&&(k!=='sushi'||!c.un.includes(g)||to>0&&R()<.3))}
+  const mx=Math.min(G.length,1+to+(d>4?1:0)),n=ent(i<2?0:to?1:0,mx);if(neuf&&G.includes(neuf)&&R()<.6&&n){o.push(neuf);G=G.filter(g=>g!==neuf)}while(o.length<1+c.coeur.length+(c.un.length?1:0)+n&&G.length)o.push(G.splice(Math.floor(R()*G.length),1)[0]);return o};
+ const noms=NOMS.slice();for(let j=noms.length-1;j>0;j--){const k=Math.floor(R()*(j+1));[noms[j],noms[k]]=[noms[k],noms[j]]}const cl=[];let t=.8;for(let j=0;j<nc;j++){const q=[{m:plat()}],p2=li(.12,.55),p3=i<50?0:li(0,.3);if(cote.length&&(R()<p2||neuf===cote.at(-1)&&j%2===0))q.push({s:neuf&&cote.includes(neuf)&&R()<.6?neuf:cote[Math.floor(R()*cote.length)]});if(R()<p3){if(!q[1])q.push({m:plat()});else if(cote.length>1)q.push({s:cote.find(x=>x!==q[1].s)})}
+  const nb=q.reduce((a,x)=>a+(x.m?x.m.length:1),0);/* la mémoire : ca = la bulle se cache vite ; hab = un client déjà venu veut la même chose que la première fois */const r1=R(),r2=R(),r3=R();let c={t,q,pa:li(36,25)+nb*li(1.9,1.35),b:Math.floor(R()*14),ca:i>=30&&r1<(i<50?.35:i<100?.5:.65)?1:0,nom:i>=30?noms[j%noms.length]:''};const ho=i>=60&&j>3?cl.slice(0,j-3).filter(x=>!x.hab&&!x.re):[];if(ho.length&&r2<(i<100?.3:.42)){const o=ho[Math.floor(r3*ho.length)];o.re=1;o.ca=0;c={t,q:o.q,pa:o.pa,b:o.b,nom:o.nom,hab:1,ca:0}}cl.push(c);t+=j===0&&i>2?1.6:ecart*(.7+R()*.6)*(q.length>1?1.25:1)}
+ // plaques de cuisson : tout ce qui cuit dans cette cuisine, avec plus de places au fil du jeu
+ const cuit=[...new Set([c.base,...c.coeur,...gar,...cote])].filter(x=>X[x].cu&&(x!==c.base||c.grille===undefined||grille)),F={};cuit.forEach(x=>(F[X[x].cu]=F[X[x].cu]||[]).push(x));
+ const gros={gril:1,cuiseur:1,bilig:1,frit:k==='friterie'};const feux=Object.entries(F).map(([id,x])=>({id,x,n:gros[id]?(i<8?2:i<80?3:4):id==='toast'?(i<60?2:3):x.length>1&&i>=60?2:i<60?1:2}));
+ const auto=cote.filter(x=>X[x].auto).map(x=>({x,n:i<70?1:2}));
+ return{i,k,n:c.n,base:c.base,sansFeu:!cuit.includes(c.base),stock:[...new Set([c.base,...c.coeur,...gar,...cote.filter(x=>!X[x].auto)])],gar,cote,neuf,places,plats,cl,feux,auto,p:p||[1,2,3]}}
+/* ---- partie en cours ---- */
+const prix=q=>q.m?3+q.m.length:3;
+const commence=N=>({N,t:0,or:0,pl:Array(N.plats).fill(null),sel:-1,fe:N.feux.map(f=>Array(f.n).fill(null)),au:N.auto.map(a=>Array(a.n).fill(0)),cl:Array(N.places).fill(null),pro:0,servis:0,perdus:0,jetes:0,serie:0,der:-99,ev:[],fini:false});
+const reste=c=>c.q.filter((_,j)=>!c.ok[j]),inclus=(a,b)=>a.every(x=>b.includes(x)),pareil=(a,b)=>a.length===b.length&&inclus(a,b);
+// à quel plat commandé chaque planche peut servir : les clients les plus pressés d'abord, les planches les plus avancées d'abord
+function vise(S){const D=[];S.cl.forEach((c,i)=>c&&!c.part&&c.q.forEach((q,j)=>q.m&&!c.ok[j]&&D.push({i,j,m:q.m,u:c.r})));D.sort((a,b)=>a.u-b.u);const o=S.pl.map(()=>null),L=S.pl.map((p,i)=>[p,i]).filter(x=>x[0]).sort((a,b)=>b[0].length-a[0].length);const pris=new Set();for(const[p,i]of L){const d=D.find(d=>!pris.has(d)&&inclus(p,d.m));if(d){pris.add(d);o[i]=d}}return{o,libres:D.filter(d=>!pris.has(d))}}
+const peutMettre=(S,p,x)=>p?x!==S.N.base&&!p.includes(x):x===S.N.base;
+// où va l'aliment x : la planche choisie, sinon celle dont le plat commandé en a besoin ; -1 si personne n'en veut
+function ou(S,x){if(x===S.N.base)return S.pl.indexOf(null);if(S.sel>=0&&S.pl[S.sel]&&peutMettre(S,S.pl[S.sel],x))return S.sel;const{o}=vise(S);let b=-1,u=1e9;S.pl.forEach((p,i)=>{if(p&&o[i]&&o[i].m.includes(x)&&!p.includes(x)&&o[i].u<u){u=o[i].u;b=i}});if(b>=0)return b;
+ // une autre répartition marcherait-elle ?
+ for(let i=0;i<S.pl.length;i++){const p=S.pl[i];if(p&&!p.includes(x)&&S.cl.some(c=>c&&!c.part&&c.q.some((q,j)=>q.m&&!c.ok[j]&&inclus([...p,x],q.m))))return i}
+ if(C[S.N.k].coeur.includes(x))return S.pl.findIndex(p=>p&&!p.includes(x));return-1}
+function donne(S,f){let b=-1,u=1e9,jj=0;S.cl.forEach((c,i)=>{if(!c||c.part)return;const j=c.q.findIndex((q,j)=>!c.ok[j]&&f(q));if(j>=0&&c.r<u){u=c.r;b=i;jj=j}});if(b<0)return-1;const c=S.cl[b],k=c.r/c.pa;c.ok[jj]=1;S.or+=prix(c.q[jj]);c.gain+=prix(c.q[jj]);c.r=Math.min(c.pa,c.r+c.pa*.18);S.ev.push(['donne',b,prix(c.q[jj])]);
+ if(c.ok.every(x=>x)){const pb=k>.6?3:k>.3?1:0;S.serie=S.t-S.der<4?Math.min(3,S.serie+1):0;S.der=S.t;const fid=c.hab&&!c.dem?4:0,bo=pb+S.serie+fid;if(fid)S.ev.push(['fidele',b]);S.or+=bo;c.part=1.1;c.ravi=1;S.servis++;S.ev.push(['servi',b,bo,S.serie])}return b}
+const etat=(x,s)=>s<X[x].t?0:s<X[x].t+X[x].b?1:2; // cru, prêt, brûlé
+// un geste du joueur ; renvoie '' si c'est fait, sinon la raison du refus
+function geste(S,g,a,b){if(S.fini)return'';const N=S.N;
+ const met=x=>{const i=ou(S,x);if(i<0&&x!==N.base&&S.pl.some(p=>p))S.cl.forEach(c=>{if(c&&!c.part&&c.vu<=0)c.r=Math.max(.5,c.r-c.pa*.05)});if(i<0)return x===N.base?'Plus de planche libre.':S.pl.some(p=>p)?`Personne n’attend ${/^[aeiouéœ]/.test(X[x].n)?'d’':'de '}${X[x].n} sur ces plats.`:`Commence par ${{pain:'le pain',painhd:'le pain',cornet:'le cornet',riz:'le riz',crepe:'la crêpe'}[N.base]}.`;S.pl[i]=S.pl[i]?[...S.pl[i],x]:[x];S.ev.push(['met',i,x]);if(S.sel===i&&vise(S).o[i]&&pareil(S.pl[i],vise(S).o[i].m))S.sel=-1;return''};
+ if(g==='stock'){const x=a,f=N.feux.findIndex(f=>f.x.includes(x));if(f<0)return met(x);const j=S.fe[f].indexOf(null);if(j<0)return'Plus de place pour cuire.';S.fe[f][j]={x,s:0};S.ev.push(['cuit',f,j,x]);return''}
+ if(g==='feu'){const o=S.fe[a][b];if(!o)return'';const e=etat(o.x,o.s);if(!e)return'Pas encore prêt.';if(e===2){S.fe[a][b]=null;S.jetes++;S.ev.push(['jete']);return''}if(N.cote.includes(o.x)&&!N.gar.includes(o.x)&&!C[N.k].coeur.includes(o.x)){if(donne(S,q=>q.s===o.x)<0)return'Personne n’en demande pour l’instant.';S.fe[a][b]=null;return''}const r=met(o.x);if(!r)S.fe[a][b]=null;return r}
+ if(g==='auto'){if(S.au[a][b]<X[N.auto[a].x].auto)return'Ça se remplit.';if(donne(S,q=>q.s===N.auto[a].x)<0)return'Personne n’en demande pour l’instant.';S.au[a][b]=0;return''}
+ if(g==='plat'){const p=S.pl[a];if(!p){S.sel=-1;return''}if(donne(S,q=>q.m&&pareil(q.m,p))>=0){S.pl[a]=null;if(S.sel===a)S.sel=-1;return''}S.sel=S.sel===a?-1:a;S.ev.push(['choix',S.sel]);return''}
+ if(g==='jeter'){if(S.sel<0)return'Choisis d’abord une planche à vider.';S.pl[S.sel]=null;S.sel=-1;S.jetes++;S.ev.push(['jete']);return''}
+ if(g==='client'){const c=S.cl[a];if(!c||c.part)return'';let n=0;for(let j=0;j<c.q.length;j++)if(!c.ok[j]){const q=c.q[j];if(q.m){const i=S.pl.findIndex(p=>p&&pareil(p,q.m));if(i>=0){geste(S,'plat',i);n++}}else for(let f=0;f<N.auto.length;f++)if(N.auto[f].x===q.s){const k=S.au[f].findIndex(z=>z>=X[q.s].auto);if(k>=0){geste(S,'auto',f,k);n++;break}}}if(n)return'';/* il répète sa commande, mais ça l'agace */if(c.vu<=0){c.vu=2.600;c.dem=1;c.r=Math.max(.5,c.r-c.pa*.12);S.ev.push(['repete',a]);return''}return'Sa commande n’est pas encore prête.'}
+ return''}
+// le temps passe
+function avance(S,dt){if(S.fini)return;const N=S.N;S.t+=dt;
+ S.fe.forEach((F,f)=>F.forEach((o,j)=>{if(!o)return;const a=etat(o.x,o.s);o.s+=dt;const b=etat(o.x,o.s);if(b!==a)S.ev.push([b===1?'pret':'brule',f,j])}));
+ S.au.forEach((A,f)=>A.forEach((v,j)=>{const m=X[N.auto[f].x].auto;if(v<m){A[j]=Math.min(m,v+dt)}}));
+ S.cl.forEach((c,i)=>{if(!c)return;if(c.part){c.part-=dt;if(c.part<=0)S.cl[i]=null;return}c.ar=Math.min(1,c.ar+dt*2.500);if(c.vu>0)c.vu-=dt;c.r-=dt;if(c.r<=0){c.part=1.1;S.perdus++;S.serie=0;S.ev.push(['parti',i])}});
+ while(S.pro<N.cl.length&&N.cl[S.pro].t<=S.t){const L=S.cl.map((c,i)=>c?-1:i).filter(i=>i>=0);if(!L.length)break;const q=N.cl[S.pro++],i=L[(S.pro*7)%L.length];S.cl[i]={q:q.q,ok:q.q.map(()=>0),pa:q.pa,r:q.pa,b:q.b,gain:0,ar:0,part:0,no:S.pro,nom:q.nom,ca:q.ca,hab:q.hab,re:q.re,vu:q.hab?0:q.ca?2.600+q.q.reduce((a,x)=>a+(x.m?.55*x.m.length:.7),0):1e9,dem:0};S.ev.push(['entre',i])}
+ // s'il n'y a plus personne, le prochain client n'attend pas dehors
+ if(S.pro<N.cl.length&&S.cl.every(c=>!c)){const d=N.cl[S.pro].t-S.t;if(d>1.200)N.cl.slice(S.pro).length&&(S.t+=d-1.200)}
+ if(S.pro>=N.cl.length&&S.cl.every(c=>!c)){S.fini=true;S.ev.push(['fin'])}}
+// le cuisinier automatique : le geste le plus utile tout de suite, ou null
+function conseil(S){const N=S.N,A=S.cl.map((c,i)=>[c,i]).filter(([c])=>c&&!c.part),{o,libres}=vise(S),veut=x=>A.reduce((n,[c])=>n+c.q.filter((q,j)=>!c.ok[j]&&q.s===x).length,0);
+ for(let i=0;i<S.pl.length;i++)if(S.pl[i]&&o[i]&&pareil(S.pl[i],o[i].m))return['plat',i];
+ for(let f=0;f<N.auto.length;f++)for(let j=0;j<S.au[f].length;j++)if(S.au[f][j]>=X[N.auto[f].x].auto&&veut(N.auto[f].x))return['auto',f,j];
+ const cote=x=>N.cote.includes(x)&&!N.gar.includes(x)&&!C[N.k].coeur.includes(x);
+ const P=[];S.fe.forEach((F,f)=>F.forEach((q,j)=>q&&etat(q.x,q.s)===1&&P.push([X[q.x].t+X[q.x].b-q.s,f,j,q.x])));P.sort((a,b)=>a[0]-b[0]);
+ for(const[,f,j,x]of P){if(cote(x)){if(veut(x))return['feu',f,j];continue}if(x===N.base?S.pl.includes(null):ou(S,x)>=0)return['feu',f,j]}
+ const ordre=S.pl.map((p,i)=>i).filter(i=>S.pl[i]&&o[i]).sort((a,b)=>o[a].u-o[b].u);
+ if(S.sel>=0)return['plat',S.sel];
+ for(const i of ordre)for(const x of o[i].m)if(!S.pl[i].includes(x)&&!N.feux.some(f=>f.x.includes(x)))return['stock',x];
+ if(N.sansFeu&&S.pl.includes(null)&&libres.length)return['stock',N.base];
+ for(let f=0;f<S.fe.length;f++)for(let j=0;j<S.fe[f].length;j++){const q=S.fe[f][j];if(q&&etat(q.x,q.s)===2)return['feu',f,j]}
+ // ce qu'il faut mettre à cuire, moins ce qui cuit déjà
+ const B={};for(const d of libres)for(const x of d.m)B[x]=(B[x]||0)+1;S.pl.forEach((p,i)=>{if(p&&o[i])for(const x of o[i].m)if(!p.includes(x))B[x]=(B[x]||0)+1});for(const x of N.cote)B[x]=(B[x]||0)+veut(x);
+ const vient=S.pro<N.cl.length;for(const x of[N.base,...C[N.k].coeur])if(vient)B[x]=(B[x]||0)+1;
+ for(let f=0;f<N.feux.length;f++){if(!S.fe[f].includes(null))continue;const L=N.feux[f].x.map(x=>[(B[x]||0)-S.fe[f].filter(q=>q&&q.x===x&&etat(x,q.s)<2).length,x]).sort((a,b)=>b[0]-a[0]);if(L[0][0]>0)return['stock',L[0][1]]}
+ // une planche qui ne sert plus à personne
+ if(!S.pl.includes(null)){const i=S.pl.findIndex((p,i)=>p&&!o[i]);if(i>=0&&libres.length)return['vide',i]}
+ return null}
+function joueSeul(N,rythme,pas=.05){const S=commence(N);let d=1;while(!S.fini&&S.t<900){avance(S,pas);S.ev.length=0;d-=pas;if(d<=0){const c=conseil(S);if(c){if(c[0]==='vide'){S.sel=c[1];geste(S,'jeter')}else geste(S,...c);S.ev.length=0;d=rythme}else d=.15}}return S}
+REGLES.cuisine={X,C,ORDRE,niveau,commence,avance,geste,conseil,joueSeul,vise,etat,prix,pareil};
+}
